@@ -38,6 +38,7 @@
     </script>
 
     <style>
+        /* Selçuklu Yıldızı & Geometrik Arka Plan Deseni */
         body {
             background-color: #071921;
             background-image: 
@@ -49,34 +50,60 @@
             overflow-x: hidden;
         }
 
-        ::-webkit-scrollbar { width: 8px; }
-        ::-webkit-scrollbar-track { background: #071921; }
-        ::-webkit-scrollbar-thumb { background: #00a896; border-radius: 4px; }
+        /* Özel Kaydırma Çubuğu */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #071921;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #00a896;
+            border-radius: 4px;
+        }
 
+        /* Selçuklu Çift Başlı Kartal / Yıldız Çerçeve Efektleri */
         .seljuk-border {
             border: 1px solid rgba(234, 179, 8, 0.3);
             box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.7), inset 0 0 20px rgba(0, 168, 150, 0.08);
         }
 
-        .seljuk-card-hover { transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1); }
+        .seljuk-card-hover {
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
         .seljuk-card-hover:hover {
             transform: translateY(-4px);
             border-color: rgba(234, 179, 8, 0.7);
             box-shadow: 0 15px 35px -10px rgba(0, 168, 150, 0.3);
         }
 
+        /* Animasyonlar */
         @keyframes pulseGlow {
             0%, 100% { box-shadow: 0 0 15px rgba(234, 179, 8, 0.3); }
             50% { box-shadow: 0 0 28px rgba(234, 179, 8, 0.65); }
         }
-        .glow-gold { animation: pulseGlow 2.5s infinite; }
+        .glow-gold {
+            animation: pulseGlow 2.5s infinite;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-6px); }
+            40%, 80% { transform: translateX(6px); }
+        }
+        .animate-shake {
+            animation: shake 0.4s ease-in-out;
+        }
 
         @keyframes popIn {
             0% { opacity: 0; transform: scale(0.92); }
             100% { opacity: 1; transform: scale(1); }
         }
-        .animate-pop { animation: popIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        .animate-pop {
+            animation: popIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
 
+        /* Buton Stilleri */
         .btn-gold {
             background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
             color: #071921;
@@ -87,6 +114,9 @@
             background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
             transform: translateY(-2px);
             box-shadow: 0 6px 20px rgba(245, 158, 11, 0.4);
+        }
+        .btn-gold:active:not(:disabled) {
+            transform: translateY(0);
         }
 
         .btn-turquoise {
@@ -107,6 +137,7 @@
     <!-- ÜST BİLGİ ÇUBUĞU (HEADER) -->
     <header class="w-full bg-seljuk-card/90 backdrop-blur-md border-b border-seljuk-gold/20 sticky top-0 z-40">
         <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <!-- Logo ve Başlık -->
             <div class="flex items-center gap-3 cursor-pointer" onclick="goHome()">
                 <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-seljuk-gold to-amber-600 flex items-center justify-center text-seljuk-dark shadow-lg">
                     <i class="fa-solid fa-shield-halved text-xl"></i>
@@ -119,27 +150,27 @@
                 </div>
             </div>
 
+            <!-- Oyuncu İstatistikleri ve Kontroller -->
             <div class="flex items-center gap-2 sm:gap-4">
+                <!-- Rütbe Rozeti -->
                 <div class="hidden md:flex items-center gap-2 bg-seljuk-dark/80 px-3 py-1.5 rounded-xl border border-teal-500/30">
                     <i class="fa-solid fa-crown text-amber-400 text-sm"></i>
                     <span class="text-xs text-slate-400">Rütbe:</span>
                     <span id="header-rank" class="text-xs font-bold text-amber-300">Akıncı</span>
                 </div>
 
+                <!-- Toplam Puan -->
                 <div class="flex items-center gap-2 bg-seljuk-dark/80 px-3 py-1.5 rounded-xl border border-amber-500/30">
                     <i class="fa-solid fa-coins text-amber-400 text-sm"></i>
                     <span id="header-score" class="text-sm font-bold text-white">0</span>
                 </div>
 
-                <button onclick="toggleAuthModal()" id="auth-btn" class="px-3 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-xs font-semibold text-amber-300 flex items-center gap-1.5 transition">
-                    <i class="fa-solid fa-user-lock"></i>
-                    <span id="auth-btn-text">Giriş Yap</span>
-                </button>
-
-                <button id="sound-toggle" onclick="toggleSound()" title="Ses Aç/Kapat" class="w-9 h-9 rounded-xl bg-seljuk-dark/80 border border-teal-500/30 flex items-center justify-center text-teal-300 hover:text-amber-400 transition">
+                <!-- Ses Aç/Kapat -->
+                <button id="sound-toggle" onclick="toggleSound()" title="Ses Efektlerini Aç/Kapat" class="w-9 h-9 rounded-xl bg-seljuk-dark/80 border border-teal-500/30 flex items-center justify-center text-teal-300 hover:text-amber-400 hover:border-amber-400/50 transition">
                     <i id="sound-icon" class="fa-solid fa-volume-high"></i>
                 </button>
 
+                <!-- Ana Menü Butonu -->
                 <button id="home-btn" onclick="goHome()" class="hidden px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-semibold text-slate-200 flex items-center gap-1.5 transition">
                     <i class="fa-solid fa-compass"></i>
                     <span class="hidden sm:inline">Menü</span>
@@ -153,6 +184,7 @@
 
         <!-- EKRAN 1: ANA MENÜ -->
         <section id="screen-home" class="animate-pop space-y-8">
+            <!-- Karşılama Bannerı -->
             <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-seljuk-card via-[#0b3140] to-seljuk-dark p-6 sm:p-10 seljuk-border">
                 <div class="relative z-10 max-w-3xl space-y-4">
                     <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-500/40 text-amber-300 text-xs font-semibold">
@@ -163,9 +195,10 @@
                         Anadolu'nun Kapılarını Aç, <span class="text-transparent bg-clip-text bg-gradient-to-r from-amber-300 to-amber-500">Yurdu Vatan Kıl!</span>
                     </h2>
                     <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
-                        1040 Dandanakan'dan 1243 Kösedağ'a uzanan büyük tarihi yolculukta bilgini sına. Savaşları kronolojik sıraya diz, İlk Türk Beyliklerini eserleriyle eşleştir ve Sultanlık rütbesine yüksel!
+                        1040 Dandanakan'dan 1243 Kösedağ'a uzanan büyük tarihi yolculukta bilgini sına. Savaşları kronolojik sıraya diz, İlk Türk Beyliklerini (DSMAÇ) eserleriyle eşleştir ve Sefer Modu'nda Sultanlık rütbesine yüksel!
                     </p>
                     
+                    <!-- Rütbe İlerleme Çubuğu -->
                     <div class="pt-2 max-w-md">
                         <div class="flex justify-between text-xs font-semibold mb-1.5">
                             <span class="text-teal-300">Mevcut Rütbe: <strong id="home-rank-name" class="text-amber-400">Akıncı</strong></span>
@@ -176,81 +209,112 @@
                         </div>
                     </div>
                 </div>
+                <!-- Dekoratif Sağ İkon -->
+                <div class="hidden lg:flex absolute right-8 top-1/2 -translate-y-1/2 w-48 h-48 rounded-full bg-amber-500/5 border border-amber-500/20 items-center justify-center pointer-events-none">
+                    <i class="fa-solid fa-chess-rook text-7xl text-amber-400/25"></i>
+                </div>
             </div>
 
-            <!-- OYUN MODU KARTLARI -->
+            <!-- 3 OYUN MODU KARTLARI -->
             <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Mod 1: Sefer Modu (Bilgi Yarışması) -->
                 <div class="bg-seljuk-card rounded-2xl p-6 seljuk-border seljuk-card-hover flex flex-col justify-between space-y-6">
                     <div class="space-y-4">
                         <div class="flex items-center justify-between">
-                            <div class="w-12 h-12 rounded-2xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-400 text-2xl"><i class="fa-solid fa-khanda"></i></div>
+                            <div class="w-12 h-12 rounded-2xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-400 text-2xl">
+                                <i class="fa-solid fa-khanda"></i>
+                            </div>
                             <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-teal-900/70 text-teal-300 border border-teal-500/30">16 Soru • 3 Kalkan</span>
                         </div>
-                        <h3 class="font-display text-xl font-bold text-white mb-2">1. Tarih Seferi (Quiz)</h3>
-                        <p class="text-slate-300 text-sm">Dandanakan, Pasinler, Malazgirt ve Miryokefalon üzerine mücadele.</p>
+                        <div>
+                            <h3 class="font-display text-xl font-bold text-white mb-2">1. Tarih Seferi (Quiz)</h3>
+                            <p class="text-slate-300 text-sm leading-relaxed">
+                                Dandanakan, Pasinler, Malazgirt, Miryokefalon, Haçlı Seferleri ve Kösedağ üzerine kapsamlı mücadele. Kombo yap, <strong>Sultan'ın Mührü</strong> ipucunu kullan!
+                            </p>
+                        </div>
                     </div>
-                    <button onclick="startQuizMode()" class="w-full py-3.5 px-4 rounded-xl btn-gold flex items-center justify-center gap-2 text-sm shadow-lg"><i class="fa-solid fa-play"></i> Sefere Çık</button>
+                    <button onclick="startQuizMode()" class="w-full py-3.5 px-4 rounded-xl btn-gold flex items-center justify-center gap-2 text-sm shadow-lg">
+                        <i class="fa-solid fa-play"></i>
+                        <span>Sefere Çık</span>
+                    </button>
                 </div>
 
+                <!-- Mod 2: Zaman Tüneli (Kronoloji) -->
                 <div class="bg-seljuk-card rounded-2xl p-6 seljuk-border seljuk-card-hover flex flex-col justify-between space-y-6">
                     <div class="space-y-4">
                         <div class="flex items-center justify-between">
-                            <div class="w-12 h-12 rounded-2xl bg-teal-500/20 border border-teal-500/40 flex items-center justify-center text-teal-300 text-2xl"><i class="fa-solid fa-hourglass-half"></i></div>
-                            <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-amber-900/70 text-amber-300 border border-amber-500/30"><i class="fa-solid fa-crown mr-1"></i>PREMIUM</span>
+                            <div class="w-12 h-12 rounded-2xl bg-teal-500/20 border border-teal-500/40 flex items-center justify-center text-teal-300 text-2xl">
+                                <i class="fa-solid fa-hourglass-half"></i>
+                            </div>
+                            <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-teal-900/70 text-teal-300 border border-teal-500/30">1040 - 1243</span>
                         </div>
-                        <h3 class="font-display text-xl font-bold text-white mb-2">2. Zaman Tüneli</h3>
-                        <p class="text-slate-300 text-sm">Savaşları ve Haçlı saldırılarını kronolojik olarak sıraya diz.</p>
+                        <div>
+                            <h3 class="font-display text-xl font-bold text-white mb-2">2. Zaman Tüneli</h3>
+                            <p class="text-slate-300 text-sm leading-relaxed">
+                                Tarihin akışını doğru kur! Karışık verilen büyük savaşları ve Haçlı saldırılarını en eskiden en yeniye doğru sıraya dizerek zaman haritasını tamamla.
+                            </p>
+                        </div>
                     </div>
-                    <button onclick="startTimelineMode()" class="w-full py-3.5 px-4 rounded-xl btn-turquoise flex items-center justify-center gap-2 text-sm shadow-lg"><i class="fa-solid fa-arrow-down-1-9"></i> Kronolojiyi Kur</button>
+                    <button onclick="startTimelineMode()" class="w-full py-3.5 px-4 rounded-xl btn-turquoise flex items-center justify-center gap-2 text-sm shadow-lg">
+                        <i class="fa-solid fa-arrow-down-1-9"></i>
+                        <span>Kronolojiyi Kur</span>
+                    </button>
                 </div>
 
+                <!-- Mod 3: DSMAÇ Beylikler Eşleştirme -->
                 <div class="bg-seljuk-card rounded-2xl p-6 seljuk-border seljuk-card-hover flex flex-col justify-between space-y-6">
                     <div class="space-y-4">
                         <div class="flex items-center justify-between">
-                            <div class="w-12 h-12 rounded-2xl bg-rose-500/20 border border-rose-500/40 flex items-center justify-center text-rose-400 text-2xl"><i class="fa-solid fa-landmark"></i></div>
-                            <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-amber-900/70 text-amber-300 border border-amber-500/30"><i class="fa-solid fa-crown mr-1"></i>PREMIUM • D-S-M-A-Ç</span>
+                            <div class="w-12 h-12 rounded-2xl bg-rose-500/20 border border-rose-500/40 flex items-center justify-center text-rose-400 text-2xl">
+                                <i class="fa-solid fa-landmark"></i>
+                            </div>
+                            <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-teal-900/70 text-teal-300 border border-teal-500/30">D-S-M-A-Ç</span>
                         </div>
-                        <h3 class="font-display text-xl font-bold text-white mb-2">3. İlk Türk Beylikleri</h3>
-                        <p class="text-slate-300 text-sm">Danişment, Saltuk, Mengücek, Artuk ve Çaka beyliklerini eşleştir.</p>
+                        <div>
+                            <h3 class="font-display text-xl font-bold text-white mb-2">3. İlk Türk Beylikleri</h3>
+                            <p class="text-slate-300 text-sm leading-relaxed">
+                                Malazgirt sonrası kurulan <strong>Danişment, Saltuk, Mengücek, Artuk ve Çaka</strong> beyliklerini; merkezleri, kurucuları ve eşsiz eserleriyle eşleştir!
+                            </p>
+                        </div>
                     </div>
-                    <button onclick="startBeylikMode()" class="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-rose-600 to-amber-600 hover:from-rose-500 text-white font-bold flex items-center justify-center gap-2 text-sm shadow-lg transition"><i class="fa-solid fa-puzzle-piece"></i> Beylikleri Eşleştir</button>
+                    <button onclick="startBeylikMode()" class="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-rose-600 to-amber-600 hover:from-rose-500 hover:to-amber-500 text-white font-bold flex items-center justify-center gap-2 text-sm shadow-lg transition transform hover:-translate-y-0.5">
+                        <i class="fa-solid fa-puzzle-piece"></i>
+                        <span>Beylikleri Eşleştir</span>
+                    </button>
                 </div>
             </div>
 
-            <!-- PREMIUM ÜYELİK -->
-            <section class="bg-seljuk-card rounded-2xl p-6 sm:p-8 seljuk-border space-y-4">
-                <div class="flex flex-wrap items-center justify-between gap-3">
-                    <div>
-                        <p class="text-xs uppercase tracking-widest text-teal-300 font-bold">Özel üyelik</p>
-                        <h3 class="font-display text-2xl font-bold text-amber-300">Premium Üyelik</h3>
-                        <p class="text-sm text-slate-300 mt-1">Tarih yolculuğuna Premium ayrıcalıklarla devam et.</p>
+            <!-- Hızlı Bilgi Kartları (Ünite Özeti) -->
+            <div class="bg-seljuk-card/70 rounded-2xl p-5 sm:p-6 border border-teal-500/20">
+                <div class="flex items-center justify-between mb-4">
+                    <h4 class="font-display font-bold text-amber-400 flex items-center gap-2">
+                        <i class="fa-solid fa-book-open"></i>
+                        <span>Sefer Öncesi Strateji Notları</span>
+                    </h4>
+                    <span class="text-xs text-slate-400">Hızlı Hatırlatma</span>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs sm:text-sm">
+                    <div class="bg-seljuk-dark/80 p-4 rounded-xl border border-teal-500/20">
+                        <span class="text-amber-400 font-bold block mb-1">⚔️ Üç Büyük Dönüm Noktası</span>
+                        <p class="text-slate-300"><strong>1071 Malazgirt:</strong> Yurt Açan<br><strong>1176 Miryokefalon:</strong> Yurt Tutan<br><strong>1922 Büyük Taarruz:</strong> Yurt Kurtaran</p>
                     </div>
-                    <div class="text-right">
-                        <p class="text-3xl font-extrabold text-white">99 TL</p>
-                        <p class="text-xs text-slate-400">30 gün</p>
+                    <div class="bg-seljuk-dark/80 p-4 rounded-xl border border-teal-500/20">
+                        <span class="text-teal-300 font-bold block mb-1">🏰 DSMAÇ Kodlaması</span>
+                        <p class="text-slate-300"><strong>D</strong>anişment (Sivas) • <strong>S</strong>altuk (Erzurum) • <strong>M</strong>engücek (Erzincan) • <strong>A</strong>rtuk (Mardin) • <strong>Ç</strong>aka (İzmir)</p>
+                    </div>
+                    <div class="bg-seljuk-dark/80 p-4 rounded-xl border border-teal-500/20">
+                        <span class="text-rose-400 font-bold block mb-1">🛡️ İlk Anadolu Akınları</span>
+                        <p class="text-slate-300">İskitler, Avrupa Hunları ve Sabarlar Anadolu'ya <strong>yerleşme amacı olmadan</strong> ganimet/keşif amaçlı akınlar düzenlemiştir.</p>
                     </div>
                 </div>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm text-slate-300">
-                    <p><i class="fa-solid fa-crown text-amber-300 mr-2"></i>Premium üyelik</p>
-                    <p><i class="fa-solid fa-calendar-check text-teal-300 mr-2"></i>30 günlük erişim</p>
-                    <p><i class="fa-solid fa-building-columns text-teal-300 mr-2"></i>IBAN ile EFT / Havale</p>
-                    <p><i class="fa-solid fa-shield-halved text-teal-300 mr-2"></i>Yönetici onayı</p>
-                </div>
-                <div class="flex flex-wrap gap-2">
-                    <button onclick="openPremiumModal()" class="py-3 px-5 rounded-xl btn-gold text-sm">
-                        <i class="fa-solid fa-crown mr-2"></i>Premium Üyeliğe Geç
-                    </button>
-                    <button id="admin-panel-open" onclick="openAdminPanel()" class="hidden py-3 px-5 rounded-xl bg-slate-700 hover:bg-slate-600 text-sm font-semibold">
-                        <i class="fa-solid fa-clipboard-check mr-2"></i>Yönetici Ödemeleri
-                    </button>
-                </div>
-                <p id="premium-status" class="text-xs text-slate-400" aria-live="polite">Üyelik durumunu görmek için giriş yapın.</p>
-            </section>
+            </div>
         </section>
 
-        <!-- EKRAN 2: TARİH SEFERİ -->
+        <!-- EKRAN 2: TARİH SEFERİ (BİLGİ YARIŞMASI MODU) -->
         <section id="screen-quiz" class="hidden animate-pop max-w-3xl mx-auto space-y-5">
+            <!-- Üst Durum Paneli -->
             <div class="bg-seljuk-card rounded-2xl p-4 seljuk-border flex flex-wrap items-center justify-between gap-4">
+                <!-- Canlar (Kalkanlar) -->
                 <div class="flex items-center gap-2">
                     <span class="text-xs text-slate-400 font-semibold mr-1">Kalkan:</span>
                     <div id="quiz-lives" class="flex items-center gap-1.5 text-lg">
@@ -259,35 +323,56 @@
                         <i class="fa-solid fa-shield-halved text-amber-400"></i>
                     </div>
                 </div>
+
+                <!-- Soru Sayacı -->
                 <div class="text-center">
                     <span class="text-xs text-teal-300 font-bold tracking-wider uppercase block">Soru</span>
                     <span id="quiz-progress-text" class="font-display font-bold text-lg text-white">1 / 16</span>
                 </div>
+
+                <!-- Kombo & İpucu -->
                 <div class="flex items-center gap-3">
-                    <button id="btn-hint" onclick="useHint()" class="px-3 py-1.5 rounded-xl bg-teal-900/80 hover:bg-teal-800 border border-teal-400/40 text-teal-200 text-xs font-semibold flex items-center gap-1.5 transition">
+                    <div id="quiz-combo-badge" class="hidden px-2.5 py-1 rounded-lg bg-amber-500/20 border border-amber-500/50 text-amber-300 text-xs font-bold">
+                        🔥 <span id="quiz-combo-count">2</span>x Kombo
+                    </div>
+                    <button id="btn-hint" onclick="useHint()" class="px-3 py-1.5 rounded-xl bg-teal-900/80 hover:bg-teal-800 border border-teal-400/40 text-teal-200 text-xs font-semibold flex items-center gap-1.5 transition" title="2 Yanlış Şıkkı Eler (Her oyunda 2 hak)">
                         <i class="fa-solid fa-stamp text-amber-400"></i>
                         <span>Sultan Mührü (<span id="hint-count">2</span>)</span>
                     </button>
                 </div>
             </div>
 
+            <!-- İlerleme Çubuğu -->
             <div class="w-full h-2 bg-seljuk-dark rounded-full overflow-hidden border border-slate-700">
                 <div id="quiz-progress-bar" class="h-full bg-gradient-to-r from-seljuk-turquoise to-amber-400 transition-all duration-300" style="width: 6%"></div>
             </div>
 
+            <!-- Soru Kartı -->
             <div id="quiz-card" class="bg-seljuk-card rounded-3xl p-6 sm:p-8 seljuk-border space-y-6">
                 <div class="flex items-center justify-between gap-2">
-                    <span id="quiz-category" class="px-3 py-1 rounded-full bg-teal-500/15 border border-teal-500/30 text-teal-300 text-xs font-semibold"></span>
-                    <span id="quiz-year-tag" class="text-xs font-mono text-amber-400/90 font-bold bg-seljuk-dark px-2.5 py-1 rounded-lg border border-amber-500/20"></span>
+                    <span id="quiz-category" class="px-3 py-1 rounded-full bg-teal-500/15 border border-teal-500/30 text-teal-300 text-xs font-semibold">
+                        Büyük Selçuklu Devleti
+                    </span>
+                    <span id="quiz-year-tag" class="text-xs font-mono text-amber-400/90 font-bold bg-seljuk-dark px-2.5 py-1 rounded-lg border border-amber-500/20">
+                        1040 - 1299
+                    </span>
                 </div>
-                <h3 id="quiz-question" class="text-lg sm:text-xl font-bold text-white leading-relaxed"></h3>
-                <div id="quiz-options" class="grid grid-cols-1 gap-3"></div>
-                
+
+                <h3 id="quiz-question" class="text-lg sm:text-xl font-bold text-white leading-relaxed">
+                    Soru metni buraya gelecek...
+                </h3>
+
+                <!-- Seçenekler -->
+                <div id="quiz-options" class="grid grid-cols-1 gap-3">
+                    <!-- JS ile doldurulacak -->
+                </div>
+
+                <!-- Açıklama / Öğretici Not Kutusu (Cevap sonrası görünür) -->
                 <div id="quiz-feedback" class="hidden rounded-2xl p-4 sm:p-5 border transition-all space-y-3">
                     <div class="flex items-start gap-3">
                         <div id="feedback-icon" class="mt-0.5 text-xl"></div>
                         <div class="space-y-1 flex-grow">
-                            <h4 id="feedback-title" class="font-bold text-sm sm:text-base"></h4>
+                            <h4 id="feedback-title" class="font-bold text-sm sm:text-base">Doğru Cevap!</h4>
                             <p id="feedback-explanation" class="text-xs sm:text-sm text-slate-200 leading-relaxed"></p>
                         </div>
                     </div>
@@ -301,7 +386,7 @@
             </div>
         </section>
 
-        <!-- EKRAN 3: ZAMAN TÜNELİ -->
+        <!-- EKRAN 3: ZAMAN TÜNELİ (KRONOLOJİ SIRALAMA MODU) -->
         <section id="screen-timeline" class="hidden animate-pop max-w-4xl mx-auto space-y-6">
             <div class="bg-seljuk-card rounded-2xl p-5 sm:p-6 seljuk-border flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
@@ -309,90 +394,159 @@
                         <i class="fa-solid fa-hourglass-half"></i>
                         <span>Zaman Tüneli: Kronoloji Ustası</span>
                     </h2>
-                    <p class="text-xs sm:text-sm text-slate-300 mt-1">Karışık olayları en eskiden (1040) en yeniye (1243) doğru sırayla diz!</p>
+                    <p class="text-xs sm:text-sm text-slate-300 mt-1">
+                        Aşağıdaki karışık tarihi olaylara <strong>en eskiden (1040) en yeniye (1243)</strong> doğru sırayla tıkla!
+                    </p>
                 </div>
-                <button onclick="resetTimeline()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-semibold text-slate-200 flex items-center gap-1.5 transition">
-                    <i class="fa-solid fa-rotate-left"></i> Sıfırla
-                </button>
+                <div class="flex items-center gap-2">
+                    <button onclick="resetTimeline()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-semibold text-slate-200 flex items-center gap-1.5 transition">
+                        <i class="fa-solid fa-rotate-left"></i>
+                        <span>Sıfırla</span>
+                    </button>
+                </div>
             </div>
 
+            <!-- Seçilen Kronolojik Sıra Alanı (Slots) -->
             <div class="bg-seljuk-dark/90 rounded-2xl p-4 sm:p-6 border border-amber-500/30 space-y-3">
-                <span class="text-xs font-bold uppercase tracking-wider text-amber-400 block">
-                    <i class="fa-solid fa-timeline mr-1"></i> Tarih Şeridi (<span id="timeline-placed-count">0</span>/4)
-                </span>
-                <div id="timeline-slots" class="grid grid-cols-1 sm:grid-cols-4 gap-2.5 min-h-[100px]"></div>
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold uppercase tracking-wider text-amber-400">
+                        <i class="fa-solid fa-timeline mr-1"></i> Oluşturduğun Tarih Şeridi (<span id="timeline-placed-count">0</span>/9)
+                    </span>
+                    <span class="text-xs text-slate-400">Çıkarmak için yerleştirdiğin karta tıkla</span>
+                </div>
+                <div id="timeline-slots" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 min-h-[140px]">
+                    <!-- JS ile 9 slot oluşturulacak -->
+                </div>
             </div>
 
+            <!-- Havuzdaki Karışık Olay Kartları -->
             <div class="space-y-2">
                 <span class="text-xs font-bold uppercase tracking-wider text-teal-300 block">
-                    <i class="fa-solid fa-layer-group mr-1"></i> Sıralanacak Gelişmeler
+                    <i class="fa-solid fa-layer-group mr-1"></i> Sıralanacak Tarihi Gelişmeler
                 </span>
-                <div id="timeline-pool" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+                <div id="timeline-pool" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <!-- JS ile karışık kartlar gelecek -->
+                </div>
             </div>
 
+            <!-- Kontrol Et Butonu ve Sonuç -->
             <div class="flex flex-col sm:flex-row items-center justify-between gap-4 bg-seljuk-card p-4 rounded-2xl seljuk-border">
-                <div id="timeline-message" class="text-xs sm:text-sm text-slate-300">Tüm olayları yerleştirdikten sonra kontrol et.</div>
+                <div id="timeline-message" class="text-xs sm:text-sm text-slate-300">
+                    Tüm olayları şeride yerleştirdikten sonra kontrol et.
+                </div>
                 <button id="btn-check-timeline" onclick="checkTimeline()" disabled class="w-full sm:w-auto px-6 py-3 rounded-xl btn-gold text-sm disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-2">
-                    <i class="fa-solid fa-check-double"></i> Sıralamayı Kontrol Et
+                    <i class="fa-solid fa-check-double"></i>
+                    <span>Sıralamayı Kontrol Et</span>
                 </button>
             </div>
         </section>
 
-        <!-- EKRAN 4: İLK TÜRK BEYLİKLERİ -->
+        <!-- EKRAN 4: İLK TÜRK BEYLİKLERİ (DSMAÇ EŞLEŞTİRME MODU) -->
         <section id="screen-beylik" class="hidden animate-pop max-w-4xl mx-auto space-y-6">
-            <div class="bg-seljuk-card rounded-2xl p-5 sm:p-6 seljuk-border flex flex-col sm:flex-row justify-between gap-4">
+            <div class="bg-seljuk-card rounded-2xl p-5 sm:p-6 seljuk-border flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                 <div>
                     <div class="flex items-center gap-2">
                         <span class="px-2.5 py-0.5 rounded-md bg-amber-500/20 border border-amber-500/40 text-amber-300 text-xs font-bold">DSMAÇ</span>
                         <h2 class="font-display text-xl sm:text-2xl font-bold text-white">İlk Türk Beylikleri Eşleştirme</h2>
                     </div>
-                    <p class="text-xs sm:text-sm text-slate-300 mt-1">Beylikleri merkezleriyle doğru eşleştir!</p>
+                    <p class="text-xs sm:text-sm text-slate-300 mt-1">
+                        Soldan bir <strong>Beylik</strong> seç, sağdan ona ait <strong>Merkez / Eser / Özelliği</strong> eşleştir!
+                    </p>
+                </div>
+                <div class="flex items-center gap-3">
+                    <div class="bg-seljuk-dark px-3.5 py-2 rounded-xl border border-teal-500/30 text-xs">
+                        <span class="text-slate-400">Tur:</span>
+                        <strong id="beylik-round-text" class="text-amber-400 ml-1">1 / 2</strong>
+                    </div>
+                    <div class="bg-seljuk-dark px-3.5 py-2 rounded-xl border border-teal-500/30 text-xs">
+                        <span class="text-slate-400">Eşleşen:</span>
+                        <strong id="beylik-match-count" class="text-teal-300 ml-1">0 / 5</strong>
+                    </div>
                 </div>
             </div>
 
+            <!-- Eşleştirme Alanı -->
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
+                <!-- Sol Sütun: Beylikler -->
                 <div class="space-y-3">
-                    <h3 class="text-xs font-bold uppercase tracking-wider text-amber-400 px-1">Beylikler</h3>
-                    <div id="beylik-left-col" class="space-y-2.5"></div>
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-amber-400 px-1">
+                        <i class="fa-solid fa-flag mr-1"></i> I. Dönem Türk Beylikleri
+                    </h3>
+                    <div id="beylik-left-col" class="space-y-2.5">
+                        <!-- JS ile dolacak -->
+                    </div>
                 </div>
+
+                <!-- Sağ Sütun: Eserler / Şehirler / Özellikler -->
                 <div class="space-y-3">
-                    <h3 class="text-xs font-bold uppercase tracking-wider text-teal-300 px-1">Merkez / Eser</h3>
-                    <div id="beylik-right-col" class="space-y-2.5"></div>
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-teal-300 px-1">
+                        <i class="fa-solid fa-monument mr-1"></i> Merkez, Kurucu ve Miras
+                    </h3>
+                    <div id="beylik-right-col" class="space-y-2.5">
+                        <!-- JS ile dolacak -->
+                    </div>
                 </div>
+            </div>
+
+            <!-- Alt Bilgi / Sonraki Tur -->
+            <div id="beylik-footer" class="hidden bg-emerald-950/80 border border-emerald-500/40 rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-4 animate-pop">
+                <div class="flex items-center gap-3">
+                    <i class="fa-solid fa-circle-check text-2xl text-emerald-400"></i>
+                    <div>
+                        <h4 class="font-bold text-white text-sm" id="beylik-round-msg">Tebrikler! Tüm beylikleri doğru eşleştirdin.</h4>
+                        <p class="text-xs text-emerald-200/80">DSMAÇ kodlamasıyla Anadolu'nun ilk fatihlerini tamamladın.</p>
+                    </div>
+                </div>
+                <button id="btn-beylik-next" onclick="nextBeylikRound()" class="w-full sm:w-auto px-5 py-2.5 rounded-xl btn-gold text-xs sm:text-sm">
+                    2. Tura Geç (Eserler & Bilim) <i class="fa-solid fa-arrow-right ml-1"></i>
+                </button>
             </div>
         </section>
 
-        <!-- EKRAN 5: OYUN SONU -->
+        <!-- EKRAN 5: OYUN SONU / ZAFER KARNESİ -->
         <section id="screen-result" class="hidden animate-pop max-w-2xl mx-auto">
             <div class="bg-seljuk-card rounded-3xl p-6 sm:p-10 seljuk-border text-center space-y-6">
                 <div class="w-20 h-20 mx-auto rounded-full bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center text-seljuk-dark text-4xl shadow-xl glow-gold">
-                    <i class="fa-solid fa-trophy"></i>
+                    <i id="result-trophy-icon" class="fa-solid fa-trophy"></i>
                 </div>
+
                 <div class="space-y-2">
-                    <span id="result-mode-badge" class="px-3 py-1 rounded-full bg-teal-500/20 text-teal-300 text-xs font-bold uppercase">Sefer Tamamlandı</span>
-                    <h2 id="result-title" class="font-display text-2xl sm:text-3xl font-extrabold text-white">Muhteşem Zafer!</h2>
-                    <p id="result-subtitle" class="text-slate-300 text-sm">Tarih bilginle Anadolu'nun kapılarını açtın.</p>
+                    <span id="result-mode-badge" class="px-3 py-1 rounded-full bg-teal-500/20 text-teal-300 text-xs font-bold uppercase tracking-wider">
+                        Sefer Tamamlandı
+                    </span>
+                    <h2 id="result-title" class="font-display text-2xl sm:text-3xl font-extrabold text-white">
+                        Muhteşem Zafer!
+                    </h2>
+                    <p id="result-subtitle" class="text-slate-300 text-sm">
+                        Tarih bilginle Anadolu'nun kapılarını ardına kadar açtın.
+                    </p>
                 </div>
-                <div class="grid grid-cols-3 gap-3 pt-2">
+
+                <!-- İstatistik Kutuları -->
+                <div class="grid grid-cols-3 gap-3 sm:gap-4 pt-2">
                     <div class="bg-seljuk-dark/90 p-4 rounded-2xl border border-amber-500/30">
                         <span class="text-xs text-slate-400 block mb-1">Kazanılan Puan</span>
-                        <strong id="result-earned-score" class="text-xl font-extrabold text-amber-400">+0</strong>
+                        <strong id="result-earned-score" class="text-xl sm:text-2xl font-extrabold text-amber-400">+0</strong>
                     </div>
                     <div class="bg-seljuk-dark/90 p-4 rounded-2xl border border-teal-500/30">
-                        <span class="text-xs text-slate-400 block mb-1">Başarı</span>
-                        <strong id="result-accuracy" class="text-xl font-extrabold text-teal-300">%100</strong>
+                        <span class="text-xs text-slate-400 block mb-1">Başarı Oranı</span>
+                        <strong id="result-accuracy" class="text-xl sm:text-2xl font-extrabold text-teal-300">%100</strong>
                     </div>
                     <div class="bg-seljuk-dark/90 p-4 rounded-2xl border border-purple-500/30">
-                        <span class="text-xs text-slate-400 block mb-1">Rütbe</span>
-                        <strong id="result-rank" class="text-base font-extrabold text-white">Atabey</strong>
+                        <span class="text-xs text-slate-400 block mb-1">Güncel Rütbe</span>
+                        <strong id="result-rank" class="text-base sm:text-xl font-extrabold text-white">Atabey</strong>
                     </div>
                 </div>
+
+                <!-- Butonlar -->
                 <div class="flex flex-col sm:flex-row gap-3 pt-4">
-                    <button onclick="replayCurrentMode()" class="flex-1 py-3.5 px-5 rounded-xl btn-turquoise text-sm flex items-center justify-center gap-2">
-                        <i class="fa-solid fa-rotate-right"></i> Tekrar Oyna
+                    <button id="btn-replay-mode" onclick="replayCurrentMode()" class="flex-1 py-3.5 px-5 rounded-xl btn-turquoise text-sm flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-rotate-right"></i>
+                        <span>Tekrar Oyna</span>
                     </button>
                     <button onclick="goHome()" class="flex-1 py-3.5 px-5 rounded-xl btn-gold text-sm flex items-center justify-center gap-2">
-                        <i class="fa-solid fa-compass"></i> Diğer Modlar
+                        <i class="fa-solid fa-compass"></i>
+                        <span>Diğer Modlara Geç</span>
                     </button>
                 </div>
             </div>
@@ -400,95 +554,7 @@
 
     </main>
 
-    <!-- GİRİŞ / KAYIT MODALI -->
-    <!-- PREMIUM ÖDEME MODALI -->
-    <div id="premium-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
-        <div class="bg-seljuk-card rounded-3xl p-6 max-w-lg w-full seljuk-border max-h-[92vh] overflow-y-auto space-y-4">
-            <div class="flex items-center justify-between">
-                <h3 class="font-display text-xl font-bold text-amber-300">Premium Üyelik Ödemesi</h3>
-                <button onclick="closePremiumModal()" class="text-slate-400 hover:text-white" aria-label="Kapat"><i class="fa-solid fa-xmark text-xl"></i></button>
-            </div>
-            <div class="rounded-xl bg-seljuk-dark border border-amber-500/30 p-4">
-                <div class="flex justify-between"><span class="text-slate-300">Aylık Premium</span><strong class="text-amber-300">99 TL</strong></div>
-                <p class="text-xs text-slate-400 mt-1">Ödeme doğrulanınca 30 günlük üyelik tanımlanır.</p>
-            </div>
-            <div class="space-y-3 text-sm">
-                <p class="text-slate-300">Aşağıdaki banka bilgilerine EFT / Havale yapın. Bilgileri site yöneticisi kendi dosyasında doldurmalıdır.</p>
-                <div class="rounded-xl bg-seljuk-dark p-4 space-y-2">
-                    <div><span class="block text-xs text-slate-500">Banka</span><strong id="payment-bank">BANKA BİLGİSİ EKLENECEK</strong></div>
-                    <div><span class="block text-xs text-slate-500">Hesap sahibi</span><strong id="payment-holder">HESAP SAHİBİ EKLENECEK</strong></div>
-                    <div><span class="block text-xs text-slate-500">IBAN</span><code id="payment-iban" class="break-all text-amber-300">IBAN EKLENECEK</code></div>
-                    <button onclick="copyPaymentIban()" class="w-full py-2 rounded-lg bg-teal-700 hover:bg-teal-600 text-white text-xs font-bold"><i class="fa-regular fa-copy mr-2"></i>IBAN'ı Kopyala</button>
-                </div>
-                <label class="block text-xs text-slate-300" for="payment-reference">Ödeme açıklaması (isteğe bağlı)</label>
-                <input id="payment-reference" maxlength="80" placeholder="Premium üyelik - ad soyad" class="w-full px-3 py-2 rounded-lg bg-seljuk-dark border border-teal-500/30 text-white">
-                <label class="block text-xs text-slate-300" for="payment-receipt">Dekont (JPG, PNG veya PDF; en fazla 5 MB)</label>
-                <input id="payment-receipt" type="file" accept="image/jpeg,image/png,application/pdf" class="w-full text-xs text-slate-300 file:mr-3 file:rounded-lg file:border-0 file:bg-teal-700 file:px-3 file:py-2 file:text-white">
-                <p id="payment-message" class="text-xs text-slate-300" aria-live="polite"></p>
-                <button id="payment-submit" onclick="submitPremiumPayment()" class="w-full py-3 rounded-xl btn-gold text-sm"><i class="fa-solid fa-cloud-arrow-up mr-2"></i>Dekontu Gönder</button>
-            </div>
-            <p class="text-[11px] text-slate-500">Dekont yüklemek ödemenin yapıldığını doğrulamaz. Üyelik, banka hareketi kontrol edildikten sonra açılır.</p>
-        </div>
-    </div>
-
-    <!-- YÖNETİCİ ÖDEME PANELİ -->
-    <div id="admin-payments-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
-        <div class="bg-seljuk-card rounded-3xl p-6 max-w-3xl w-full seljuk-border max-h-[92vh] overflow-y-auto space-y-4">
-            <div class="flex items-center justify-between">
-                <h3 class="font-display text-xl font-bold text-amber-300">Ödeme Başvuruları</h3>
-                <button onclick="closeAdminPanel()" class="text-slate-400 hover:text-white" aria-label="Kapat"><i class="fa-solid fa-xmark text-xl"></i></button>
-            </div>
-            <p id="admin-payment-message" class="text-xs text-slate-300" aria-live="polite"></p>
-            <div id="admin-payment-list" class="space-y-3"></div>
-        </div>
-    </div>
-
-    <div id="auth-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm hidden">
-        <div class="bg-seljuk-card rounded-3xl p-6 sm:p-8 max-w-md w-full mx-4 seljuk-border animate-pop space-y-5 relative max-h-[90vh] overflow-y-auto">
-            <button onclick="toggleAuthModal()" class="absolute top-4 right-4 text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
-            
-            <div class="text-center space-y-2">
-                <div class="w-12 h-12 mx-auto rounded-2xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-400 text-xl"><i class="fa-solid fa-user-shield"></i></div>
-                <h3 class="font-display text-xl font-bold text-white">Üye Girişi & Kayıt</h3>
-                <p class="text-xs text-slate-300">Skorlarını kaydetmek için giriş yap.</p>
-            </div>
-
-            <!-- Giriş Yapıldıysa -->
-            <div id="auth-logged-in" class="hidden space-y-4 text-center">
-                <div class="bg-seljuk-dark p-4 rounded-2xl border border-teal-500/30 space-y-1">
-                    <p class="text-xs text-slate-400">Aktif Hesap:</p>
-                    <p id="modal-user-email" class="text-sm font-bold text-amber-300"></p>
-                </div>
-                <button id="btn-logout" class="w-full py-3 rounded-xl bg-rose-600/80 hover:bg-rose-600 text-white font-bold text-sm transition flex items-center justify-center gap-2">
-                    <i class="fa-solid fa-right-from-bracket"></i> Çıkış Yap
-                </button>
-            </div>
-
-            <!-- Giriş Yapılmadıysa -->
-            <div id="auth-logged-out" class="space-y-4">
-                <button id="btn-google-login" class="w-full py-3 px-4 rounded-xl bg-white hover:bg-slate-100 text-slate-900 font-bold text-sm flex items-center justify-center gap-3 transition shadow-md">
-                    <i class="fa-brands fa-google text-red-500 text-lg"></i> Google ile Giriş Yap
-                </button>
-
-                <div class="flex items-center my-3">
-                    <div class="flex-grow border-t border-slate-700"></div>
-                    <span class="px-3 text-xs text-slate-400 uppercase">veya e-posta ile</span>
-                    <div class="flex-grow border-t border-slate-700"></div>
-                </div>
-
-                <div class="space-y-3">
-                    <input type="email" id="auth-email" placeholder="E-posta adresiniz" class="w-full px-4 py-3 rounded-xl bg-seljuk-dark border border-teal-500/30 text-white text-sm focus:outline-none focus:border-amber-400">
-                    <input type="password" id="auth-password" placeholder="Şifreniz" class="w-full px-4 py-3 rounded-xl bg-seljuk-dark border border-teal-500/30 text-white text-sm focus:outline-none focus:border-amber-400">
-                    <div class="grid grid-cols-2 gap-2 pt-1">
-                        <button id="btn-email-login" class="py-3 rounded-xl btn-gold text-xs sm:text-sm font-bold">Giriş Yap</button>
-                        <button id="btn-email-register" class="py-3 rounded-xl btn-turquoise text-xs sm:text-sm font-bold">Kayıt Ol</button>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- ALT BİLGİ -->
+    <!-- ALT BİLGİ (FOOTER) -->
     <footer class="w-full border-t border-teal-500/15 bg-seljuk-dark/80 py-4 px-4 mt-8">
         <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-400">
             <p>10. Sınıf Tarih • Türkistan'dan Türkiye'ye Askeri ve Siyasi Gelişmeler (1040-1299)</p>
@@ -496,14 +562,21 @@
         </div>
     </footer>
 
-    <!-- 1. OYUN MANTIĞI VE GLOBAL FONKSİYONLAR -->
+    <!-- JAVASCRIPT OYUN MOTORU -->
     <script>
+        /* ==========================================================================
+           1. SES EFEKTLERİ MOTORU (WEB AUDIO API - HARİCİ DOSYA GEREKTİRMEZ)
+           ========================================================================== */
         let soundEnabled = true;
         let audioCtx = null;
 
         function initAudio() {
-            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-            if (audioCtx.state === 'suspended') audioCtx.resume();
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
         }
 
         function toggleSound() {
@@ -511,6 +584,7 @@
             const icon = document.getElementById('sound-icon');
             if (soundEnabled) {
                 icon.className = 'fa-solid fa-volume-high';
+                playTone(523.25, 'sine', 0.1, 0.1);
             } else {
                 icon.className = 'fa-solid fa-volume-xmark text-rose-400';
             }
@@ -524,13 +598,18 @@
                 const gain = audioCtx.createGain();
                 osc.type = type;
                 osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+                
                 gain.gain.setValueAtTime(vol, audioCtx.currentTime + delay);
                 gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + duration);
+                
                 osc.connect(gain);
                 gain.connect(audioCtx.destination);
+                
                 osc.start(audioCtx.currentTime + delay);
                 osc.stop(audioCtx.currentTime + delay + duration);
-            } catch (e) {}
+            } catch (e) {
+                // Tarayıcı ses kısıtlaması durumunda sessizce devam et
+            }
         }
 
         const SFX = {
@@ -538,36 +617,268 @@
             correct: () => {
                 playTone(523.25, 'sine', 0.15, 0.12, 0);
                 playTone(659.25, 'sine', 0.15, 0.12, 0.08);
+                playTone(783.99, 'sine', 0.25, 0.15, 0.16);
             },
             wrong: () => {
                 playTone(220, 'sawtooth', 0.18, 0.1, 0);
+                playTone(175, 'sawtooth', 0.28, 0.12, 0.12);
             },
             victory: () => {
                 playTone(523.25, 'triangle', 0.15, 0.15, 0);
                 playTone(659.25, 'triangle', 0.15, 0.15, 0.1);
-                playTone(1046.50, 'triangle', 0.45, 0.18, 0.2);
+                playTone(783.99, 'triangle', 0.15, 0.15, 0.2);
+                playTone(1046.50, 'triangle', 0.45, 0.18, 0.3);
             }
         };
 
+        /* ==========================================================================
+           2. VERİ HAVUZU (PDF İÇERİĞİNE DAYALI MÜFREDAT VERİLERİ)
+           ========================================================================== */
         const QUIZ_QUESTIONS = [
-            { category: "Büyük Selçuklu", year: "1040", question: "1040 Dandanakan Savaşı'nın en önemli sonucu nedir?", options: ["Anadolu'nun kapılarının açılması", "Büyük Selçuklu'nun kuruluşunu tamamlaması ve Gaznelilerin yıkılış sürecine girmesi", "Bizans İmparatoru'nun esir alınması", "Başkentin Konya'ya taşınması"], correct: 1, explanation: "Dandanakan ile Büyük Selçuklu Devleti resmen kurulmuştur." },
-            { category: "Malazgirt Zaferi", year: "1071", question: "26 Ağustos 1071 Malazgirt Savaşı'nda Bizans safındayken Türk tarafına geçen boylar hangileridir?", options: ["Kıpçaklar ve Karluklar", "Uzlar ve Peçenekler", "Hazarlar ve Avarlar", "Türgişler ve Kırgızlar"], correct: 1, explanation: "Uz ve Peçeneklerin taraf değiştirmesi zaferi getirmiştir." }
+            {
+                category: "Büyük Selçuklu Devleti",
+                year: "1040",
+                question: "1040 Dandanakan Savaşı'nın Türk ve İslam tarihi açısından en önemli sonucu aşağıdakilerden hangisidir?",
+                options: [
+                    "Anadolu'nun kapılarının Türklere kesin olarak açılması",
+                    "Büyük Selçuklu Devleti'nin kuruluş sürecini tamamlaması ve Gaznelilerin yıkılış sürecine girmesi",
+                    "Bizans İmparatoru Romanos Diogenes'in esir alınması",
+                    "Türkiye Selçuklu Devleti'nin başkentini İznik'ten Konya'ya taşıması"
+                ],
+                correct: 1,
+                explanation: "1040 Dandanakan Savaşı'nda Tuğrul Bey komutasındaki Selçuklular, Gazneli Sultan I. Mesut'u yenerek kuruluşlarını tamamlamış, Gazneliler ise yıkılış sürecine girmiştir."
+            },
+            {
+                category: "Anadolu'ya İlk Akınlar",
+                year: "MÖ VIII. - MS VI. yy",
+                question: "İskitler, Avrupa Hun Devleti ve Sabar Türklerinin Anadolu'ya düzenledikleri ilk akınların temel özelliği nedir?",
+                options: [
+                    "Yerleşme amacı taşımayıp ganimet elde etme ve keşif/ticaret amaçlı olmaları",
+                    "Anadolu'da ilk Türk beyliklerini kurmaları",
+                    "Haçlı Seferlerini durdurmak amacıyla yapılmaları",
+                    "Bizans ile yapılan İstanbul Antlaşması sonucunda başlamaları"
+                ],
+                correct: 0,
+                explanation: "Türkler Anadolu'ya ilk gelişlerinde (İskitler, Avrupa Hunları, Sabarlar) yerleşme amacı gütmemiş; ganimet elde etme, keşif ve ticari amaçlarla akınlar düzenlemişlerdir."
+            },
+            {
+                category: "Selçuklu - Bizans İlişkileri",
+                year: "1048",
+                question: "Selçukluların Anadolu hâkimiyeti için Bizans ile yaptığı ilk büyük savaş olan 1048 Pasinler Savaşı sonrası İstanbul'da yapılan antlaşmada aşağıdakilerden hangisi kararlaştırılmıştır?",
+                options: [
+                    "Anadolu'nun tamamen Selçuklulara bırakılması",
+                    "Emeviler döneminde İstanbul'da yaptırılan caminin tamir edilip mihrabına ok ve yay damgası işlenmesi",
+                    "İznik'in Türkiye Selçuklularına başkent yapılması",
+                    "Bizans'ın Selçuklulara yıllık vergi ödemesi"
+                ],
+                correct: 1,
+                explanation: "1048 Pasinler Savaşı sonrası yapılan antlaşma ile İstanbul'daki cami (İslam/Arap Camii) onarılmış, hutbenin Abbasi Halifesi ve Tuğrul Bey adına okunması ve mihraba Selçuklu hâkimiyet sembolü olan ok-yay damgasının işlenmesi kabul edilmiştir."
+            },
+            {
+                category: "Malazgirt Zaferi",
+                year: "1071",
+                question: "26 Ağustos 1071 Malazgirt Savaşı sırasında Bizans ordusunda ücretli askerlik yapan ancak soydaşları olan Selçuklu ordusu safına geçerek savaşın kazanılmasında etkili olan Türk toplulukları hangileridir?",
+                options: [
+                    "Kıpçaklar ve Karluklar",
+                    "Uzlar (Oğuzlar) ve Peçenekler",
+                    "Hazarlar ve Avarlar",
+                    "Türgişler ve Kırgızlar"
+                ],
+                correct: 1,
+                explanation: "Malazgirt Meydan Muharebesi'nde Sultan Alparslan'ın uyguladığı Turan (Bozkır kapanı) taktiğinin yanı sıra, Bizans ordusundaki Uz ve Peçenek birliklerinin Selçuklu tarafına geçmesi zaferi getirmiştir."
+            },
+            {
+                category: "Malazgirt'in Sonuçları",
+                year: "1071",
+                question: "Malazgirt Savaşı'ndan sonra Sultan Alparslan'ın komutanlarına 'kılıç hakkı' olarak Anadolu topraklarını fethetme görevi vermesinin doğrudan sonucu nedir?",
+                options: [
+                    "Anadolu'da İlk Türk Beyliklerinin (Danişment, Saltuk, Mengücek, Artuk, Çaka) kurulması",
+                    "Kösedağ Savaşı'nın kaybedilmesi",
+                    "Babailer Ayaklanması'nın çıkması",
+                    "Büyük Selçuklu Devleti'nin yıkılması"
+                ],
+                correct: 0,
+                explanation: "Alparslan'ın 'Fethedilen yer fethedenin malıdır' (kılıç hakkı) politikası Anadolu'nun fethini hızlandırmış ve İlk Türk Beyliklerinin kurulmasını sağlamıştır. Ayrıca Halife, Alparslan'a 'İslam Ülkelerinin Sultanı' unvanını vermiştir."
+            },
+            {
+                category: "İlk Türk Beylikleri",
+                year: "1081",
+                question: "İzmir ve çevresinde kurulan, 'İlk Denizci Türk Beyliği' olarak bilinen ve kuruluş yılı (1081) günümüzde Türk Deniz Kuvvetlerinin kuruluş tarihi kabul edilen beylik hangisidir?",
+                options: [
+                    "Saltuklular",
+                    "Mengücekliler",
+                    "Çaka Beyliği",
+                    "Artuklular"
+                ],
+                correct: 2,
+                explanation: "Çaka Bey tarafından 1081'de İzmir'de kurulan Çaka Beyliği ilk denizci Türk beyliğidir. Bizans'a karşı Peçenekler ve Türkiye Selçukluları ile ittifak kurarak İstanbul'u kuşatmayı hedeflemiştir."
+            },
+            {
+                category: "Kültür ve Bilim Mirası",
+                year: "XII. Yüzyıl",
+                question: "Mardin ve Hasankeyf civarında hüküm süren Artuklular döneminde yaşamış olan, robotik ve sibernetik biliminin kurucusu kabul edilen ünlü bilim insanı kimdir?",
+                options: [
+                    "El-Cezeri",
+                    "İbn-i Sina",
+                    "Ali Kuşçu",
+                    "Farabi"
+                ],
+                correct: 0,
+                explanation: "Artuklular döneminde yaşamış olan El-Cezeri, sibernetik ve robotik biliminin kurucusudur. Ayrıca Malabadi Köprüsü de Artukluların en önemli mimari eserlerindendir."
+            },
+            {
+                category: "Anadolu'da Eğitim",
+                year: "1080 - 1178",
+                question: "Sivas merkezli kurulan Danişmentliler tarafından inşa edilen ve 'Anadolu'nun ilk medresesi' olma özelliğini taşıyan tarihi yapı hangisidir?",
+                options: [
+                    "Divriği Ulu Cami",
+                    "Yağıbasan Medresesi",
+                    "Mama Hatun Külliyesi",
+                    "Alay Hanı"
+                ],
+                correct: 1,
+                explanation: "Tokat Niksar'da Danişmentliler tarafından yaptırılan Yağıbasan Medresesi, Anadolu'da inşa edilen ilk medresedir."
+            },
+            {
+                category: "Haçlı Seferleri",
+                year: "1095 - 1099",
+                question: "I. Haçlı Seferi sonucunda Türkiye Selçuklu Sultanı I. Kılıçarslan'ın almak zorunda kaldığı stratejik karar aşağıdakilerden hangisidir?",
+                options: [
+                    "Başkenti İznik'ten Konya'ya taşımak",
+                    "Moğollarla barış antlaşması imzalamak",
+                    "İstanbul'da Latin İmparatorluğu'nu kurmak",
+                    "Büyük Selçuklu Devleti'ne son vermek"
+                ],
+                correct: 0,
+                explanation: "Amacına ulaşan tek Haçlı seferi olan I. Haçlı Seferi'nde Eskişehir (Dorileon) Savaşı kaybedilince I. Kılıçarslan başkenti İznik'ten daha güvenli olan Konya'ya taşımıştır."
+            },
+            {
+                category: "Haçlı Seferleri",
+                year: "1147 - 1148",
+                question: "II. Haçlı Seferi sırasında Fransız papaz Odo de Deuil'ün 'Müslümanlar Hristiyanlara ekmek vererek onlardan dinlerini satın aldılar; ancak hiçbir zorlamada bulunmadılar' sözleriyle övdüğü Selçuklu tutumu nedir?",
+                options: [
+                    "Haçlı donanmasının tamamen yakılması",
+                    "Aç, hasta ve bitkin durumdaki Haçlı askerlerine saldırılmayıp yiyecek, tedavi ve para yardımı yapılması",
+                    "Kudüs'ün Hristiyanlara hediye edilmesi",
+                    "Avrupa krallarının esir alınıp fidye istenmesi"
+                ],
+                correct: 1,
+                explanation: "Sultan Mesut dönemindeki II. Haçlı Seferi'nde Selçuklular, savaşamayacak haldeki bitkin Haçlı askerlerine insani erdemle yaklaşarak gıda ve sağlık yardımı yapmıştır."
+            },
+            {
+                category: "Miryokefalon Zaferi",
+                year: "1176",
+                question: "Sultan II. Kılıçarslan'ın Bizans İmparatoru Manuel Komnenos'u pusuya düşürerek yendiği 1176 Miryokefalon Savaşı'nın tarihimizdeki önemi nedir?",
+                options: [
+                    "Anadolu'nun kapılarının ilk kez açılması (Yurt Açan)",
+                    "Anadolu'nun kesin olarak Türk yurdu haline gelmesi (Yurt Tutan) ve Batılıların Anadolu'ya 'Türkiye' demeye başlaması",
+                    "Anadolu'da Moğol hâkimiyetinin başlaması",
+                    "İstanbul'un Türkler tarafından fethedilmesi"
+                ],
+                correct: 1,
+                explanation: "1176 Miryokefalon Savaşı 'Yurt Tutan Savaş'tır. Bizans'ın Türkleri Anadolu'dan atma ümidi tamamen sona ermiş ve Batılı kaynaklar Anadolu için 'Türkiye' ifadesini kullanmaya başlamıştır."
+            },
+            {
+                category: "III. Haçlı Seferi",
+                year: "1187 - 1192",
+                question: "1187 Hittin Savaşı ile Kudüs'ü Haçlılardan geri alarak III. Haçlı Seferi'nin düzenlenmesine neden olan büyük İslam komutanı kimdir?",
+                options: [
+                    "İmameddin Zengi",
+                    "Selahattin Eyyubi",
+                    "Tuğrul Bey",
+                    "Baybars"
+                ],
+                correct: 1,
+                explanation: "Selahattin Eyyubi'nin 1187 Hittin Savaşı'yla Kudüs'ü fethetmesi üzerine Avrupa'nın en güçlü krallarının katıldığı III. Haçlı Seferi düzenlenmiş ancak Haçlılar başarısız olmuştur."
+            },
+            {
+                category: "IV. Haçlı Seferi",
+                year: "1202 - 1204",
+                question: "Amacından saparak Müslümanlar yerine Ortodoks Hristiyanların başkenti İstanbul'a yönelen ve şehri yağmalayarak burada 'Latin İmparatorluğu'nu kuran Haçlı seferi hangisidir?",
+                options: [
+                    "I. Haçlı Seferi",
+                    "II. Haçlı Seferi",
+                    "III. Haçlı Seferi",
+                    "IV. Haçlı Seferi"
+                ],
+                correct: 3,
+                explanation: "1204'te IV. Haçlı Seferi sırasında Haçlılar İstanbul'u yağmalayarak Latin İmparatorluğu'nu kurmuş; Bizans hanedanı ise İznik ve Trabzon'a kaçarak yeni devletler kurmuştur."
+            },
+            {
+                category: "Haçlı Seferlerinin Sonuçları",
+                year: "1096 - 1270",
+                question: "Aşağıdakilerden hangisi Haçlı Seferlerinin Avrupa'daki siyasi ve bilimsel sonuçlarından biri DEĞİLDİR?",
+                options: [
+                    "Senyör ve şövalyelerin ölmesiyle feodalitenin (derebeylik) zayıflaması",
+                    "Pusula, barut, kâğıt ve matbaanın İslam dünyasından Avrupa'ya taşınması",
+                    "Akdeniz limanlarının (Venedik, Cenova, Marsilya) önem kazanması",
+                    "Türklerin Batı'ya ilerleyişinin hızlanarak İstanbul'un hemen fethedilmesi"
+                ],
+                correct: 3,
+                explanation: "Haçlı Seferleri Türklerin Batı'ya ilerleyişini hızlandırmamış, aksine bir süre geciktirmiş ve İstanbul'un fethini ertelemiştir."
+            },
+            {
+                category: "Türkiye Selçuklu Yıkılış Süreci",
+                year: "1240",
+                question: "1243 Kösedağ Savaşı öncesinde Türkiye Selçuklu Devleti'ni içten sarsan ve tarihindeki en büyük Türkmen isyanı kabul edilen gelişme hangisidir?",
+                options: [
+                    "Babailer Ayaklanması",
+                    "Şeyh Bedrettin İsyanı",
+                    "Celali İsyanları",
+                    "Buçuktepe İsyanı"
+                ],
+                correct: 0,
+                explanation: "II. Gıyaseddin Keyhüsrev dönemindeki kötü yönetim ve Vezir Sadeddin Köpek'in uygulamaları sonucu çıkan Babailer Ayaklanması, devletin güçsüzlüğünü ortaya çıkararak Moğolları cesaretlendirmiştir."
+            },
+            {
+                category: "Kösedağ Savaşı",
+                year: "1243",
+                question: "1243 Kösedağ Savaşı'nda Türkiye Selçuklu ordusunun Moğollara yenilmesinin ardından Anadolu'da ortaya çıkan siyasi tablo nedir?",
+                options: [
+                    "Anadolu'da siyasi birlik kesin olarak sağlandı",
+                    "Anadolu Moğol hâkimiyetine girdi ve II. Türk Beylikleri dönemi başladı",
+                    "Bizans İmparatorluğu tüm Anadolu'yu geri aldı",
+                    "Büyük Selçuklu Devleti yeniden kuruldu"
+                ],
+                correct: 1,
+                explanation: "1243 Kösedağ Yenilgisi ile Türkiye Selçuklu Devleti Moğollara bağımlı hale gelmiş, otorite boşluğundan yararlanan Türkmen beyleri II. Türk Beylikleri'ni kurmuştur."
+            }
         ];
 
+        /* Zaman Tüneli (Kronoloji) Verileri - Sayfa 1'deki Zaman Şeridi */
         const TIMELINE_EVENTS = [
-            { id: 1, year: "1040", title: "Dandanakan Savaşı", desc: "Selçuklu kuruluşu tamamlandı" },
-            { id: 2, year: "1048", title: "Pasinler Savaşı", desc: "İlk büyük Bizans çatışması" },
-            { id: 3, year: "1071", title: "Malazgirt Savaşı", desc: "Anadolu'nun kapıları açıldı" },
-            { id: 4, year: "1176", title: "Miryokefalon Savaşı", desc: "Anadolu kesin Türk yurdu oldu" }
+            { id: 1, year: "1040", title: "Dandanakan Savaşı", desc: "Büyük Selçuklu kuruluşunu tamamladı" },
+            { id: 2, year: "1048", title: "Pasinler Savaşı", desc: "Bizans ile yapılan ilk büyük savaş" },
+            { id: 3, year: "1071", title: "Malazgirt Savaşı", desc: "Anadolu'nun kapıları Türklere açıldı" },
+            { id: 4, year: "1095-1099", title: "I. Haçlı Saldırısı", desc: "Başkent İznik'ten Konya'ya taşındı" },
+            { id: 5, year: "1147-1148", title: "II. Haçlı Saldırısı", desc: "Sultan Mesut Haçlıları mağlup etti" },
+            { id: 6, year: "1176", title: "Miryokefalon Savaşı", desc: "Anadolu kesin Türk yurdu oldu" },
+            { id: 7, year: "1187", title: "Hittin Savaşı", desc: "Selahattin Eyyubi Kudüs'ü fethetti" },
+            { id: 8, year: "1189-1192", title: "III. Haçlı Saldırısı", desc: "II. Kılıçarslan Haçlılara ağır kayıp verdirdi" },
+            { id: 9, year: "1243", title: "Kösedağ Savaşı", desc: "Anadolu'da Moğol hâkimiyeti başladı" }
         ];
 
-        const BEYLIK_PAIRS = [
-            { beylik: "Danişmentliler", match: "Sivas Merkezi" },
-            { beylik: "Saltuklular", match: "Erzurum Merkezi" },
-            { beylik: "Mengücekliler", match: "Erzincan Merkezi" },
-            { beylik: "Çaka Beyliği", match: "İzmir - İlk Denizci Beylik" }
+        /* İlk Türk Beylikleri (DSMAÇ) Verileri - 2 Tur */
+        const BEYLIK_ROUNDS = [
+            // Tur 1: Merkez Şehirler ve Temel Özellikler
+            [
+                { id: "danisment", beylik: "Danişmentliler (D)", match: "Sivas Merkezi • Danışment Ahmet Gazi" },
+                { id: "saltuk", beylik: "Saltuklular (S)", match: "Erzurum Merkezi • Anadolu'da Kurulan İlk Beylik" },
+                { id: "mengucek", beylik: "Mengücekliler (M)", match: "Erzincan Merkezi • Mengücek Ahmet Gazi" },
+                { id: "artuk", beylik: "Artuklular (A)", match: "Mardin - Hasankeyf • Haçlılarla Mücadele" },
+                { id: "caka", beylik: "Çaka Beyliği (Ç)", match: "İzmir Merkezi • İlk Denizci Türk Beyliği (1081)" }
+            ],
+            // Tur 2: Mimari ve Bilimsel Miras
+            [
+                { id: "danisment", beylik: "Danişmentliler", match: "Yağıbasan Medresesi (Anadolu'nun İlk Medresesi)" },
+                { id: "saltuk", beylik: "Saltuklular", match: "Mama Hatun Külliyesi, Üç Kümbetler & Tepsi Minare" },
+                { id: "mengucek", beylik: "Mengücekliler", match: "Divriği Ulu Cami ve Darüşşifası" },
+                { id: "artuk", beylik: "Artuklular", match: "El-Cezeri (Robotik/Sibernetik) & Malabadi Köprüsü" },
+                { id: "caka", beylik: "Çaka Beyliği", match: "Peçeneklerle İttifak Kurarak İstanbul Kuşatması Girişimi" }
+            ]
         ];
 
+        /* Rütbe Basamakları */
         const RANKS = [
             { name: "Akıncı", minScore: 0 },
             { name: "Subaşı", minScore: 500 },
@@ -576,10 +887,52 @@
             { name: "Ulu Sultan", minScore: 3500 }
         ];
 
+        /* ==========================================================================
+           3. DURUM YÖNETİMİ (STATE) & LOCALSTORAGE
+           ========================================================================== */
         let totalScore = parseInt(localStorage.getItem('seljuk_history_score') || '0', 10);
-        let currentMode = null;
-        let quizState = { questions: [], currentIndex: 0, hintsLeft: 2, sessionScore: 0, answered: false };
-        let timelineState = { pool: [], slots: Array(4).fill(null) };
+        let currentMode = null; // 'quiz', 'timeline', 'beylik'
+
+        // Quiz Durumu
+        let quizState = {
+            questions: [],
+            currentIndex: 0,
+            lives: 3,
+            combo: 0,
+            hintsLeft: 2,
+            sessionScore: 0,
+            correctCount: 0,
+            answered: false
+        };
+
+        // Zaman Tüneli Durumu
+        let timelineState = {
+            pool: [],
+            slots: Array(9).fill(null),
+            attempts: 0
+        };
+
+        // Beylik Eşleştirme Durumu
+        let beylikState = {
+            round: 0,
+            selectedLeft: null,
+            selectedRight: null,
+            matchedIds: [],
+            mistakes: 0,
+            sessionScore: 0
+        };
+
+        /* ==========================================================================
+           4. YARDIMCI FONKSİYONLAR & NAVİGASYON
+           ========================================================================== */
+        function shuffleArray(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
 
         function getRankInfo(score) {
             let current = RANKS[0];
@@ -596,9 +949,11 @@
         function updateGlobalUI() {
             localStorage.setItem('seljuk_history_score', totalScore.toString());
             document.getElementById('header-score').textContent = totalScore;
+
             const { current, next } = getRankInfo(totalScore);
             document.getElementById('header-rank').textContent = current.name;
             document.getElementById('home-rank-name').textContent = current.name;
+
             if (next) {
                 const range = next.minScore - current.minScore;
                 const progress = Math.min(100, Math.max(0, ((totalScore - current.minScore) / range) * 100));
@@ -606,7 +961,7 @@
                 document.getElementById('home-next-rank-text').textContent = `Sonraki: ${next.name} (${next.minScore} Puan)`;
             } else {
                 document.getElementById('home-rank-bar').style.width = '100%';
-                document.getElementById('home-next-rank-text').textContent = 'En Yüksek Rütbe! 👑';
+                document.getElementById('home-next-rank-text').textContent = 'En Yüksek Rütbeye Ulaşıldı! 👑';
             }
         }
 
@@ -629,6 +984,7 @@
             hideAllScreens();
             document.getElementById('screen-result').classList.remove('hidden');
             document.getElementById('home-btn').classList.remove('hidden');
+
             totalScore += earnedScore;
             updateGlobalUI();
 
@@ -648,41 +1004,86 @@
             else if (currentMode === 'beylik') startBeylikMode();
         }
 
-        // 1. Quiz Modu
+        /* ==========================================================================
+           5. OYUN MODU 1: TARİH SEFERİ (BİLGİ YARIŞMASI)
+           ========================================================================== */
         function startQuizMode() {
             SFX.click();
             currentMode = 'quiz';
             hideAllScreens();
             document.getElementById('screen-quiz').classList.remove('hidden');
             document.getElementById('home-btn').classList.remove('hidden');
-            quizState = { questions: [...QUIZ_QUESTIONS], currentIndex: 0, hintsLeft: 2, sessionScore: 0, answered: false };
+
+            quizState = {
+                questions: shuffleArray(QUIZ_QUESTIONS),
+                currentIndex: 0,
+                lives: 3,
+                combo: 0,
+                hintsLeft: 2,
+                sessionScore: 0,
+                correctCount: 0,
+                answered: false
+            };
+
             renderQuizQuestion();
         }
 
-        function renderQuizQuestion() {
-            if(quizState.currentIndex >= quizState.questions.length) {
-                showResultScreen("Tarih Seferi", "Sefer Tamamlandı!", "Soruları başarıyla yanıtladın.", quizState.sessionScore, 100);
-                return;
+        function renderQuizLives() {
+            const container = document.getElementById('quiz-lives');
+            container.innerHTML = '';
+            for (let i = 0; i < 3; i++) {
+                const icon = document.createElement('i');
+                if (i < quizState.lives) {
+                    icon.className = 'fa-solid fa-shield-halved text-amber-400 transition-transform duration-300 scale-100';
+                } else {
+                    icon.className = 'fa-solid fa-shield text-slate-600 transition-transform duration-300 scale-90';
+                }
+                container.appendChild(icon);
             }
+        }
+
+        function renderQuizQuestion() {
             const q = quizState.questions[quizState.currentIndex];
+            const total = quizState.questions.length;
             quizState.answered = false;
-            document.getElementById('quiz-progress-text').textContent = `${quizState.currentIndex + 1} / ${quizState.questions.length}`;
-            document.getElementById('quiz-progress-bar').style.width = `${((quizState.currentIndex + 1) / quizState.questions.length) * 100}%`;
+
+            renderQuizLives();
+            document.getElementById('quiz-progress-text').textContent = `${quizState.currentIndex + 1} / ${total}`;
+            document.getElementById('quiz-progress-bar').style.width = `${((quizState.currentIndex + 1) / total) * 100}%`;
             document.getElementById('hint-count').textContent = quizState.hintsLeft;
+            document.getElementById('btn-hint').disabled = quizState.hintsLeft <= 0;
+            document.getElementById('btn-hint').classList.toggle('opacity-40', quizState.hintsLeft <= 0);
+
+            const comboBadge = document.getElementById('quiz-combo-badge');
+            if (quizState.combo >= 2) {
+                comboBadge.classList.remove('hidden');
+                document.getElementById('quiz-combo-count').textContent = quizState.combo;
+            } else {
+                comboBadge.classList.add('hidden');
+            }
+
             document.getElementById('quiz-category').textContent = q.category;
             document.getElementById('quiz-year-tag').textContent = q.year;
             document.getElementById('quiz-question').textContent = q.question;
-            document.getElementById('quiz-feedback').classList.add('hidden');
+
+            const feedbackBox = document.getElementById('quiz-feedback');
+            feedbackBox.classList.add('hidden');
 
             const optionsContainer = document.getElementById('quiz-options');
             optionsContainer.innerHTML = '';
+
             const letters = ['A', 'B', 'C', 'D'];
             q.options.forEach((optText, idx) => {
                 const btn = document.createElement('button');
                 btn.id = `opt-btn-${idx}`;
-                btn.className = 'w-full text-left p-4 rounded-2xl bg-seljuk-dark/90 hover:bg-teal-950/70 border border-teal-500/30 transition flex items-center gap-3.5';
+                btn.className = 'w-full text-left p-4 rounded-2xl bg-seljuk-dark/90 hover:bg-teal-950/70 border border-teal-500/30 hover:border-amber-400/60 transition flex items-center gap-3.5 group';
                 btn.onclick = () => selectQuizOption(idx);
-                btn.innerHTML = `<span class="w-8 h-8 rounded-xl bg-seljuk-card border border-teal-500/40 flex items-center justify-center font-bold text-xs text-amber-400 shrink-0">${letters[idx]}</span><span class="text-sm sm:text-base text-slate-200">${optText}</span>`;
+                btn.innerHTML = `
+                    <span class="w-8 h-8 rounded-xl bg-seljuk-card border border-teal-500/40 group-hover:border-amber-400 flex items-center justify-center font-bold text-xs text-amber-400 shrink-0 transition">
+                        ${letters[idx]}
+                    </span>
+                    <span class="text-sm sm:text-base text-slate-200 group-hover:text-white font-medium leading-snug">${optText}</span>
+                `;
                 optionsContainer.appendChild(btn);
             });
         }
@@ -690,486 +1091,90 @@
         function useHint() {
             if (quizState.answered || quizState.hintsLeft <= 0) return;
             SFX.click();
+
             const q = quizState.questions[quizState.currentIndex];
             const wrongIndices = [0, 1, 2, 3].filter(i => i !== q.correct);
-            if(wrongIndices.length > 0) {
-                const btn = document.getElementById(`opt-btn-${wrongIndices[0]}`);
-                if (btn) { btn.disabled = true; btn.classList.add('opacity-25', 'pointer-events-none', 'line-through'); }
-            }
+            const toEliminate = shuffleArray(wrongIndices).slice(0, 2);
+
+            toEliminate.forEach(idx => {
+                const btn = document.getElementById(`opt-btn-${idx}`);
+                if (btn) {
+                    btn.disabled = true;
+                    btn.classList.add('opacity-25', 'pointer-events-none', 'line-through');
+                }
+            });
+
             quizState.hintsLeft--;
             document.getElementById('hint-count').textContent = quizState.hintsLeft;
+            document.getElementById('btn-hint').disabled = true;
+            document.getElementById('btn-hint').classList.add('opacity-40');
         }
 
         function selectQuizOption(selectedIdx) {
             if (quizState.answered) return;
             quizState.answered = true;
+
             const q = quizState.questions[quizState.currentIndex];
             const isCorrect = selectedIdx === q.correct;
 
+            // Tüm butonları kilitle ve doğru/yanlış renklerini göster
             for (let i = 0; i < 4; i++) {
                 const btn = document.getElementById(`opt-btn-${i}`);
-                if(btn) {
-                    btn.disabled = true;
-                    if (i === q.correct) btn.className = 'w-full text-left p-4 rounded-2xl bg-emerald-950/90 border-2 border-emerald-400 flex items-center gap-3.5';
-                    else if (i === selectedIdx && !isCorrect) btn.className = 'w-full text-left p-4 rounded-2xl bg-rose-950/90 border-2 border-rose-500 flex items-center gap-3.5';
-                    else btn.classList.add('opacity-50');
+                btn.disabled = true;
+                btn.classList.remove('hover:bg-teal-950/70', 'hover:border-amber-400/60');
+
+                if (i === q.correct) {
+                    btn.className = 'w-full text-left p-4 rounded-2xl bg-emerald-950/90 border-2 border-emerald-400 flex items-center gap-3.5 shadow-lg';
+                    btn.querySelector('span:first-child').className = 'w-8 h-8 rounded-xl bg-emerald-500 text-seljuk-dark flex items-center justify-center font-bold text-xs shrink-0';
+                } else if (i === selectedIdx && !isCorrect) {
+                    btn.className = 'w-full text-left p-4 rounded-2xl bg-rose-950/90 border-2 border-rose-500 flex items-center gap-3.5 animate-shake';
+                    btn.querySelector('span:first-child').className = 'w-8 h-8 rounded-xl bg-rose-500 text-white flex items-center justify-center font-bold text-xs shrink-0';
+                } else {
+                    btn.classList.add('opacity-50');
                 }
             }
 
             const feedbackBox = document.getElementById('quiz-feedback');
-            feedbackBox.classList.remove('hidden');
+            const feedbackIcon = document.getElementById('feedback-icon');
+            const feedbackTitle = document.getElementById('feedback-title');
+            const feedbackExp = document.getElementById('feedback-explanation');
+
+            feedbackBox.classList.remove('hidden', 'bg-emerald-950/60', 'border-emerald-500/40', 'bg-rose-950/60', 'border-rose-500/40');
+
             if (isCorrect) {
                 SFX.correct();
-                quizState.sessionScore += 100;
-                document.getElementById('feedback-title').textContent = "Doğru Cevap! (+100 Puan)";
+                quizState.combo++;
+                quizState.correctCount++;
+                const bonus = quizState.combo >= 2 ? quizState.combo * 20 : 0;
+                const gained = 100 + bonus;
+                quizState.sessionScore += gained;
+
+                feedbackBox.classList.add('bg-emerald-950/60', 'border-emerald-500/40');
+                feedbackIcon.innerHTML = '<i class="fa-solid fa-circle-check text-emerald-400"></i>';
+                feedbackTitle.className = 'font-bold text-sm sm:text-base text-emerald-300';
+                feedbackTitle.textContent = `İsabetli Hamle! (+${gained} Puan${bonus > 0 ? ` • ${quizState.combo}x Kombo!` : ''})`;
             } else {
                 SFX.wrong();
-                document.getElementById('feedback-title').textContent = "Yanlış Cevap!";
+                quizState.combo = 0;
+                quizState.lives--;
+                renderQuizLives();
+
+                feedbackBox.classList.add('bg-rose-950/60', 'border-rose-500/40');
+                feedbackIcon.innerHTML = '<i class="fa-solid fa-circle-xmark text-rose-400"></i>';
+                feedbackTitle.className = 'font-bold text-sm sm:text-base text-rose-300';
+                feedbackTitle.textContent = 'Kalkan Hasar Aldı! Doğru Cevabı İncele:';
             }
-            document.getElementById('feedback-explanation').textContent = q.explanation;
+
+            feedbackExp.textContent = q.explanation;
+            document.getElementById('btn-hint').disabled = true;
+            document.getElementById('btn-hint').classList.add('opacity-40');
         }
 
         function nextQuizQuestion() {
             SFX.click();
-            quizState.currentIndex++;
-            renderQuizQuestion();
-        }
-
-        // Premium erişim kontrolü: üyelik sunucudaki Firestore kaydından doğrulanır.
-        async function hasActivePremium() {
-            const user = auth.currentUser;
-            if (!user) return false;
-            try {
-                const snap = await getDoc(doc(db, "subscriptions", user.uid));
-                if (!snap.exists()) return false;
-                const data = snap.data();
-                const expiry = data.expiresAt && data.expiresAt.toDate ? data.expiresAt.toDate() : null;
-                return data.status === "active" && !!expiry && expiry > new Date();
-            } catch (error) {
-                console.error("Premium kontrolü başarısız:", error);
-                alert("Üyelik doğrulanamadı. Lütfen internet bağlantınızı kontrol edip tekrar deneyin.");
-                return false;
-            }
-        }
-
-        async function requirePremiumAccess() {
-            if (await hasActivePremium()) return true;
-            alert(auth.currentUser
-                ? "Bu bölüm Premium üyeler içindir. 99 TL / 30 günlük üyelik başvurusu yapabilirsiniz."
-                : "Bu bölüm Premium üyeler içindir. Devam etmek için giriş yapın ve Premium üyelik başvurusu yapın.");
-            if (!auth.currentUser) window.toggleAuthModal();
-            else window.openPremiumModal();
-            return false;
-        }
-
-        // 2. Zaman Tüneli Modu — Premium
-        async function startTimelineMode() {
-            if (!(await requirePremiumAccess())) return;
-            SFX.click();
-            currentMode = 'timeline';
-            hideAllScreens();
-            document.getElementById('screen-timeline').classList.remove('hidden');
-            document.getElementById('home-btn').classList.remove('hidden');
-            resetTimeline(false);
-        }
-
-        function resetTimeline(playSound = true) {
-            if (playSound) SFX.click();
-            timelineState = { pool: [...TIMELINE_EVENTS].sort(() => Math.random() - 0.5), slots: Array(4).fill(null) };
-            renderTimeline();
-        }
-
-        function renderTimeline() {
-            const slotsContainer = document.getElementById('timeline-slots');
-            const poolContainer = document.getElementById('timeline-pool');
-            slotsContainer.innerHTML = '';
-            poolContainer.innerHTML = '';
-            let placedCount = 0;
-
-            timelineState.slots.forEach((ev, idx) => {
-                const slotDiv = document.createElement('div');
-                if (ev) {
-                    placedCount++;
-                    slotDiv.className = 'p-3 rounded-xl bg-teal-950/90 border border-amber-400/60 cursor-pointer flex items-center justify-between text-xs font-bold text-white';
-                    slotDiv.onclick = () => { timelineState.slots[idx] = null; timelineState.pool.push(ev); renderTimeline(); };
-                    slotDiv.innerHTML = `<span>${ev.title}</span> <i class="fa-solid fa-xmark text-rose-400"></i>`;
-                } else {
-                    slotDiv.className = 'p-3 rounded-xl bg-seljuk-card/40 border border-dashed border-slate-600 text-xs text-slate-500 flex items-center justify-center';
-                    slotDiv.textContent = `${idx + 1}. Sıra`;
-                }
-                slotsContainer.appendChild(slotDiv);
-            });
-
-            timelineState.pool.forEach(ev => {
-                const card = document.createElement('button');
-                card.className = 'p-3 rounded-xl bg-seljuk-card border border-teal-500/30 text-left text-xs font-bold text-amber-300 hover:border-amber-400 transition';
-                card.onclick = () => {
-                    const emptyIdx = timelineState.slots.findIndex(s => s === null);
-                    if (emptyIdx !== -1) {
-                        timelineState.pool = timelineState.pool.filter(e => e.id !== ev.id);
-                        timelineState.slots[emptyIdx] = ev;
-                        renderTimeline();
-                    }
-                };
-                card.textContent = ev.title;
-                poolContainer.appendChild(card);
-            });
-            document.getElementById('timeline-placed-count').textContent = placedCount;
-            document.getElementById('btn-check-timeline').disabled = placedCount < 4;
-        }
-
-        function checkTimeline() {
-            let correct = timelineState.slots.every((ev, idx) => ev && ev.id === idx + 1);
-            if (correct) {
-                showResultScreen("Zaman Tüneli", "Kronoloji Ustası!", "Tüm olayları doğru sıraladın.", 300, 100);
-            } else {
-                SFX.wrong();
-                alert("Sıralamada hatalar var, tekrar gözden geçir.");
-            }
-        }
-
-        // 3. İlk Türk Beylikleri Modu — Premium
-        async function startBeylikMode() {
-            if (!(await requirePremiumAccess())) return;
-            SFX.click();
-            currentMode = 'beylik';
-            hideAllScreens();
-            document.getElementById('screen-beylik').classList.remove('hidden');
-            document.getElementById('home-btn').classList.remove('hidden');
-            
-            const leftCol = document.getElementById('beylik-left-col');
-            const rightCol = document.getElementById('beylik-right-col');
-            leftCol.innerHTML = ''; rightCol.innerHTML = '';
-
-            BEYLIK_PAIRS.forEach(item => {
-                const btn = document.createElement('div');
-                btn.className = 'p-3 rounded-xl bg-seljuk-card border border-amber-500/30 text-amber-300 font-bold text-sm';
-                btn.textContent = item.beylik;
-                leftCol.appendChild(btn);
-            });
-
-            [...BEYLIK_PAIRS].sort(() => Math.random() - 0.5).forEach(item => {
-                const btn = document.createElement('div');
-                btn.className = 'p-3 rounded-xl bg-seljuk-card border border-teal-500/30 text-slate-200 text-xs';
-                btn.textContent = item.match;
-                rightCol.appendChild(btn);
-            });
-        }
-
-        window.onload = function() {
-            updateGlobalUI();
-        };
-    </script>
-
-    <!-- 2. FIREBASE AUTH SCRIPTS -->
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-        import { 
-            getAuth, 
-            createUserWithEmailAndPassword, 
-            signInWithEmailAndPassword, 
-            GoogleAuthProvider, 
-            signInWithPopup, 
-            onAuthStateChanged,
-            signOut 
-        } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
-        import {
-            getFirestore, collection, addDoc, query, where, getDocs,
-            doc, updateDoc, setDoc, serverTimestamp, Timestamp, getDoc
-        } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
-        import {
-            getStorage, ref, uploadBytesResumable, getDownloadURL
-        } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-storage.js";
-
-        const firebaseConfig = {
-            apiKey: "AIzaSyCgpH7u_7Dgs6nniwVf4M_LR17Vzje_atE",
-            authDomain: "tarih-c4abf.firebaseapp.com",
-            projectId: "tarih-c4abf",
-            storageBucket: "tarih-c4abf.firebasestorage.app",
-            messagingSenderId: "884454342428",
-            appId: "1:884454342428:web:a821842285d6b2aa3744d9",
-            measurementId: "G-J2QYY4NYWJ"
-        };
-
-        const app = initializeApp(firebaseConfig);
-        const auth = getAuth(app);
-        const db = getFirestore(app);
-        const storage = getStorage(app);
-        const googleProvider = new GoogleAuthProvider();
-
-        // YAYINA ALMADAN ÖNCE GERÇEK BANKA BİLGİLERİNİ BU ALANA GİRİN.
-        // IBAN'ınızı sohbetten göndermeniz gerekmez.
-        const PAYMENT_SETTINGS = {
-            bankName: "Papara",
-            accountHolder: "Alıcı adını Papara uygulamasından doğrulayın",
-            iban: "TR290082900009491504342754",
-            amount: 99,
-            currency: "TRY",
-            durationDays: 30
-        };
-        let isAdminUser = false;
-
-        function paymentMessage(message, error = false) {
-            const el = document.getElementById("payment-message");
-            el.textContent = message;
-            el.className = "text-xs " + (error ? "text-rose-300" : "text-teal-300");
-        }
-
-        window.openPremiumModal = function() {
-            if (!auth.currentUser) {
-                alert("Premium başvurusu için önce giriş yapmalısınız.");
-                window.toggleAuthModal();
-                return;
-            }
-            document.getElementById("payment-bank").textContent = PAYMENT_SETTINGS.bankName;
-            document.getElementById("payment-holder").textContent = PAYMENT_SETTINGS.accountHolder;
-            document.getElementById("payment-iban").textContent = PAYMENT_SETTINGS.iban;
-            document.getElementById("payment-message").textContent = "";
-            const modal = document.getElementById("premium-modal");
-            modal.classList.remove("hidden");
-            modal.classList.add("flex");
-        };
-
-        window.closePremiumModal = function() {
-            const modal = document.getElementById("premium-modal");
-            modal.classList.add("hidden");
-            modal.classList.remove("flex");
-        };
-
-        window.copyPaymentIban = async function() {
-            try {
-                await navigator.clipboard.writeText(PAYMENT_SETTINGS.iban.replace(/\s/g, ""));
-                paymentMessage("IBAN kopyalandı.");
-            } catch (e) {
-                paymentMessage("Kopyalama başarısız. IBAN'ı elle seçip kopyalayın.", true);
-            }
-        };
-
-        window.submitPremiumPayment = async function() {
-            const user = auth.currentUser;
-            const file = document.getElementById("payment-receipt").files[0];
-            const button = document.getElementById("payment-submit");
-            if (!user) return paymentMessage("Önce giriş yapmalısınız.", true);
-            if (!file) return paymentMessage("Lütfen dekont dosyası seçin.", true);
-            if (!["image/jpeg", "image/png", "application/pdf"].includes(file.type))
-                return paymentMessage("Yalnızca JPG, PNG veya PDF yükleyebilirsiniz.", true);
-            if (file.size > 5 * 1024 * 1024) return paymentMessage("Dosya en fazla 5 MB olabilir.", true);
-            if (!PAYMENT_SETTINGS.iban || PAYMENT_SETTINGS.iban.trim().length < 10)
-                return paymentMessage("Yönetici henüz banka bilgilerini ayarlamadı.", true);
-
-            button.disabled = true;
-            button.textContent = "Gönderiliyor...";
-            try {
-                const requestDoc = await addDoc(collection(db, "paymentRequests"), {
-                    uid: user.uid,
-                    email: user.email || null,
-                    displayName: user.displayName || null,
-                    plan: "premium_monthly",
-                    amount: 99,
-                    currency: "TRY",
-                    durationDays: 30,
-                    reference: document.getElementById("payment-reference").value.trim(),
-                    status: "uploading",
-                    createdAt: serverTimestamp()
-                });
-                const cleanName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_").slice(-80);
-                const fileRef = ref(storage, `paymentReceipts/${user.uid}/${requestDoc.id}/${cleanName}`);
-                const task = uploadBytesResumable(fileRef, file, { contentType: file.type });
-                await new Promise((resolve, reject) => {
-                    task.on("state_changed", snap => {
-                        paymentMessage(`Dekont yükleniyor: %${Math.round(100 * snap.bytesTransferred / snap.totalBytes)}`);
-                    }, reject, resolve);
-                });
-                const receiptUrl = await getDownloadURL(fileRef);
-                await updateDoc(requestDoc, {
-                    receiptPath: fileRef.fullPath,
-                    receiptUrl,
-                    status: "pending",
-                    submittedAt: serverTimestamp()
-                });
-                paymentMessage("Başvurunuz alındı. Banka hareketi kontrol edildikten sonra üyeliğiniz onaylanacak.");
-                document.getElementById("payment-receipt").value = "";
-            } catch (e) {
-                console.error(e);
-                paymentMessage("Gönderilemedi. Firebase Firestore ve Storage kurulumunu kontrol edin.", true);
-            } finally {
-                button.disabled = false;
-                button.innerHTML = '<i class="fa-solid fa-cloud-arrow-up mr-2"></i>Dekontu Gönder';
-            }
-        };
-
-        window.openAdminPanel = async function() {
-            if (!auth.currentUser || !isAdminUser) return alert("Yönetici erişimi gerekli.");
-            const modal = document.getElementById("admin-payments-modal");
-            modal.classList.remove("hidden");
-            modal.classList.add("flex");
-            await loadPaymentRequests();
-        };
-
-        window.closeAdminPanel = function() {
-            const modal = document.getElementById("admin-payments-modal");
-            modal.classList.add("hidden");
-            modal.classList.remove("flex");
-        };
-
-        async function loadPaymentRequests() {
-            const list = document.getElementById("admin-payment-list");
-            const message = document.getElementById("admin-payment-message");
-            list.replaceChildren();
-            message.textContent = "Başvurular yükleniyor...";
-            try {
-                const pending = query(collection(db, "paymentRequests"), where("status", "==", "pending"));
-                const results = await getDocs(pending);
-                message.textContent = results.empty ? "Bekleyen başvuru yok." : `${results.size} bekleyen başvuru`;
-                results.forEach(snapshot => {
-                    const data = snapshot.data();
-                    const card = document.createElement("article");
-                    card.className = "rounded-xl bg-seljuk-dark border border-teal-500/20 p-4 space-y-2";
-                    const heading = document.createElement("strong");
-                    heading.className = "block text-sm text-amber-300";
-                    heading.textContent = `${data.email || data.uid} — ${data.amount} TL`;
-                    const detail = document.createElement("p");
-                    detail.className = "text-xs text-slate-300";
-                    detail.textContent = `Referans: ${data.reference || "-"} | Başvuru: ${snapshot.id}`;
-                    const receipt = document.createElement("a");
-                    receipt.href = data.receiptUrl || "#";
-                    receipt.target = "_blank";
-                    receipt.rel = "noopener noreferrer";
-                    receipt.className = "text-xs text-teal-300 underline";
-                    receipt.textContent = "Dekontu aç";
-                    const buttons = document.createElement("div");
-                    buttons.className = "flex flex-wrap gap-2";
-                    const approve = document.createElement("button");
-                    approve.className = "px-3 py-2 rounded-lg bg-teal-700 text-xs font-bold";
-                    approve.textContent = "Banka ödemesini doğrula ve onayla";
-                    approve.onclick = () => decidePayment(snapshot.id, data.uid, true);
-                    const reject = document.createElement("button");
-                    reject.className = "px-3 py-2 rounded-lg bg-rose-700 text-xs font-bold";
-                    reject.textContent = "Reddet";
-                    reject.onclick = () => decidePayment(snapshot.id, data.uid, false);
-                    buttons.append(approve, reject);
-                    card.append(heading, detail, receipt, buttons);
-                    list.appendChild(card);
-                });
-            } catch (e) {
-                console.error(e);
-                message.textContent = "Başvurular yüklenemedi. Firebase kurallarını ve yönetici yetkisini kontrol edin.";
-            }
-        }
-
-        async function decidePayment(requestId, uid, approve) {
-            if (!isAdminUser) return alert("Yönetici yetkisi gerekli.");
-            const promptText = approve
-                ? "Banka hesabınıza 99 TL'nin geçtiğini kendiniz doğruladınız mı?"
-                : "Başvuruyu reddetmek istiyor musunuz?";
-            if (!confirm(promptText)) return;
-            try {
-                if (approve) {
-                    const start = new Date();
-                    const expiry = new Date(start.getTime() + 30 * 24 * 60 * 60 * 1000);
-                    await setDoc(doc(db, "subscriptions", uid), {
-                        uid, plan: "premium_monthly", status: "active", amount: 99,
-                        currency: "TRY", startedAt: Timestamp.fromDate(start),
-                        expiresAt: Timestamp.fromDate(expiry),
-                        approvedAt: serverTimestamp(), approvedBy: auth.currentUser.uid,
-                        paymentRequestId: requestId
-                    });
-                }
-                await updateDoc(doc(db, "paymentRequests", requestId), {
-                    status: approve ? "approved" : "rejected",
-                    reviewedAt: serverTimestamp(),
-                    reviewedBy: auth.currentUser.uid
-                });
-                await loadPaymentRequests();
-                await refreshPremiumStatus(auth.currentUser);
-            } catch (e) {
-                console.error(e);
-                alert("İşlem yapılamadı. Firestore güvenlik kurallarını kontrol edin.");
-            }
-        }
-
-        async function refreshPremiumStatus(user) {
-            const status = document.getElementById("premium-status");
-            if (!user) {
-                status.textContent = "Üyelik durumunu görmek için giriş yapın.";
-                return;
-            }
-            try {
-                const subscription = await getDoc(doc(db, "subscriptions", user.uid));
-                if (!subscription.exists()) {
-                    status.textContent = "Standart üyelik. Premium başvurusu yapabilirsiniz.";
-                    return;
-                }
-                const data = subscription.data();
-                const expiry = data.expiresAt && data.expiresAt.toDate ? data.expiresAt.toDate() : null;
-                if (data.status === "active" && expiry && expiry > new Date()) {
-                    status.textContent = `Premium üyeliğiniz aktif. Bitiş: ${expiry.toLocaleDateString("tr-TR")}`;
-                } else {
-                    status.textContent = "Premium üyeliğiniz aktif değil veya süresi dolmuş.";
-                }
-            } catch (e) {
-                status.textContent = "Üyelik durumu şu anda alınamadı.";
-            }
-        }
-
-        window.toggleAuthModal = function() {
-            const modal = document.getElementById('auth-modal');
-            modal.classList.toggle('hidden');
-        };
-
-        document.getElementById('btn-email-register').addEventListener('click', () => {
-            const email = document.getElementById('auth-email').value;
-            const password = document.getElementById('auth-password').value;
-            createUserWithEmailAndPassword(auth, email, password)
-                .then(() => { alert("Kayıt başarılı!"); toggleAuthModal(); })
-                .catch((err) => alert("Kayıt Hatası: " + err.message));
-        });
-
-        document.getElementById('btn-email-login').addEventListener('click', () => {
-            const email = document.getElementById('auth-email').value;
-            const password = document.getElementById('auth-password').value;
-            signInWithEmailAndPassword(auth, email, password)
-                .then(() => { alert("Giriş başarılı!"); toggleAuthModal(); })
-                .catch((err) => alert("Giriş Hatası: " + err.message));
-        });
-
-        document.getElementById('btn-google-login').addEventListener('click', () => {
-            signInWithPopup(auth, googleProvider)
-                .then(() => { alert("Google ile giriş başarılı!"); toggleAuthModal(); })
-                .catch((err) => alert("Google Giriş Hatası: " + err.message));
-        });
-
-        document.getElementById('btn-logout').addEventListener('click', () => {
-            signOut(auth).then(() => { alert("Çıkış yapıldı."); toggleAuthModal(); });
-        });
-
-        onAuthStateChanged(auth, (user) => {
-            const btnText = document.getElementById('auth-btn-text');
-            const loggedInDiv = document.getElementById('auth-logged-in');
-            const loggedOutDiv = document.getElementById('auth-logged-out');
-            
-            if (user) {
-                btnText.textContent = user.displayName || (user.email ? user.email.split('@')[0] : user.phoneNumber || "Hesabım");
-                loggedInDiv.classList.remove('hidden');
-                loggedOutDiv.classList.add('hidden');
-                document.getElementById('modal-user-email').textContent = user.email || user.phoneNumber || "";
-                user.getIdTokenResult(true).then(token => {
-                    isAdminUser = token.claims.admin === true;
-                    document.getElementById("admin-panel-open").classList.toggle("hidden", !isAdminUser);
-                }).catch(() => {
-                    isAdminUser = false;
-                    document.getElementById("admin-panel-open").classList.add("hidden");
-                });
-                refreshPremiumStatus(user);
-            } else {
-                isAdminUser = false;
-                document.getElementById("admin-panel-open").classList.add("hidden");
-                btnText.textContent = "Giriş Yap";
-                loggedInDiv.classList.add('hidden');
-                loggedOutDiv.classList.remove('hidden');
-                refreshPremiumStatus(null);
-            }
-        });
-    </script>
-</body>
-</html>
+            if (quizState.lives <= 0) {
+                const accuracy = Math.round((quizState.correctCount / (quizState.currentIndex + 1)) * 100);
+                showResultScreen(
+                    "Tarih Seferi Sona Erdi",
+                    "Kalkanların Tükendi!",
+                    `${quizState.currentIndex + 1} soruda ${quizState.correctCount} doğru cevap ver
