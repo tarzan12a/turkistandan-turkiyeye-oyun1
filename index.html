@@ -196,7 +196,7 @@
                     <div class="space-y-4">
                         <div class="flex items-center justify-between">
                             <div class="w-12 h-12 rounded-2xl bg-teal-500/20 border border-teal-500/40 flex items-center justify-center text-teal-300 text-2xl"><i class="fa-solid fa-hourglass-half"></i></div>
-                            <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-teal-900/70 text-teal-300 border border-teal-500/30">1040 - 1243</span>
+                            <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-amber-900/70 text-amber-300 border border-amber-500/30"><i class="fa-solid fa-crown mr-1"></i>PREMIUM</span>
                         </div>
                         <h3 class="font-display text-xl font-bold text-white mb-2">2. Zaman Tüneli</h3>
                         <p class="text-slate-300 text-sm">Savaşları ve Haçlı saldırılarını kronolojik olarak sıraya diz.</p>
@@ -208,7 +208,7 @@
                     <div class="space-y-4">
                         <div class="flex items-center justify-between">
                             <div class="w-12 h-12 rounded-2xl bg-rose-500/20 border border-rose-500/40 flex items-center justify-center text-rose-400 text-2xl"><i class="fa-solid fa-landmark"></i></div>
-                            <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-teal-900/70 text-teal-300 border border-teal-500/30">D-S-M-A-Ç</span>
+                            <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-amber-900/70 text-amber-300 border border-amber-500/30"><i class="fa-solid fa-crown mr-1"></i>PREMIUM • D-S-M-A-Ç</span>
                         </div>
                         <h3 class="font-display text-xl font-bold text-white mb-2">3. İlk Türk Beylikleri</h3>
                         <p class="text-slate-300 text-sm">Danişment, Saltuk, Mengücek, Artuk ve Çaka beyliklerini eşleştir.</p>
@@ -735,8 +735,36 @@
             renderQuizQuestion();
         }
 
-        // 2. Zaman Tüneli Modu
-        function startTimelineMode() {
+        // Premium erişim kontrolü: üyelik sunucudaki Firestore kaydından doğrulanır.
+        async function hasActivePremium() {
+            const user = auth.currentUser;
+            if (!user) return false;
+            try {
+                const snap = await getDoc(doc(db, "subscriptions", user.uid));
+                if (!snap.exists()) return false;
+                const data = snap.data();
+                const expiry = data.expiresAt && data.expiresAt.toDate ? data.expiresAt.toDate() : null;
+                return data.status === "active" && !!expiry && expiry > new Date();
+            } catch (error) {
+                console.error("Premium kontrolü başarısız:", error);
+                alert("Üyelik doğrulanamadı. Lütfen internet bağlantınızı kontrol edip tekrar deneyin.");
+                return false;
+            }
+        }
+
+        async function requirePremiumAccess() {
+            if (await hasActivePremium()) return true;
+            alert(auth.currentUser
+                ? "Bu bölüm Premium üyeler içindir. 99 TL / 30 günlük üyelik başvurusu yapabilirsiniz."
+                : "Bu bölüm Premium üyeler içindir. Devam etmek için giriş yapın ve Premium üyelik başvurusu yapın.");
+            if (!auth.currentUser) window.toggleAuthModal();
+            else window.openPremiumModal();
+            return false;
+        }
+
+        // 2. Zaman Tüneli Modu — Premium
+        async function startTimelineMode() {
+            if (!(await requirePremiumAccess())) return;
             SFX.click();
             currentMode = 'timeline';
             hideAllScreens();
@@ -800,8 +828,9 @@
             }
         }
 
-        // 3. Beylikler Modu
-        function startBeylikMode() {
+        // 3. İlk Türk Beylikleri Modu — Premium
+        async function startBeylikMode() {
+            if (!(await requirePremiumAccess())) return;
             SFX.click();
             currentMode = 'beylik';
             hideAllScreens();
@@ -871,9 +900,9 @@
         // YAYINA ALMADAN ÖNCE GERÇEK BANKA BİLGİLERİNİ BU ALANA GİRİN.
         // IBAN'ınızı sohbetten göndermeniz gerekmez.
         const PAYMENT_SETTINGS = {
-            bankName: "BANKA ADINI BURAYA YAZIN",
-            accountHolder: "HESAP SAHİBİNİ BURAYA YAZIN",
-            iban: "IBAN'I BURAYA YAZIN",
+            bankName: "Papara",
+            accountHolder: "Alıcı adını Papara uygulamasından doğrulayın",
+            iban: "TR290082900009491504342754",
             amount: 99,
             currency: "TRY",
             durationDays: 30
@@ -925,7 +954,7 @@
             if (!["image/jpeg", "image/png", "application/pdf"].includes(file.type))
                 return paymentMessage("Yalnızca JPG, PNG veya PDF yükleyebilirsiniz.", true);
             if (file.size > 5 * 1024 * 1024) return paymentMessage("Dosya en fazla 5 MB olabilir.", true);
-            if (PAYMENT_SETTINGS.iban.includes("BURAYA") || PAYMENT_SETTINGS.iban.trim().length < 10)
+            if (!PAYMENT_SETTINGS.iban || PAYMENT_SETTINGS.iban.trim().length < 10)
                 return paymentMessage("Yönetici henüz banka bilgilerini ayarlamadı.", true);
 
             button.disabled = true;
