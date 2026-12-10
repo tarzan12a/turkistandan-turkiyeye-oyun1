@@ -23,10 +23,10 @@
                     },
                     colors: {
                         seljuk: {
-                            dark: '#071921',
-                            card: '#0c2733',
-                            turquoise: '#00a896',
-                            lightTurquoise: '#02c39a',
+                            dark: '#071A35',
+                            card: '#102B50',
+                            turquoise: '#2878C8',
+                            lightTurquoise: '#55A7F2',
                             gold: '#eab308',
                             amber: '#d97706',
                             crimson: '#be123c'
@@ -39,30 +39,30 @@
 
     <style>
         body {
-            background-color: #071921;
+            background-color: #071A35;
             background-image: 
-                radial-gradient(circle at 15% 50%, rgba(0, 168, 150, 0.14), transparent 28%),
+                radial-gradient(circle at 15% 50%, rgba(40, 120, 200, 0.14), transparent 28%),
                 radial-gradient(circle at 85% 30%, rgba(234, 179, 8, 0.10), transparent 28%),
-                url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg stroke='%2300a896' stroke-opacity='0.08' stroke-width='1'%3E%3Cpath d='M30 0l8.78 21.22L60 30l-21.22 8.78L30 60l-8.78-21.22L0 30l21.22-8.78z'/%3E%3Crect x='9' y='9' width='42' height='42'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+                url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg stroke='%232878c8' stroke-opacity='0.08' stroke-width='1'%3E%3Cpath d='M30 0l8.78 21.22L60 30l-21.22 8.78L30 60l-8.78-21.22L0 30l21.22-8.78z'/%3E%3Crect x='9' y='9' width='42' height='42'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
             color: #f8fafc;
             min-height: 100vh;
             overflow-x: hidden;
         }
 
         ::-webkit-scrollbar { width: 8px; }
-        ::-webkit-scrollbar-track { background: #071921; }
-        ::-webkit-scrollbar-thumb { background: #00a896; border-radius: 4px; }
+        ::-webkit-scrollbar-track { background: #071A35; }
+        ::-webkit-scrollbar-thumb { background: #2878C8; border-radius: 4px; }
 
         .seljuk-border {
             border: 1px solid rgba(234, 179, 8, 0.3);
-            box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.7), inset 0 0 20px rgba(0, 168, 150, 0.08);
+            box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.7), inset 0 0 20px rgba(40, 120, 200, 0.08);
         }
 
         .seljuk-card-hover { transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1); }
         .seljuk-card-hover:hover {
             transform: translateY(-4px);
             border-color: rgba(234, 179, 8, 0.7);
-            box-shadow: 0 15px 35px -10px rgba(0, 168, 150, 0.3);
+            box-shadow: 0 15px 35px -10px rgba(40, 120, 200, 0.3);
         }
 
         @keyframes pulseGlow {
@@ -79,7 +79,7 @@
 
         .btn-gold {
             background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
-            color: #071921;
+            color: #071A35;
             font-weight: 700;
             transition: all 0.2s ease;
         }
@@ -90,15 +90,15 @@
         }
 
         .btn-turquoise {
-            background: linear-gradient(135deg, #00a896 0%, #028090 100%);
+            background: linear-gradient(135deg, #2878C8 0%, #1E5AA8 100%);
             color: #ffffff;
             font-weight: 600;
             transition: all 0.2s ease;
         }
         .btn-turquoise:hover:not(:disabled) {
-            background: linear-gradient(135deg, #02c39a 0%, #00a896 100%);
+            background: linear-gradient(135deg, #55A7F2 0%, #2878C8 100%);
             transform: translateY(-2px);
-            box-shadow: 0 6px 20px rgba(0, 168, 150, 0.4);
+            box-shadow: 0 6px 20px rgba(40, 120, 200, 0.4);
         }
     </style>
 </head>
@@ -115,12 +115,12 @@
                     <h1 class="font-display font-bold text-base sm:text-lg text-amber-400 tracking-wide leading-tight">
                         TÜRKİSTAN'DAN TÜRKİYE'YE
                     </h1>
-                    <p class="text-xs text-teal-300/80 font-medium">10. Sınıf Tarih • 1040 - 1299 Seferi</p>
+                    <p class="text-xs text-blue-300/80 font-medium">10. Sınıf Tarih • 1040 - 1299 Seferi</p>
                 </div>
             </div>
 
             <div class="flex items-center gap-2 sm:gap-4">
-                <div class="hidden md:flex items-center gap-2 bg-seljuk-dark/80 px-3 py-1.5 rounded-xl border border-teal-500/30">
+                <div class="hidden md:flex items-center gap-2 bg-seljuk-dark/80 px-3 py-1.5 rounded-xl border border-blue-500/30">
                     <i class="fa-solid fa-crown text-amber-400 text-sm"></i>
                     <span class="text-xs text-slate-400">Rütbe:</span>
                     <span id="header-rank" class="text-xs font-bold text-amber-300">Akıncı</span>
@@ -136,7 +136,7 @@
                     <span id="auth-btn-text">Giriş Yap</span>
                 </button>
 
-                <button id="sound-toggle" onclick="toggleSound()" title="Ses Aç/Kapat" class="w-9 h-9 rounded-xl bg-seljuk-dark/80 border border-teal-500/30 flex items-center justify-center text-teal-300 hover:text-amber-400 transition">
+                <button id="sound-toggle" onclick="toggleSound()" title="Ses Aç/Kapat" class="w-9 h-9 rounded-xl bg-seljuk-dark/80 border border-blue-500/30 flex items-center justify-center text-blue-300 hover:text-amber-400 transition">
                     <i id="sound-icon" class="fa-solid fa-volume-high"></i>
                 </button>
 
@@ -153,7 +153,7 @@
 
         <!-- EKRAN 1: ANA MENÜ -->
         <section id="screen-home" class="animate-pop space-y-8">
-            <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-seljuk-card via-[#0b3140] to-seljuk-dark p-6 sm:p-10 seljuk-border">
+            <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-seljuk-card via-[#164477] to-seljuk-dark p-6 sm:p-10 seljuk-border">
                 <div class="relative z-10 max-w-3xl space-y-4">
                     <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-500/40 text-amber-300 text-xs font-semibold">
                         <i class="fa-solid fa-scroll"></i>
@@ -168,35 +168,37 @@
                     
                     <div class="pt-2 max-w-md">
                         <div class="flex justify-between text-xs font-semibold mb-1.5">
-                            <span class="text-teal-300">Mevcut Rütbe: <strong id="home-rank-name" class="text-amber-400">Akıncı</strong></span>
+                            <span class="text-blue-300">Mevcut Rütbe: <strong id="home-rank-name" class="text-amber-400">Akıncı</strong></span>
                             <span class="text-slate-400" id="home-next-rank-text">Sonraki: Subaşı (500 Puan)</span>
                         </div>
-                        <div class="w-full h-2.5 bg-seljuk-dark rounded-full overflow-hidden border border-teal-500/30">
+                        <div class="w-full h-2.5 bg-seljuk-dark rounded-full overflow-hidden border border-blue-500/30">
                             <div id="home-rank-bar" class="h-full bg-gradient-to-r from-seljuk-turquoise to-amber-400 transition-all duration-500" style="width: 0%"></div>
                         </div>
                     </div>
                 </div>
             </div>
 
-            <!-- ANDROID UYGULAMASINI İNDİR -->
-            <div class="bg-gradient-to-r from-seljuk-card via-[#0b3140] to-seljuk-dark rounded-2xl p-5 sm:p-6 seljuk-border flex flex-col sm:flex-row items-center justify-between gap-4">
-                <div class="flex items-center gap-4">
-                    <div class="w-12 h-12 shrink-0 rounded-2xl bg-teal-500/20 border border-teal-500/40 flex items-center justify-center text-teal-300 text-2xl">
-                        <i class="fa-brands fa-android"></i>
+
+            <!-- ANDROID APK İNDİRME: ÜYELİK GEREKLİ -->
+            <section class="rounded-3xl p-6 sm:p-8 border border-blue-400/40 bg-gradient-to-r from-[#123B70] via-[#164477] to-[#0B2548] shadow-xl">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-5">
+                    <div class="flex items-start gap-4">
+                        <div class="w-14 h-14 shrink-0 rounded-2xl bg-blue-300/15 border border-blue-300/40 flex items-center justify-center text-blue-200 text-2xl">
+                            <i class="fa-brands fa-android"></i>
+                        </div>
+                        <div>
+                            <span class="inline-flex items-center gap-2 text-xs font-bold text-blue-200 mb-2">
+                                <i class="fa-solid fa-user-lock"></i> ÜYELERE ÖZEL İNDİRME
+                            </span>
+                            <h3 class="font-display text-xl sm:text-2xl font-bold text-white">Zaman Tüneli Android Uygulaması</h3>
+                            <p class="text-blue-100/80 text-sm mt-2">APK dosyasını indirmek için ücretsiz hesabınla giriş yapman veya kayıt olman gerekir.</p>
+                        </div>
                     </div>
-                    <div>
-                        <h3 class="font-display text-lg sm:text-xl font-bold text-white">Zaman Tüneli'ni Telefonuna Taşı</h3>
-                        <p class="text-slate-300 text-xs sm:text-sm mt-1">Android uygulamasını indirerek tarih yolculuğuna devam et.</p>
-                    </div>
+                    <button type="button" onclick="downloadApk()" class="shrink-0 px-6 py-3.5 rounded-xl bg-blue-300 hover:bg-blue-200 text-[#071A35] font-extrabold text-sm shadow-lg transition flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-download"></i> APK İndir
+                    </button>
                 </div>
-                <a href="https://dosya.co/3gdvql0sfiha/ZamanTuneli.apk.html"
-                   target="_blank"
-                   rel="noopener noreferrer"
-                   class="w-full sm:w-auto py-3 px-5 rounded-xl btn-gold flex items-center justify-center gap-2 text-sm shadow-lg">
-                    <i class="fa-brands fa-android"></i>
-                    Android Uygulamasını İndir
-                </a>
-            </div>
+            </section>
 
             <!-- OYUN MODU KARTLARI -->
             <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -204,7 +206,7 @@
                     <div class="space-y-4">
                         <div class="flex items-center justify-between">
                             <div class="w-12 h-12 rounded-2xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-400 text-2xl"><i class="fa-solid fa-khanda"></i></div>
-                            <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-teal-900/70 text-teal-300 border border-teal-500/30">16 Soru • 3 Kalkan</span>
+                            <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-blue-900/70 text-blue-300 border border-blue-500/30">16 Soru • 3 Kalkan</span>
                         </div>
                         <h3 class="font-display text-xl font-bold text-white mb-2">1. Tarih Seferi (Quiz)</h3>
                         <p class="text-slate-300 text-sm">Dandanakan, Pasinler, Malazgirt ve Miryokefalon üzerine mücadele.</p>
@@ -215,8 +217,8 @@
                 <div class="bg-seljuk-card rounded-2xl p-6 seljuk-border seljuk-card-hover flex flex-col justify-between space-y-6">
                     <div class="space-y-4">
                         <div class="flex items-center justify-between">
-                            <div class="w-12 h-12 rounded-2xl bg-teal-500/20 border border-teal-500/40 flex items-center justify-center text-teal-300 text-2xl"><i class="fa-solid fa-hourglass-half"></i></div>
-                            <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-teal-900/70 text-teal-300 border border-teal-500/30">1040 - 1243</span>
+                            <div class="w-12 h-12 rounded-2xl bg-blue-500/20 border border-blue-500/40 flex items-center justify-center text-blue-300 text-2xl"><i class="fa-solid fa-hourglass-half"></i></div>
+                            <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-blue-900/70 text-blue-300 border border-blue-500/30">1040 - 1243</span>
                         </div>
                         <h3 class="font-display text-xl font-bold text-white mb-2">2. Zaman Tüneli</h3>
                         <p class="text-slate-300 text-sm">Savaşları ve Haçlı saldırılarını kronolojik olarak sıraya diz.</p>
@@ -228,7 +230,7 @@
                     <div class="space-y-4">
                         <div class="flex items-center justify-between">
                             <div class="w-12 h-12 rounded-2xl bg-rose-500/20 border border-rose-500/40 flex items-center justify-center text-rose-400 text-2xl"><i class="fa-solid fa-landmark"></i></div>
-                            <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-teal-900/70 text-teal-300 border border-teal-500/30">D-S-M-A-Ç</span>
+                            <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-blue-900/70 text-blue-300 border border-blue-500/30">D-S-M-A-Ç</span>
                         </div>
                         <h3 class="font-display text-xl font-bold text-white mb-2">3. İlk Türk Beylikleri</h3>
                         <p class="text-slate-300 text-sm">Danişment, Saltuk, Mengücek, Artuk ve Çaka beyliklerini eşleştir.</p>
@@ -250,11 +252,11 @@
                     </div>
                 </div>
                 <div class="text-center">
-                    <span class="text-xs text-teal-300 font-bold tracking-wider uppercase block">Soru</span>
+                    <span class="text-xs text-blue-300 font-bold tracking-wider uppercase block">Soru</span>
                     <span id="quiz-progress-text" class="font-display font-bold text-lg text-white">1 / 16</span>
                 </div>
                 <div class="flex items-center gap-3">
-                    <button id="btn-hint" onclick="useHint()" class="px-3 py-1.5 rounded-xl bg-teal-900/80 hover:bg-teal-800 border border-teal-400/40 text-teal-200 text-xs font-semibold flex items-center gap-1.5 transition">
+                    <button id="btn-hint" onclick="useHint()" class="px-3 py-1.5 rounded-xl bg-blue-900/80 hover:bg-blue-800 border border-blue-400/40 text-blue-200 text-xs font-semibold flex items-center gap-1.5 transition">
                         <i class="fa-solid fa-stamp text-amber-400"></i>
                         <span>Sultan Mührü (<span id="hint-count">2</span>)</span>
                     </button>
@@ -267,7 +269,7 @@
 
             <div id="quiz-card" class="bg-seljuk-card rounded-3xl p-6 sm:p-8 seljuk-border space-y-6">
                 <div class="flex items-center justify-between gap-2">
-                    <span id="quiz-category" class="px-3 py-1 rounded-full bg-teal-500/15 border border-teal-500/30 text-teal-300 text-xs font-semibold"></span>
+                    <span id="quiz-category" class="px-3 py-1 rounded-full bg-blue-500/15 border border-blue-500/30 text-blue-300 text-xs font-semibold"></span>
                     <span id="quiz-year-tag" class="text-xs font-mono text-amber-400/90 font-bold bg-seljuk-dark px-2.5 py-1 rounded-lg border border-amber-500/20"></span>
                 </div>
                 <h3 id="quiz-question" class="text-lg sm:text-xl font-bold text-white leading-relaxed"></h3>
@@ -314,7 +316,7 @@
             </div>
 
             <div class="space-y-2">
-                <span class="text-xs font-bold uppercase tracking-wider text-teal-300 block">
+                <span class="text-xs font-bold uppercase tracking-wider text-blue-300 block">
                     <i class="fa-solid fa-layer-group mr-1"></i> Sıralanacak Gelişmeler
                 </span>
                 <div id="timeline-pool" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
@@ -346,7 +348,7 @@
                     <div id="beylik-left-col" class="space-y-2.5"></div>
                 </div>
                 <div class="space-y-3">
-                    <h3 class="text-xs font-bold uppercase tracking-wider text-teal-300 px-1">Merkez / Eser</h3>
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-blue-300 px-1">Merkez / Eser</h3>
                     <div id="beylik-right-col" class="space-y-2.5"></div>
                 </div>
             </div>
@@ -359,7 +361,7 @@
                     <i class="fa-solid fa-trophy"></i>
                 </div>
                 <div class="space-y-2">
-                    <span id="result-mode-badge" class="px-3 py-1 rounded-full bg-teal-500/20 text-teal-300 text-xs font-bold uppercase">Sefer Tamamlandı</span>
+                    <span id="result-mode-badge" class="px-3 py-1 rounded-full bg-blue-500/20 text-blue-300 text-xs font-bold uppercase">Sefer Tamamlandı</span>
                     <h2 id="result-title" class="font-display text-2xl sm:text-3xl font-extrabold text-white">Muhteşem Zafer!</h2>
                     <p id="result-subtitle" class="text-slate-300 text-sm">Tarih bilginle Anadolu'nun kapılarını açtın.</p>
                 </div>
@@ -368,9 +370,9 @@
                         <span class="text-xs text-slate-400 block mb-1">Kazanılan Puan</span>
                         <strong id="result-earned-score" class="text-xl font-extrabold text-amber-400">+0</strong>
                     </div>
-                    <div class="bg-seljuk-dark/90 p-4 rounded-2xl border border-teal-500/30">
+                    <div class="bg-seljuk-dark/90 p-4 rounded-2xl border border-blue-500/30">
                         <span class="text-xs text-slate-400 block mb-1">Başarı</span>
-                        <strong id="result-accuracy" class="text-xl font-extrabold text-teal-300">%100</strong>
+                        <strong id="result-accuracy" class="text-xl font-extrabold text-blue-300">%100</strong>
                     </div>
                     <div class="bg-seljuk-dark/90 p-4 rounded-2xl border border-purple-500/30">
                         <span class="text-xs text-slate-400 block mb-1">Rütbe</span>
@@ -397,13 +399,13 @@
             
             <div class="text-center space-y-2">
                 <div class="w-12 h-12 mx-auto rounded-2xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-400 text-xl"><i class="fa-solid fa-user-shield"></i></div>
-                <h3 class="font-display text-xl font-bold text-white">Üye Girişi & Kayıt</h3>
-                <p class="text-xs text-slate-300">Skorlarını kaydetmek için giriş yap.</p>
+                <h3 class="font-display text-xl font-bold text-white">Üye Girişi / Ücretsiz Kayıt</h3>
+                <p class="text-xs text-slate-300">Android uygulamasını indirmek için hesabına giriş yap veya ücretsiz kayıt ol.</p>
             </div>
 
             <!-- Giriş Yapıldıysa -->
             <div id="auth-logged-in" class="hidden space-y-4 text-center">
-                <div class="bg-seljuk-dark p-4 rounded-2xl border border-teal-500/30 space-y-1">
+                <div class="bg-seljuk-dark p-4 rounded-2xl border border-blue-500/30 space-y-1">
                     <p class="text-xs text-slate-400">Aktif Hesap:</p>
                     <p id="modal-user-email" class="text-sm font-bold text-amber-300"></p>
                 </div>
@@ -425,8 +427,8 @@
                 </div>
 
                 <div class="space-y-3">
-                    <input type="email" id="auth-email" placeholder="E-posta adresiniz" class="w-full px-4 py-3 rounded-xl bg-seljuk-dark border border-teal-500/30 text-white text-sm focus:outline-none focus:border-amber-400">
-                    <input type="password" id="auth-password" placeholder="Şifreniz" class="w-full px-4 py-3 rounded-xl bg-seljuk-dark border border-teal-500/30 text-white text-sm focus:outline-none focus:border-amber-400">
+                    <input type="email" id="auth-email" placeholder="E-posta adresiniz" class="w-full px-4 py-3 rounded-xl bg-seljuk-dark border border-blue-500/30 text-white text-sm focus:outline-none focus:border-amber-400">
+                    <input type="password" id="auth-password" placeholder="Şifreniz" class="w-full px-4 py-3 rounded-xl bg-seljuk-dark border border-blue-500/30 text-white text-sm focus:outline-none focus:border-amber-400">
                     <div class="grid grid-cols-2 gap-2 pt-1">
                         <button id="btn-email-login" class="py-3 rounded-xl btn-gold text-xs sm:text-sm font-bold">Giriş Yap</button>
                         <button id="btn-email-register" class="py-3 rounded-xl btn-turquoise text-xs sm:text-sm font-bold">Kayıt Ol</button>
@@ -437,10 +439,10 @@
     </div>
 
     <!-- ALT BİLGİ -->
-    <footer class="w-full border-t border-teal-500/15 bg-seljuk-dark/80 py-4 px-4 mt-8">
+    <footer class="w-full border-t border-blue-500/15 bg-seljuk-dark/80 py-4 px-4 mt-8">
         <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-400">
             <p>10. Sınıf Tarih • Türkistan'dan Türkiye'ye Askeri ve Siyasi Gelişmeler (1040-1299)</p>
-            <p class="text-teal-400/80">Selçuklu Mirası Eğitim Uygulaması</p>
+            <p class="text-blue-400/80">Selçuklu Mirası Eğitim Uygulaması</p>
         </div>
     </footer>
 
@@ -628,9 +630,9 @@
             q.options.forEach((optText, idx) => {
                 const btn = document.createElement('button');
                 btn.id = `opt-btn-${idx}`;
-                btn.className = 'w-full text-left p-4 rounded-2xl bg-seljuk-dark/90 hover:bg-teal-950/70 border border-teal-500/30 transition flex items-center gap-3.5';
+                btn.className = 'w-full text-left p-4 rounded-2xl bg-seljuk-dark/90 hover:bg-blue-950/70 border border-blue-500/30 transition flex items-center gap-3.5';
                 btn.onclick = () => selectQuizOption(idx);
-                btn.innerHTML = `<span class="w-8 h-8 rounded-xl bg-seljuk-card border border-teal-500/40 flex items-center justify-center font-bold text-xs text-amber-400 shrink-0">${letters[idx]}</span><span class="text-sm sm:text-base text-slate-200">${optText}</span>`;
+                btn.innerHTML = `<span class="w-8 h-8 rounded-xl bg-seljuk-card border border-blue-500/40 flex items-center justify-center font-bold text-xs text-amber-400 shrink-0">${letters[idx]}</span><span class="text-sm sm:text-base text-slate-200">${optText}</span>`;
                 optionsContainer.appendChild(btn);
             });
         }
@@ -710,7 +712,7 @@
                 const slotDiv = document.createElement('div');
                 if (ev) {
                     placedCount++;
-                    slotDiv.className = 'p-3 rounded-xl bg-teal-950/90 border border-amber-400/60 cursor-pointer flex items-center justify-between text-xs font-bold text-white';
+                    slotDiv.className = 'p-3 rounded-xl bg-blue-950/90 border border-amber-400/60 cursor-pointer flex items-center justify-between text-xs font-bold text-white';
                     slotDiv.onclick = () => { timelineState.slots[idx] = null; timelineState.pool.push(ev); renderTimeline(); };
                     slotDiv.innerHTML = `<span>${ev.title}</span> <i class="fa-solid fa-xmark text-rose-400"></i>`;
                 } else {
@@ -722,7 +724,7 @@
 
             timelineState.pool.forEach(ev => {
                 const card = document.createElement('button');
-                card.className = 'p-3 rounded-xl bg-seljuk-card border border-teal-500/30 text-left text-xs font-bold text-amber-300 hover:border-amber-400 transition';
+                card.className = 'p-3 rounded-xl bg-seljuk-card border border-blue-500/30 text-left text-xs font-bold text-amber-300 hover:border-amber-400 transition';
                 card.onclick = () => {
                     const emptyIdx = timelineState.slots.findIndex(s => s === null);
                     if (emptyIdx !== -1) {
@@ -769,7 +771,7 @@
 
             [...BEYLIK_PAIRS].sort(() => Math.random() - 0.5).forEach(item => {
                 const btn = document.createElement('div');
-                btn.className = 'p-3 rounded-xl bg-seljuk-card border border-teal-500/30 text-slate-200 text-xs';
+                btn.className = 'p-3 rounded-xl bg-seljuk-card border border-blue-500/30 text-slate-200 text-xs';
                 btn.textContent = item.match;
                 rightCol.appendChild(btn);
             });
@@ -805,7 +807,22 @@
 
         const app = initializeApp(firebaseConfig);
         const auth = getAuth(app);
+
         const googleProvider = new GoogleAuthProvider();
+        let currentAuthUser = null;
+
+        // Not: Bu kontrol web arayüzündedir. Dosya dış bir Dosya.co bağlantısında
+        // herkese açıksa, bağlantıyı bilen kişiler üyelik kontrolünü atlayabilir.
+        window.downloadApk = function() {
+            if (!currentAuthUser) {
+                alert("APK indirmek için önce giriş yapmalısın veya ücretsiz hesap oluşturmalısın.");
+                const modal = document.getElementById('auth-modal');
+                modal.classList.remove('hidden');
+                return;
+            }
+            window.open("https://dosya.co/3gdvql0sfiha/ZamanTuneli.apk.html", "_blank", "noopener,noreferrer");
+        };
+
 
         window.toggleAuthModal = function() {
             const modal = document.getElementById('auth-modal');
@@ -839,6 +856,7 @@
         });
 
         onAuthStateChanged(auth, (user) => {
+            currentAuthUser = user;
             const btnText = document.getElementById('auth-btn-text');
             const loggedInDiv = document.getElementById('auth-logged-in');
             const loggedOutDiv = document.getElementById('auth-logged-out');
