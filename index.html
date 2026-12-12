@@ -2,876 +2,1565 @@
 <html lang="tr">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Türkistan'dan Türkiye'ye (1040-1299) | İnteraktif Tarih Oyunu</title>
-    <!-- Tailwind CSS -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>27 Aralık 1919: Ankara Yolu | 27 Aralık 2026'da Yayında</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Cinzel & Inter -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <!-- Font Awesome -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        'display': ['Cinzel', 'serif'],
-                        'sans': ['Inter', 'sans-serif'],
-                    },
-                    colors: {
-                        seljuk: {
-                            dark: '#071A35',
-                            card: '#102B50',
-                            turquoise: '#2878C8',
-                            lightTurquoise: '#55A7F2',
-                            gold: '#eab308',
-                            amber: '#d97706',
-                            crimson: '#be123c'
-                        }
-                    }
-                }
-            }
-        }
-    </script>
-
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
     <style>
-        body {
-            background-color: #071A35;
-            background-image: 
-                radial-gradient(circle at 15% 50%, rgba(40, 120, 200, 0.14), transparent 28%),
-                radial-gradient(circle at 85% 30%, rgba(234, 179, 8, 0.10), transparent 28%),
-                url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg stroke='%232878c8' stroke-opacity='0.08' stroke-width='1'%3E%3Cpath d='M30 0l8.78 21.22L60 30l-21.22 8.78L30 60l-8.78-21.22L0 30l21.22-8.78z'/%3E%3Crect x='9' y='9' width='42' height='42'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
-            color: #f8fafc;
-            min-height: 100vh;
-            overflow-x: hidden;
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
+            touch-action: none;
         }
-
-        ::-webkit-scrollbar { width: 8px; }
-        ::-webkit-scrollbar-track { background: #071A35; }
-        ::-webkit-scrollbar-thumb { background: #2878C8; border-radius: 4px; }
-
-        .seljuk-border {
-            border: 1px solid rgba(234, 179, 8, 0.3);
-            box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.7), inset 0 0 20px rgba(40, 120, 200, 0.08);
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100dvh;
+            overflow: hidden;
+            overscroll-behavior: none;
+            background-color: #1c1917;
+            font-family: 'Plus Jakarta Sans', sans-serif;
         }
-
-        .seljuk-card-hover { transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1); }
-        .seljuk-card-hover:hover {
-            transform: translateY(-4px);
-            border-color: rgba(234, 179, 8, 0.7);
-            box-shadow: 0 15px 35px -10px rgba(40, 120, 200, 0.3);
+        .font-historical {
+            font-family: 'Cinzel', serif;
         }
-
-        @keyframes pulseGlow {
-            0%, 100% { box-shadow: 0 0 15px rgba(234, 179, 8, 0.3); }
-            50% { box-shadow: 0 0 28px rgba(234, 179, 8, 0.65); }
+        #gameCanvas {
+            display: block;
+            width: 100%;
+            height: 100dvh;
         }
-        .glow-gold { animation: pulseGlow 2.5s infinite; }
-
-        @keyframes popIn {
-            0% { opacity: 0; transform: scale(0.92); }
-            100% { opacity: 1; transform: scale(1); }
+        .ui-layer {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: max(0.75rem, env(safe-area-inset-top)) max(0.75rem, env(safe-area-inset-right)) max(0.75rem, env(safe-area-inset-bottom)) max(0.75rem, env(safe-area-inset-left));
+            z-index: 10;
         }
-        .animate-pop { animation: popIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
-
+        .interactive {
+            pointer-events: auto;
+            touch-action: manipulation;
+        }
+        .panel-vintage {
+            background: rgba(28, 25, 23, 0.94);
+            backdrop-filter: blur(12px);
+            border: 2px solid rgba(217, 119, 6, 0.55);
+            box-shadow: 0 20px 45px rgba(0, 0, 0, 0.78);
+        }
         .btn-gold {
-            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
-            color: #071A35;
-            font-weight: 700;
-            transition: all 0.2s ease;
+            background: linear-gradient(180deg, #f59e0b 0%, #b45309 100%);
+            border: 2px solid #fef3c7;
+            box-shadow: 0 5px 0 #78350f, 0 10px 20px rgba(0,0,0,0.45);
+            transition: transform 0.08s ease, box-shadow 0.08s ease;
         }
-        .btn-gold:hover:not(:disabled) {
-            background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
-            transform: translateY(-2px);
-            box-shadow: 0 6px 20px rgba(245, 158, 11, 0.4);
+        .btn-gold:active {
+            transform: translateY(3px);
+            box-shadow: 0 2px 0 #78350f, 0 4px 10px rgba(0,0,0,0.45);
         }
-
-        .btn-turquoise {
-            background: linear-gradient(135deg, #2878C8 0%, #1E5AA8 100%);
-            color: #ffffff;
-            font-weight: 600;
-            transition: all 0.2s ease;
+        .touch-steer-btn {
+            background: rgba(28, 25, 23, 0.72);
+            border: 2px solid rgba(251, 191, 36, 0.6);
+            backdrop-filter: blur(6px);
+            transition: transform 0.08s ease, background-color 0.08s ease;
         }
-        .btn-turquoise:hover:not(:disabled) {
-            background: linear-gradient(135deg, #55A7F2 0%, #2878C8 100%);
-            transform: translateY(-2px);
-            box-shadow: 0 6px 20px rgba(40, 120, 200, 0.4);
+        .touch-steer-btn:active {
+            transform: scale(0.92);
+            background: rgba(217, 119, 6, 0.85);
+        }
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: rgba(255, 255, 255, 0.2);
+            height: 6px;
+            border-radius: 999px;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #f59e0b;
+            border: 2px solid #fff;
+            cursor: pointer;
         }
     </style>
 </head>
-<body class="font-sans antialiased selection:bg-seljuk-gold selection:text-seljuk-dark flex flex-col justify-between">
+<body>
 
-    <!-- ÜST BİLGİ ÇUBUĞU (HEADER) -->
-    <header class="w-full bg-seljuk-card/90 backdrop-blur-md border-b border-seljuk-gold/20 sticky top-0 z-40">
-        <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-            <div class="flex items-center gap-3 cursor-pointer" onclick="goHome()">
-                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-seljuk-gold to-amber-600 flex items-center justify-center text-seljuk-dark shadow-lg">
-                    <i class="fa-solid fa-shield-halved text-xl"></i>
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- Oyun İçi Üst & Alt Arayüz -->
+    <div class="ui-layer">
+        <!-- Üst HUD -->
+        <div class="w-full max-w-3xl mx-auto flex flex-col gap-2">
+            <div class="flex justify-between items-center gap-2">
+                <!-- Sol: Etap ve Skor -->
+                <div class="flex items-center gap-2">
+                    <div class="bg-stone-900/85 border border-amber-500/50 rounded-2xl px-3 py-1.5 text-white shadow-lg">
+                        <span id="stageLabel" class="text-[10px] uppercase tracking-wider text-amber-300 font-bold block">1. Etap</span>
+                        <span id="stageName" class="text-xs sm:text-sm font-extrabold text-stone-100 leading-tight">Sivas – Kayseri Yolu</span>
+                    </div>
+                    <div class="bg-stone-900/85 border border-white/20 rounded-2xl px-3 py-1.5 text-white shadow-lg">
+                        <span class="text-[10px] uppercase tracking-wider text-stone-400 font-bold block">Skor</span>
+                        <span id="scoreDisplay" class="text-base sm:text-xl font-extrabold text-amber-400 leading-tight">0</span>
+                    </div>
                 </div>
-                <div>
-                    <h1 class="font-display font-bold text-base sm:text-lg text-amber-400 tracking-wide leading-tight">
-                        TÜRKİSTAN'DAN TÜRKİYE'YE
-                    </h1>
-                    <p class="text-xs text-blue-300/80 font-medium">10. Sınıf Tarih • 1040 - 1299 Seferi</p>
+
+                <!-- Sağ: MP3 Player, Ses ve Ayarlar -->
+                <div class="flex items-center gap-1.5 sm:gap-2">
+                    <button id="openMp3HudBtn" class="interactive bg-amber-900/85 hover:bg-amber-800 border border-amber-400/60 text-amber-100 rounded-xl px-2.5 py-2 text-xs sm:text-sm font-bold shadow-lg flex items-center gap-1 cursor-pointer">
+                        <span>🎵</span>
+                        <span class="hidden sm:inline">MP3</span>
+                    </button>
+                    <button id="soundToggleBtn" class="interactive bg-stone-900/85 border border-white/25 text-white rounded-xl p-2 text-base shadow-lg cursor-pointer" title="Oyun Sesleri">
+                        <span id="soundIcon">🔊</span>
+                    </button>
+                    <button id="openSettingsHudBtn" class="interactive bg-stone-900/85 border border-white/25 text-white rounded-xl p-2 text-base shadow-lg cursor-pointer" title="Ayarlar">
+                        <span>⚙️</span>
+                    </button>
                 </div>
             </div>
 
-            <div class="flex items-center gap-2 sm:gap-4">
-                <div class="hidden md:flex items-center gap-2 bg-seljuk-dark/80 px-3 py-1.5 rounded-xl border border-blue-500/30">
-                    <i class="fa-solid fa-crown text-amber-400 text-sm"></i>
-                    <span class="text-xs text-slate-400">Rütbe:</span>
-                    <span id="header-rank" class="text-xs font-bold text-amber-300">Akıncı</span>
+            <!-- İlerleme Çubuğu, 3 Saatlik Kalan Süre ve Yakıt -->
+            <div class="grid grid-cols-12 gap-2 items-center bg-stone-950/80 border border-white/15 rounded-xl px-3 py-1.5">
+                <div class="col-span-7 flex flex-col gap-1">
+                    <div class="flex justify-between text-[10px] font-bold text-stone-300">
+                        <span>⏱️ Kalan: <span id="timeLeftText" class="text-amber-300">03:00:00</span></span>
+                        <span id="progressText">%0.0</span>
+                    </div>
+                    <div class="w-full h-2 bg-stone-800 rounded-full overflow-hidden">
+                        <div id="progressBar" class="h-full bg-gradient-to-r from-amber-500 to-rose-500 transition-all duration-150" style="width: 0%"></div>
+                    </div>
                 </div>
-
-                <div class="flex items-center gap-2 bg-seljuk-dark/80 px-3 py-1.5 rounded-xl border border-amber-500/30">
-                    <i class="fa-solid fa-coins text-amber-400 text-sm"></i>
-                    <span id="header-score" class="text-sm font-bold text-white">0</span>
+                <div class="col-span-5 flex flex-col gap-1 border-l border-white/10 pl-2">
+                    <div class="flex justify-between text-[10px] font-bold text-stone-300">
+                        <span>⛽ Yakıt / Güç</span>
+                        <span id="fuelText">%100</span>
+                    </div>
+                    <div class="w-full h-2 bg-stone-800 rounded-full overflow-hidden">
+                        <div id="fuelBar" class="h-full bg-emerald-500 transition-all duration-150" style="width: 100%"></div>
+                    </div>
                 </div>
+            </div>
 
-                <button onclick="toggleAuthModal()" id="auth-btn" class="px-3 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-xs font-semibold text-amber-300 flex items-center gap-1.5 transition">
-                    <i class="fa-solid fa-user-lock"></i>
-                    <span id="auth-btn-text">Giriş Yap</span>
-                </button>
-
-                <button id="sound-toggle" onclick="toggleSound()" title="Ses Aç/Kapat" class="w-9 h-9 rounded-xl bg-seljuk-dark/80 border border-blue-500/30 flex items-center justify-center text-blue-300 hover:text-amber-400 transition">
-                    <i id="sound-icon" class="fa-solid fa-volume-high"></i>
-                </button>
-
-                <button id="home-btn" onclick="goHome()" class="hidden px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-semibold text-slate-200 flex items-center gap-1.5 transition">
-                    <i class="fa-solid fa-compass"></i>
-                    <span class="hidden sm:inline">Menü</span>
-                </button>
+            <!-- Aktif Kalkan / Telgraf Bildirimi -->
+            <div id="telegramToast" class="hidden mx-auto max-w-md bg-amber-950/95 border-2 border-amber-400 text-amber-100 px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-medium shadow-xl text-center">
+                📜 <span id="telegramText"></span>
             </div>
         </div>
-    </header>
 
-    <!-- ANA İÇERİK ALANI -->
-    <main class="flex-grow max-w-6xl w-full mx-auto px-4 py-6 sm:py-8">
+        <!-- Alt Mobil Yön Butonları -->
+        <div id="mobileControls" class="w-full max-w-3xl mx-auto flex justify-between items-end pb-1">
+            <button id="btnLeft" class="interactive touch-steer-btn w-20 h-16 sm:w-24 sm:h-16 rounded-2xl flex flex-col items-center justify-center text-amber-300 shadow-xl cursor-pointer">
+                <span class="text-2xl leading-none">◀</span>
+                <span class="text-[10px] font-bold uppercase mt-0.5">Sol</span>
+            </button>
 
-        <!-- EKRAN 1: ANA MENÜ -->
-        <section id="screen-home" class="animate-pop space-y-8">
-            <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-seljuk-card via-[#164477] to-seljuk-dark p-6 sm:p-10 seljuk-border">
-                <div class="relative z-10 max-w-3xl space-y-4">
-                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-500/40 text-amber-300 text-xs font-semibold">
-                        <i class="fa-solid fa-scroll"></i>
-                        <span>MEB Maarif Modeli • Ünite 1.1</span>
+            <div id="shieldBadge" class="hidden bg-rose-700/90 border border-white text-white px-3 py-1 rounded-full text-xs font-bold shadow-lg mb-2">
+                🌙 Ay-Yıldız Koruması Aktif
+            </div>
+
+            <button id="btnRight" class="interactive touch-steer-btn w-20 h-16 sm:w-24 sm:h-16 rounded-2xl flex flex-col items-center justify-center text-amber-300 shadow-xl cursor-pointer">
+                <span class="text-2xl leading-none">▶</span>
+                <span class="text-[10px] font-bold uppercase mt-0.5">Sağ</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Başlangıç & 27 Aralık 2026 Yayın Ekranı -->
+    <div id="startScreen" class="fixed inset-0 z-20 flex items-center justify-center p-4 bg-stone-950/75 backdrop-blur-sm">
+        <div class="panel-vintage rounded-3xl p-5 sm:p-7 max-w-md w-full text-center text-stone-100 relative max-h-[92dvh] overflow-y-auto">
+            <div class="inline-flex items-center gap-2 bg-rose-900/80 border border-rose-400/50 text-rose-100 text-xs font-bold px-3.5 py-1 rounded-full mb-2">
+                <span>🇹🇷</span>
+                <span id="releaseBadgeText">27 ARALIK 2026'DA YAYINDA</span>
+            </div>
+            <h1 class="font-historical text-2xl sm:text-3xl font-extrabold text-amber-400 tracking-wide mb-1">
+                27 ARALIK 1919
+            </h1>
+            <h2 class="font-historical text-lg sm:text-xl font-bold text-stone-100 mb-3">
+                ANKARA YOLU
+            </h2>
+
+            <!-- 27 Aralık 2026 Yayın Geri Sayım Kutusu -->
+            <div id="releaseCountdownBox" class="bg-gradient-to-b from-rose-950/90 to-stone-900/95 border-2 border-amber-400/70 rounded-2xl p-3.5 mb-4 shadow-inner">
+                <p class="text-[11px] uppercase tracking-widest text-amber-300 font-extrabold mb-2">
+                    📅 Yayın Tarihi: 27 Aralık 2026 • 00:00
+                </p>
+                <div class="grid grid-cols-4 gap-2 text-center">
+                    <div class="bg-stone-950/80 border border-white/10 rounded-xl py-2">
+                        <span id="cdDays" class="block text-xl sm:text-2xl font-extrabold text-white">00</span>
+                        <span class="text-[10px] text-stone-400 uppercase font-bold">Gün</span>
                     </div>
-                    <h2 class="font-display text-2xl sm:text-4xl font-extrabold text-white leading-tight">
-                        Anadolu'nun Kapılarını Aç, <span class="text-transparent bg-clip-text bg-gradient-to-r from-amber-300 to-amber-500">Yurdu Vatan Kıl!</span>
-                    </h2>
-                    <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
-                        1040 Dandanakan'dan 1243 Kösedağ'a uzanan büyük tarihi yolculukta bilgini sına. Savaşları kronolojik sıraya diz, İlk Türk Beyliklerini eserleriyle eşleştir ve Sultanlık rütbesine yüksel!
-                    </p>
-                    
-                    <div class="pt-2 max-w-md">
-                        <div class="flex justify-between text-xs font-semibold mb-1.5">
-                            <span class="text-blue-300">Mevcut Rütbe: <strong id="home-rank-name" class="text-amber-400">Akıncı</strong></span>
-                            <span class="text-slate-400" id="home-next-rank-text">Sonraki: Subaşı (500 Puan)</span>
-                        </div>
-                        <div class="w-full h-2.5 bg-seljuk-dark rounded-full overflow-hidden border border-blue-500/30">
-                            <div id="home-rank-bar" class="h-full bg-gradient-to-r from-seljuk-turquoise to-amber-400 transition-all duration-500" style="width: 0%"></div>
-                        </div>
+                    <div class="bg-stone-950/80 border border-white/10 rounded-xl py-2">
+                        <span id="cdHours" class="block text-xl sm:text-2xl font-extrabold text-amber-400">00</span>
+                        <span class="text-[10px] text-stone-400 uppercase font-bold">Saat</span>
                     </div>
+                    <div class="bg-stone-950/80 border border-white/10 rounded-xl py-2">
+                        <span id="cdMinutes" class="block text-xl sm:text-2xl font-extrabold text-amber-400">00</span>
+                        <span class="text-[10px] text-stone-400 uppercase font-bold">Dakika</span>
+                    </div>
+                    <div class="bg-stone-950/80 border border-white/10 rounded-xl py-2">
+                        <span id="cdSeconds" class="block text-xl sm:text-2xl font-extrabold text-rose-400">00</span>
+                        <span class="text-[10px] text-stone-400 uppercase font-bold">Saniye</span>
+                    </div>
+                </div>
+                <p class="text-[11px] text-stone-300 mt-2.5">
+                    Atatürk'ün Ankara'ya gelişinin 107. yıl dönümünde, <strong>27 Aralık 2026</strong> günü erişime açılacaktır.
+                </p>
+            </div>
+
+            <p class="text-xs sm:text-sm text-stone-300 mb-4 leading-relaxed">
+                Sivas'tan Ankara'ya uzanan <strong>3 saatlik</strong> tarihi yolculukta karlı bozkır yollarını ve Elmadağ geçidini aşarak Dikmen Sırtları'ndaki Seymen karşılamasına ulaş!
+            </p>
+
+            <!-- Etap Özeti -->
+            <div class="bg-stone-900/80 border border-white/10 rounded-2xl p-3 mb-4 text-left text-xs space-y-1.5">
+                <div class="flex items-center justify-between">
+                    <span class="text-amber-300 font-bold">1. Sivas – Kayseri (00:00 – 00:45)</span>
+                    <span class="text-stone-400">Karlı Bozkır</span>
+                </div>
+                <div class="flex items-center justify-between">
+                    <span class="text-amber-300 font-bold">2. Kırşehir – Kaman (00:45 – 01:30)</span>
+                    <span class="text-stone-400">Step Yolu</span>
+                </div>
+                <div class="flex items-center justify-between">
+                    <span class="text-amber-300 font-bold">3. Elmadağ Geçidi (01:30 – 02:18)</span>
+                    <span class="text-stone-400">Buzlu Geçit</span>
+                </div>
+                <div class="flex items-center justify-between">
+                    <span class="text-rose-400 font-bold">4. Dikmen – Ankara (02:18 – 03:00)</span>
+                    <span class="text-stone-400">Seymen Karşılaması</span>
                 </div>
             </div>
 
+            <!-- Hızlı MP3 Çalar Açma Butonu -->
+            <button id="openMp3StartBtn" class="interactive w-full mb-3 py-2.5 px-4 rounded-xl bg-stone-800 hover:bg-stone-700 border border-amber-500/40 text-amber-200 font-bold text-xs sm:text-sm flex items-center justify-center gap-2 cursor-pointer">
+                <span>📻</span>
+                <span>Dönem Gramofonu / MP3 Çalar (<span id="miniTrackName">Ankara Marşı</span>)</span>
+            </button>
 
-            <!-- ANDROID APK İNDİRME: ÜYELİK GEREKLİ -->
-            <section class="rounded-3xl p-6 sm:p-8 border border-blue-400/40 bg-gradient-to-r from-[#123B70] via-[#164477] to-[#0B2548] shadow-xl">
-                <div class="flex flex-col md:flex-row md:items-center justify-between gap-5">
-                    <div class="flex items-start gap-4">
-                        <div class="w-14 h-14 shrink-0 rounded-2xl bg-blue-300/15 border border-blue-300/40 flex items-center justify-center text-blue-200 text-2xl">
-                            <i class="fa-brands fa-android"></i>
-                        </div>
-                        <div>
-                            <span class="inline-flex items-center gap-2 text-xs font-bold text-blue-200 mb-2">
-                                <i class="fa-solid fa-user-lock"></i> ÜYELERE ÖZEL İNDİRME
-                            </span>
-                            <h3 class="font-display text-xl sm:text-2xl font-bold text-white">Zaman Tüneli Android Uygulaması</h3>
-                            <p class="text-blue-100/80 text-sm mt-2">APK dosyasını indirmek için ücretsiz hesabınla giriş yapman veya kayıt olman gerekir.</p>
-                        </div>
-                    </div>
-                    <button type="button" onclick="downloadApk()" class="shrink-0 px-6 py-3.5 rounded-xl bg-blue-300 hover:bg-blue-200 text-[#071A35] font-extrabold text-sm shadow-lg transition flex items-center justify-center gap-2">
-                        <i class="fa-solid fa-download"></i> APK İndir
-                    </button>
-                </div>
-            </section>
-
-            <!-- OYUN MODU KARTLARI -->
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <div class="bg-seljuk-card rounded-2xl p-6 seljuk-border seljuk-card-hover flex flex-col justify-between space-y-6">
-                    <div class="space-y-4">
-                        <div class="flex items-center justify-between">
-                            <div class="w-12 h-12 rounded-2xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-400 text-2xl"><i class="fa-solid fa-khanda"></i></div>
-                            <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-blue-900/70 text-blue-300 border border-blue-500/30">16 Soru • 3 Kalkan</span>
-                        </div>
-                        <h3 class="font-display text-xl font-bold text-white mb-2">1. Tarih Seferi (Quiz)</h3>
-                        <p class="text-slate-300 text-sm">Dandanakan, Pasinler, Malazgirt ve Miryokefalon üzerine mücadele.</p>
-                    </div>
-                    <button onclick="startQuizMode()" class="w-full py-3.5 px-4 rounded-xl btn-gold flex items-center justify-center gap-2 text-sm shadow-lg"><i class="fa-solid fa-play"></i> Sefere Çık</button>
-                </div>
-
-                <div class="bg-seljuk-card rounded-2xl p-6 seljuk-border seljuk-card-hover flex flex-col justify-between space-y-6">
-                    <div class="space-y-4">
-                        <div class="flex items-center justify-between">
-                            <div class="w-12 h-12 rounded-2xl bg-blue-500/20 border border-blue-500/40 flex items-center justify-center text-blue-300 text-2xl"><i class="fa-solid fa-hourglass-half"></i></div>
-                            <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-blue-900/70 text-blue-300 border border-blue-500/30">1040 - 1243</span>
-                        </div>
-                        <h3 class="font-display text-xl font-bold text-white mb-2">2. Zaman Tüneli</h3>
-                        <p class="text-slate-300 text-sm">Savaşları ve Haçlı saldırılarını kronolojik olarak sıraya diz.</p>
-                    </div>
-                    <button onclick="startTimelineMode()" class="w-full py-3.5 px-4 rounded-xl btn-turquoise flex items-center justify-center gap-2 text-sm shadow-lg"><i class="fa-solid fa-arrow-down-1-9"></i> Kronolojiyi Kur</button>
-                </div>
-
-                <div class="bg-seljuk-card rounded-2xl p-6 seljuk-border seljuk-card-hover flex flex-col justify-between space-y-6">
-                    <div class="space-y-4">
-                        <div class="flex items-center justify-between">
-                            <div class="w-12 h-12 rounded-2xl bg-rose-500/20 border border-rose-500/40 flex items-center justify-center text-rose-400 text-2xl"><i class="fa-solid fa-landmark"></i></div>
-                            <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-blue-900/70 text-blue-300 border border-blue-500/30">D-S-M-A-Ç</span>
-                        </div>
-                        <h3 class="font-display text-xl font-bold text-white mb-2">3. İlk Türk Beylikleri</h3>
-                        <p class="text-slate-300 text-sm">Danişment, Saltuk, Mengücek, Artuk ve Çaka beyliklerini eşleştir.</p>
-                    </div>
-                    <button onclick="startBeylikMode()" class="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-rose-600 to-amber-600 hover:from-rose-500 text-white font-bold flex items-center justify-center gap-2 text-sm shadow-lg transition"><i class="fa-solid fa-puzzle-piece"></i> Beylikleri Eşleştir</button>
-                </div>
-            </div>
-        </section>
-
-        <!-- EKRAN 2: TARİH SEFERİ -->
-        <section id="screen-quiz" class="hidden animate-pop max-w-3xl mx-auto space-y-5">
-            <div class="bg-seljuk-card rounded-2xl p-4 seljuk-border flex flex-wrap items-center justify-between gap-4">
-                <div class="flex items-center gap-2">
-                    <span class="text-xs text-slate-400 font-semibold mr-1">Kalkan:</span>
-                    <div id="quiz-lives" class="flex items-center gap-1.5 text-lg">
-                        <i class="fa-solid fa-shield-halved text-amber-400"></i>
-                        <i class="fa-solid fa-shield-halved text-amber-400"></i>
-                        <i class="fa-solid fa-shield-halved text-amber-400"></i>
-                    </div>
-                </div>
-                <div class="text-center">
-                    <span class="text-xs text-blue-300 font-bold tracking-wider uppercase block">Soru</span>
-                    <span id="quiz-progress-text" class="font-display font-bold text-lg text-white">1 / 16</span>
-                </div>
-                <div class="flex items-center gap-3">
-                    <button id="btn-hint" onclick="useHint()" class="px-3 py-1.5 rounded-xl bg-blue-900/80 hover:bg-blue-800 border border-blue-400/40 text-blue-200 text-xs font-semibold flex items-center gap-1.5 transition">
-                        <i class="fa-solid fa-stamp text-amber-400"></i>
-                        <span>Sultan Mührü (<span id="hint-count">2</span>)</span>
-                    </button>
-                </div>
-            </div>
-
-            <div class="w-full h-2 bg-seljuk-dark rounded-full overflow-hidden border border-slate-700">
-                <div id="quiz-progress-bar" class="h-full bg-gradient-to-r from-seljuk-turquoise to-amber-400 transition-all duration-300" style="width: 6%"></div>
-            </div>
-
-            <div id="quiz-card" class="bg-seljuk-card rounded-3xl p-6 sm:p-8 seljuk-border space-y-6">
-                <div class="flex items-center justify-between gap-2">
-                    <span id="quiz-category" class="px-3 py-1 rounded-full bg-blue-500/15 border border-blue-500/30 text-blue-300 text-xs font-semibold"></span>
-                    <span id="quiz-year-tag" class="text-xs font-mono text-amber-400/90 font-bold bg-seljuk-dark px-2.5 py-1 rounded-lg border border-amber-500/20"></span>
-                </div>
-                <h3 id="quiz-question" class="text-lg sm:text-xl font-bold text-white leading-relaxed"></h3>
-                <div id="quiz-options" class="grid grid-cols-1 gap-3"></div>
-                
-                <div id="quiz-feedback" class="hidden rounded-2xl p-4 sm:p-5 border transition-all space-y-3">
-                    <div class="flex items-start gap-3">
-                        <div id="feedback-icon" class="mt-0.5 text-xl"></div>
-                        <div class="space-y-1 flex-grow">
-                            <h4 id="feedback-title" class="font-bold text-sm sm:text-base"></h4>
-                            <p id="feedback-explanation" class="text-xs sm:text-sm text-slate-200 leading-relaxed"></p>
-                        </div>
-                    </div>
-                    <div class="flex justify-end pt-1">
-                        <button onclick="nextQuizQuestion()" class="px-5 py-2.5 rounded-xl btn-gold text-xs sm:text-sm flex items-center gap-2">
-                            <span>Sonraki Soru</span>
-                            <i class="fa-solid fa-arrow-right"></i>
-                        </button>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- EKRAN 3: ZAMAN TÜNELİ -->
-        <section id="screen-timeline" class="hidden animate-pop max-w-4xl mx-auto space-y-6">
-            <div class="bg-seljuk-card rounded-2xl p-5 sm:p-6 seljuk-border flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div>
-                    <h2 class="font-display text-xl sm:text-2xl font-bold text-amber-400 flex items-center gap-2">
-                        <i class="fa-solid fa-hourglass-half"></i>
-                        <span>Zaman Tüneli: Kronoloji Ustası</span>
-                    </h2>
-                    <p class="text-xs sm:text-sm text-slate-300 mt-1">Karışık olayları en eskiden (1040) en yeniye (1243) doğru sırayla diz!</p>
-                </div>
-                <button onclick="resetTimeline()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-semibold text-slate-200 flex items-center gap-1.5 transition">
-                    <i class="fa-solid fa-rotate-left"></i> Sıfırla
+            <!-- Kilitli Durum Butonu (27 Aralık 2026 öncesi görünür) -->
+            <div id="lockedActionBox">
+                <button disabled class="w-full py-3.5 px-6 rounded-2xl bg-stone-800 border-2 border-stone-600 text-stone-400 font-extrabold text-sm sm:text-base tracking-wide uppercase cursor-not-allowed">
+                    🔒 27 Aralık 2026'da Yayında
                 </button>
             </div>
 
-            <div class="bg-seljuk-dark/90 rounded-2xl p-4 sm:p-6 border border-amber-500/30 space-y-3">
-                <span class="text-xs font-bold uppercase tracking-wider text-amber-400 block">
-                    <i class="fa-solid fa-timeline mr-1"></i> Tarih Şeridi (<span id="timeline-placed-count">0</span>/4)
-                </span>
-                <div id="timeline-slots" class="grid grid-cols-1 sm:grid-cols-4 gap-2.5 min-h-[100px]"></div>
-            </div>
-
-            <div class="space-y-2">
-                <span class="text-xs font-bold uppercase tracking-wider text-blue-300 block">
-                    <i class="fa-solid fa-layer-group mr-1"></i> Sıralanacak Gelişmeler
-                </span>
-                <div id="timeline-pool" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
-            </div>
-
-            <div class="flex flex-col sm:flex-row items-center justify-between gap-4 bg-seljuk-card p-4 rounded-2xl seljuk-border">
-                <div id="timeline-message" class="text-xs sm:text-sm text-slate-300">Tüm olayları yerleştirdikten sonra kontrol et.</div>
-                <button id="btn-check-timeline" onclick="checkTimeline()" disabled class="w-full sm:w-auto px-6 py-3 rounded-xl btn-gold text-sm disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-2">
-                    <i class="fa-solid fa-check-double"></i> Sıralamayı Kontrol Et
+            <!-- Aktif Oyun Butonları (27 Aralık 2026 geldiğinde otomatik görünür) -->
+            <div id="unlockedActionBox" class="hidden space-y-2.5">
+                <button id="resumeBtn" class="hidden interactive w-full py-3 px-6 rounded-2xl bg-emerald-600 hover:bg-emerald-500 border-2 border-white text-white font-extrabold text-base sm:text-lg tracking-wide uppercase cursor-pointer">
+                    Kaldığın Yerden Devam Et (<span id="savedTimeInfo">03:00:00</span>)
                 </button>
-            </div>
-        </section>
-
-        <!-- EKRAN 4: İLK TÜRK BEYLİKLERİ -->
-        <section id="screen-beylik" class="hidden animate-pop max-w-4xl mx-auto space-y-6">
-            <div class="bg-seljuk-card rounded-2xl p-5 sm:p-6 seljuk-border flex flex-col sm:flex-row justify-between gap-4">
-                <div>
-                    <div class="flex items-center gap-2">
-                        <span class="px-2.5 py-0.5 rounded-md bg-amber-500/20 border border-amber-500/40 text-amber-300 text-xs font-bold">DSMAÇ</span>
-                        <h2 class="font-display text-xl sm:text-2xl font-bold text-white">İlk Türk Beylikleri Eşleştirme</h2>
-                    </div>
-                    <p class="text-xs sm:text-sm text-slate-300 mt-1">Beylikleri merkezleriyle doğru eşleştir!</p>
-                </div>
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
-                <div class="space-y-3">
-                    <h3 class="text-xs font-bold uppercase tracking-wider text-amber-400 px-1">Beylikler</h3>
-                    <div id="beylik-left-col" class="space-y-2.5"></div>
-                </div>
-                <div class="space-y-3">
-                    <h3 class="text-xs font-bold uppercase tracking-wider text-blue-300 px-1">Merkez / Eser</h3>
-                    <div id="beylik-right-col" class="space-y-2.5"></div>
-                </div>
-            </div>
-        </section>
-
-        <!-- EKRAN 5: OYUN SONU -->
-        <section id="screen-result" class="hidden animate-pop max-w-2xl mx-auto">
-            <div class="bg-seljuk-card rounded-3xl p-6 sm:p-10 seljuk-border text-center space-y-6">
-                <div class="w-20 h-20 mx-auto rounded-full bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center text-seljuk-dark text-4xl shadow-xl glow-gold">
-                    <i class="fa-solid fa-trophy"></i>
-                </div>
-                <div class="space-y-2">
-                    <span id="result-mode-badge" class="px-3 py-1 rounded-full bg-blue-500/20 text-blue-300 text-xs font-bold uppercase">Sefer Tamamlandı</span>
-                    <h2 id="result-title" class="font-display text-2xl sm:text-3xl font-extrabold text-white">Muhteşem Zafer!</h2>
-                    <p id="result-subtitle" class="text-slate-300 text-sm">Tarih bilginle Anadolu'nun kapılarını açtın.</p>
-                </div>
-                <div class="grid grid-cols-3 gap-3 pt-2">
-                    <div class="bg-seljuk-dark/90 p-4 rounded-2xl border border-amber-500/30">
-                        <span class="text-xs text-slate-400 block mb-1">Kazanılan Puan</span>
-                        <strong id="result-earned-score" class="text-xl font-extrabold text-amber-400">+0</strong>
-                    </div>
-                    <div class="bg-seljuk-dark/90 p-4 rounded-2xl border border-blue-500/30">
-                        <span class="text-xs text-slate-400 block mb-1">Başarı</span>
-                        <strong id="result-accuracy" class="text-xl font-extrabold text-blue-300">%100</strong>
-                    </div>
-                    <div class="bg-seljuk-dark/90 p-4 rounded-2xl border border-purple-500/30">
-                        <span class="text-xs text-slate-400 block mb-1">Rütbe</span>
-                        <strong id="result-rank" class="text-base font-extrabold text-white">Atabey</strong>
-                    </div>
-                </div>
-                <div class="flex flex-col sm:flex-row gap-3 pt-4">
-                    <button onclick="replayCurrentMode()" class="flex-1 py-3.5 px-5 rounded-xl btn-turquoise text-sm flex items-center justify-center gap-2">
-                        <i class="fa-solid fa-rotate-right"></i> Tekrar Oyna
-                    </button>
-                    <button onclick="goHome()" class="flex-1 py-3.5 px-5 rounded-xl btn-gold text-sm flex items-center justify-center gap-2">
-                        <i class="fa-solid fa-compass"></i> Diğer Modlar
-                    </button>
-                </div>
-            </div>
-        </section>
-
-    </main>
-
-    <!-- GİRİŞ / KAYIT MODALI -->
-    <div id="auth-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm hidden">
-        <div class="bg-seljuk-card rounded-3xl p-6 sm:p-8 max-w-md w-full mx-4 seljuk-border animate-pop space-y-5 relative max-h-[90vh] overflow-y-auto">
-            <button onclick="toggleAuthModal()" class="absolute top-4 right-4 text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
-            
-            <div class="text-center space-y-2">
-                <div class="w-12 h-12 mx-auto rounded-2xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-400 text-xl"><i class="fa-solid fa-user-shield"></i></div>
-                <h3 class="font-display text-xl font-bold text-white">Üye Girişi / Ücretsiz Kayıt</h3>
-                <p class="text-xs text-slate-300">Android uygulamasını indirmek için hesabına giriş yap veya ücretsiz kayıt ol.</p>
-            </div>
-
-            <!-- Giriş Yapıldıysa -->
-            <div id="auth-logged-in" class="hidden space-y-4 text-center">
-                <div class="bg-seljuk-dark p-4 rounded-2xl border border-blue-500/30 space-y-1">
-                    <p class="text-xs text-slate-400">Aktif Hesap:</p>
-                    <p id="modal-user-email" class="text-sm font-bold text-amber-300"></p>
-                </div>
-                <button id="btn-logout" class="w-full py-3 rounded-xl bg-rose-600/80 hover:bg-rose-600 text-white font-bold text-sm transition flex items-center justify-center gap-2">
-                    <i class="fa-solid fa-right-from-bracket"></i> Çıkış Yap
+                <button id="startBtn" class="interactive btn-gold w-full py-3.5 px-6 rounded-2xl text-stone-950 font-extrabold text-lg sm:text-xl tracking-wider uppercase cursor-pointer">
+                    Yeni Yolculuğa Başla (3 Saat)
                 </button>
-            </div>
-
-            <!-- Giriş Yapılmadıysa -->
-            <div id="auth-logged-out" class="space-y-4">
-                <button id="btn-google-login" class="w-full py-3 px-4 rounded-xl bg-white hover:bg-slate-100 text-slate-900 font-bold text-sm flex items-center justify-center gap-3 transition shadow-md">
-                    <i class="fa-brands fa-google text-red-500 text-lg"></i> Google ile Giriş Yap
-                </button>
-
-                <div class="flex items-center my-3">
-                    <div class="flex-grow border-t border-slate-700"></div>
-                    <span class="px-3 text-xs text-slate-400 uppercase">veya e-posta ile</span>
-                    <div class="flex-grow border-t border-slate-700"></div>
-                </div>
-
-                <div class="space-y-3">
-                    <input type="email" id="auth-email" placeholder="E-posta adresiniz" class="w-full px-4 py-3 rounded-xl bg-seljuk-dark border border-blue-500/30 text-white text-sm focus:outline-none focus:border-amber-400">
-                    <input type="password" id="auth-password" placeholder="Şifreniz" class="w-full px-4 py-3 rounded-xl bg-seljuk-dark border border-blue-500/30 text-white text-sm focus:outline-none focus:border-amber-400">
-                    <div class="grid grid-cols-2 gap-2 pt-1">
-                        <button id="btn-email-login" class="py-3 rounded-xl btn-gold text-xs sm:text-sm font-bold">Giriş Yap</button>
-                        <button id="btn-email-register" class="py-3 rounded-xl btn-turquoise text-xs sm:text-sm font-bold">Kayıt Ol</button>
-                    </div>
-                </div>
             </div>
         </div>
     </div>
 
-    <!-- ALT BİLGİ -->
-    <footer class="w-full border-t border-blue-500/15 bg-seljuk-dark/80 py-4 px-4 mt-8">
-        <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-400">
-            <p>10. Sınıf Tarih • Türkistan'dan Türkiye'ye Askeri ve Siyasi Gelişmeler (1040-1299)</p>
-            <p class="text-blue-400/80">Selçuklu Mirası Eğitim Uygulaması</p>
+    <!-- MP3 Player Modalı -->
+    <div id="mp3Modal" class="hidden fixed inset-0 z-40 flex items-center justify-center p-4 bg-stone-950/80 backdrop-blur-md">
+        <div class="panel-vintage rounded-3xl p-5 sm:p-6 max-w-md w-full text-stone-100 max-h-[90dvh] overflow-y-auto">
+            <div class="flex justify-between items-center border-b border-white/15 pb-3 mb-4">
+                <h3 class="font-historical text-lg sm:text-xl font-bold text-amber-400 flex items-center gap-2">
+                    <span>📻</span> Gramofon & MP3 Çalar
+                </h3>
+                <button id="closeMp3Btn" class="interactive bg-stone-800 hover:bg-stone-700 text-stone-200 rounded-xl px-3 py-1.5 text-xs font-bold border border-white/20 cursor-pointer">
+                    ✕ Kapat
+                </button>
+            </div>
+
+            <div class="bg-stone-900/90 border border-amber-500/35 rounded-2xl p-4 mb-4 text-center">
+                <div class="text-3xl mb-1" id="mp3DiscIcon">💿</div>
+                <p id="currentTrackTitle" class="font-bold text-amber-300 text-sm sm:text-base truncate">
+                    Ankara Marşı (1919 Dönem Ezgisi)
+                </p>
+                <p id="currentTrackType" class="text-[11px] text-stone-400 mt-0.5">
+                    Dahili Enstrümantal Kayıt
+                </p>
+
+                <div class="flex items-center justify-center gap-4 mt-4">
+                    <button id="mp3PrevBtn" class="interactive bg-stone-800 hover:bg-stone-700 border border-white/20 rounded-full w-11 h-11 flex items-center justify-center text-lg cursor-pointer">
+                        ⏮
+                    </button>
+                    <button id="mp3PlayPauseBtn" class="interactive btn-gold rounded-full w-14 h-14 flex items-center justify-center text-stone-950 text-2xl font-bold cursor-pointer">
+                        ▶
+                    </button>
+                    <button id="mp3NextBtn" class="interactive bg-stone-800 hover:bg-stone-700 border border-white/20 rounded-full w-11 h-11 flex items-center justify-center text-lg cursor-pointer">
+                        ⏭
+                    </button>
+                </div>
+
+                <div class="mt-4 flex items-center gap-3 text-xs text-stone-300">
+                    <span>🔈</span>
+                    <input id="mp3VolumeSlider" type="range" min="0" max="100" value="75" class="interactive flex-1">
+                    <span id="mp3VolumeLabel" class="font-bold text-amber-300 w-9 text-right">%75</span>
+                </div>
+            </div>
+
+            <div class="mb-4">
+                <label class="interactive w-full py-2.5 px-4 rounded-xl bg-emerald-800/80 hover:bg-emerald-700 border border-emerald-400/50 text-emerald-100 font-bold text-xs sm:text-sm flex items-center justify-center gap-2 cursor-pointer">
+                    <span>📂</span>
+                    <span>Cihazdan MP3 / Ses Dosyası Ekle</span>
+                    <input id="mp3FileInput" type="file" accept="audio/*" multiple class="hidden">
+                </label>
+            </div>
+
+            <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-stone-400 block mb-2">Çalma Listesi</span>
+                <div id="playlistContainer" class="space-y-1.5 max-h-40 overflow-y-auto pr-1"></div>
+            </div>
         </div>
-    </footer>
+    </div>
 
-    <!-- 1. OYUN MANTIĞI VE GLOBAL FONKSİYONLAR -->
+    <!-- Tarih Bilgi Yarışması Modalı -->
+    <div id="quizModal" class="hidden fixed inset-0 z-30 flex items-center justify-center p-4 bg-stone-950/80 backdrop-blur-md">
+        <div class="panel-vintage rounded-3xl p-5 sm:p-6 max-w-md w-full text-stone-100">
+            <div class="flex items-center justify-between mb-2">
+                <span class="bg-amber-500/20 border border-amber-400 text-amber-300 text-xs font-bold px-3 py-1 rounded-full">
+                    📜 Etap Geçiş Sorusu
+                </span>
+                <span class="text-xs text-emerald-400 font-bold">+150 Puan & +%35 Yakıt</span>
+            </div>
+            <h3 id="quizQuestion" class="text-base sm:text-lg font-bold text-white mb-4 leading-snug">
+                Soru yükleniyor...
+            </h3>
+            <div id="quizOptions" class="space-y-2.5"></div>
+            <p id="quizFeedback" class="hidden mt-3 text-xs sm:text-sm font-bold text-center p-2.5 rounded-xl"></p>
+        </div>
+    </div>
+
+    <!-- Ayarlar Modalı -->
+    <div id="settingsModal" class="hidden fixed inset-0 z-40 flex items-center justify-center p-4 bg-stone-950/80 backdrop-blur-md">
+        <div class="panel-vintage rounded-3xl p-5 sm:p-6 max-w-md w-full text-stone-100">
+            <div class="flex justify-between items-center border-b border-white/15 pb-3 mb-4">
+                <h3 class="text-lg font-bold text-amber-400">⚙️ Oyun Ayarları</h3>
+                <button id="closeSettingsBtn" class="interactive bg-stone-800 px-3 py-1 rounded-xl text-xs font-bold border border-white/20 cursor-pointer">
+                    ✕ Kapat
+                </button>
+            </div>
+            <div class="space-y-4 text-sm">
+                <label class="flex items-center justify-between bg-stone-900/80 p-3 rounded-xl border border-white/10 cursor-pointer">
+                    <span>📱 Alt Yön Butonlarını Göster</span>
+                    <input id="toggleMobileBtns" type="checkbox" checked class="interactive w-5 h-5 accent-amber-500">
+                </label>
+                <label class="flex items-center justify-between bg-stone-900/80 p-3 rounded-xl border border-white/10 cursor-pointer">
+                    <span>🔊 Oyun Efekt Sesleri</span>
+                    <input id="toggleSfx" type="checkbox" checked class="interactive w-5 h-5 accent-amber-500">
+                </label>
+                <button id="saveSettingsBtn" class="interactive btn-gold w-full py-2.5 rounded-xl text-stone-950 font-extrabold cursor-pointer">
+                    Kaydet ve Devam Et
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Oyun Sonu / Zafer Ekranı -->
+    <div id="endScreen" class="hidden fixed inset-0 z-30 flex items-center justify-center p-4 bg-stone-950/75 backdrop-blur-sm">
+        <div class="panel-vintage rounded-3xl p-6 max-w-md w-full text-center text-stone-100">
+            <div id="endIcon" class="text-5xl mb-2">🇹🇷</div>
+            <h2 id="endTitle" class="font-historical text-2xl sm:text-3xl font-extrabold text-amber-400 mb-2">
+                27 ARALIK 1919: ANKARA'YA VARIŞ!
+            </h2>
+            <p id="endDesc" class="text-xs sm:text-sm text-stone-300 mb-5 leading-relaxed">
+                3 saatlik zorlu kış yolculuğunun ardından Ankara'nın tarihi binaları önünde Seymenlerin ve binlerce Ankaralının coşkulu selamıyla karşılandınız!
+            </p>
+            <div class="bg-stone-900/85 border border-white/15 rounded-2xl p-4 mb-5 space-y-2 text-sm">
+                <div class="flex justify-between">
+                    <span class="text-stone-400">Geçen Süre</span>
+                    <span id="finalElapsed" class="font-bold text-amber-300">03:00:00</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-stone-400">Toplam Skor</span>
+                    <span id="finalScore" class="font-extrabold text-amber-400 text-lg">0</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-stone-400">Toplanan Telgraf</span>
+                    <span id="finalTelegrams" class="font-bold text-stone-100">0 📜</span>
+                </div>
+            </div>
+            <button id="restartBtn" class="interactive btn-gold w-full py-3.5 rounded-2xl text-stone-950 font-extrabold text-lg uppercase cursor-pointer">
+                Yeniden Oyna
+            </button>
+        </div>
+    </div>
+
     <script>
-        let soundEnabled = true;
-        let audioCtx = null;
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
 
-        function initAudio() {
-            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-            if (audioCtx.state === 'suspended') audioCtx.resume();
-        }
+        // --- 27 Aralık 2026 Saat 00:00 (Türkiye Saati UTC+3) Yayın Kilidi ---
+        const RELEASE_DATE_MS = new Date('2026-12-27T00:00:00+03:00').getTime();
+        let isGameReleased = false;
 
-        function toggleSound() {
-            soundEnabled = !soundEnabled;
-            const icon = document.getElementById('sound-icon');
-            if (soundEnabled) {
-                icon.className = 'fa-solid fa-volume-high';
+        function checkReleaseStatus() {
+            const now = Date.now();
+            const diff = RELEASE_DATE_MS - now;
+
+            if (diff <= 0) {
+                isGameReleased = true;
+                document.getElementById('releaseBadgeText').textContent = "YAYINDA • 27 ARALIK ÖZEL";
+                document.getElementById('releaseCountdownBox').classList.add('hidden');
+                document.getElementById('lockedActionBox').classList.add('hidden');
+                document.getElementById('unlockedActionBox').classList.remove('hidden');
+                return true;
             } else {
-                icon.className = 'fa-solid fa-volume-xmark text-rose-400';
+                isGameReleased = false;
+                const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+                const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+                const minutes = Math.floor((diff / (1000 * 60)) % 60);
+                const seconds = Math.floor((diff / 1000) % 60);
+
+                document.getElementById('cdDays').textContent = String(days).padStart(2, '0');
+                document.getElementById('cdHours').textContent = String(hours).padStart(2, '0');
+                document.getElementById('cdMinutes').textContent = String(minutes).padStart(2, '0');
+                document.getElementById('cdSeconds').textContent = String(seconds).padStart(2, '0');
+                return false;
             }
         }
 
-        function playTone(freq, type, duration, vol = 0.12, delay = 0) {
-            if (!soundEnabled) return;
-            try {
-                initAudio();
-                const osc = audioCtx.createOscillator();
-                const gain = audioCtx.createGain();
+        checkReleaseStatus();
+        setInterval(checkReleaseStatus, 1000);
+
+        // --- 3 Saat (10.800 Saniye) Süre Sabiti ---
+        const TOTAL_DURATION_SECONDS = 3 * 60 * 60;
+
+        const STAGES = [
+            {
+                id: 'sivas',
+                label: '1. Etap',
+                name: 'Sivas – Kayseri Yolu',
+                startPct: 0,
+                endPct: 25,
+                skyTop: '#334155',
+                skyBottom: '#cbd5e1',
+                terrainBase: '#e2e8f0',
+                terrainPatch: '#cbd5e1',
+                roadBase: '#78716c',
+                roadEdge: '#f8fafc',
+                rutColor: '#44403c',
+                snowIntensity: 0.7,
+                sceneryType: 'pine_snow'
+            },
+            {
+                id: 'kirsehir',
+                label: '2. Etap',
+                name: 'Kırşehir – Kaman Bozkırı',
+                startPct: 25,
+                endPct: 50,
+                skyTop: '#57534e',
+                skyBottom: '#d6d3d1',
+                terrainBase: '#a8a29e',
+                terrainPatch: '#78716c',
+                roadBase: '#57534e',
+                roadEdge: '#a8a29e',
+                rutColor: '#292524',
+                snowIntensity: 0.3,
+                sceneryType: 'steppe_stone'
+            },
+            {
+                id: 'elmadag',
+                label: '3. Etap',
+                name: 'Elmadağ Karlı Geçidi',
+                startPct: 50,
+                endPct: 76,
+                skyTop: '#1e293b',
+                skyBottom: '#94a3b8',
+                terrainBase: '#f1f5f9',
+                terrainPatch: '#94a3b8',
+                roadBase: '#64748b',
+                roadEdge: '#ffffff',
+                rutColor: '#334155',
+                snowIntensity: 1.0,
+                sceneryType: 'mountain_pass'
+            },
+            {
+                id: 'dikmen',
+                label: '4. Etap',
+                name: 'Dikmen Sırtları – Ankara',
+                startPct: 76,
+                endPct: 100,
+                skyTop: '#7f1d1d',
+                skyBottom: '#fde68a',
+                terrainBase: '#b45309',
+                terrainPatch: '#92400e',
+                roadBase: '#78716c',
+                roadEdge: '#d97706',
+                rutColor: '#44403c',
+                snowIntensity: 0.12,
+                sceneryType: 'ankara_seymen_city'
+            }
+        ];
+
+        const TELEGRAM_NOTES = [
+            "18 Aralık 1919: Mustafa Kemal Paşa ve Temsil Heyeti Sivas'tan Ankara'ya doğru yola çıktı.",
+            "Kayseri halkı Temsil Heyeti'ni büyük bir coşku ve sevgi gösterileriyle karşıladı.",
+            "Hacıbektaş'ta Çelebi Cemalettin Efendi ve halk Milli Mücadele'ye tam destek verdi.",
+            "Kırşehir gençleri yayınladıkları bildiriyle Heyet-i Temsiliye'nin yanında olduklarını duyurdu.",
+            "Elmadağ'ın dondurucu tipisine rağmen konvoy yoluna kararlılıkla devam etti.",
+            "27 Aralık 1919 Saat 14.00: Dikmen Sırtları'nda Seymenler ve Ankaralılar büyük bir coşkuyla karşılamaya çıktı!"
+        ];
+
+        const QUIZ_QUESTIONS = [
+            {
+                q: "Mustafa Kemal Paşa ve Temsil Heyeti 27 Aralık 1919'da Ankara'ya hangi şehirden yola çıkarak gelmiştir?",
+                options: ["Erzurum", "Sivas", "Amasya"],
+                correct: 1
+            },
+            {
+                q: "27 Aralık 1919'da Ankara'ya gelen Temsil Heyeti'ni Dikmen Sırtları'nda yöresel kıyafetleriyle kimler karşılamıştır?",
+                options: ["Seymenler", "Efeler", "Dadaşlar"],
+                correct: 0
+            },
+            {
+                q: "Ankara'nın Milli Mücadele merkezi seçilmesinde aşağıdakilerden hangisi etkili olmuştur?",
+                options: ["Deniz kıyısında olması", "Merkezi konumu, demiryolu ve telgraf ağına sahip olması", "Sanayi fabrikalarının çokluğu"],
+                correct: 1
+            }
+        ];
+
+        // --- MP3 Player & Ses Sistemi ---
+        class AudioEngine {
+            constructor() {
+                this.ctx = null;
+                this.sfxEnabled = true;
+                this.musicVolume = 0.75;
+                this.isPlayingMusic = false;
+                this.currentTrackIndex = 0;
+                this.synthInterval = null;
+                this.noteStep = 0;
+                this.htmlAudio = new Audio();
+
+                this.playlist = [
+                    { title: "Ankara Marşı (1919 Enstrümantal)", type: "synth", tempo: 320, notes: [392, 440, 493.88, 523.25, 587.33, 523.25, 493.88, 440] },
+                    { title: "Seymen Karşılaması (Ankara Havası)", type: "synth", tempo: 280, notes: [440, 493.88, 523.25, 587.33, 659.25, 587.33, 523.25, 493.88] },
+                    { title: "Bozkırın Sesi (Bağlama Ezgisi)", type: "synth", tempo: 420, notes: [329.63, 349.23, 440, 392, 349.23, 329.63, 293.66, 329.63] }
+                ];
+
+                this.htmlAudio.addEventListener('ended', () => this.nextTrack());
+            }
+
+            initCtx() {
+                if (!this.ctx) {
+                    const AC = window.AudioContext || window.webkitAudioContext;
+                    if (AC) this.ctx = new AC();
+                }
+                if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+            }
+
+            playSfx(freq, duration = 0.14, type = 'triangle', vol = 0.16) {
+                if (!this.sfxEnabled) return;
+                this.initCtx();
+                if (!this.ctx) return;
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
                 osc.type = type;
-                osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
-                gain.gain.setValueAtTime(vol, audioCtx.currentTime + delay);
-                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + duration);
+                osc.frequency.setValueAtTime(freq, now);
+                gain.gain.setValueAtTime(vol, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
                 osc.connect(gain);
-                gain.connect(audioCtx.destination);
-                osc.start(audioCtx.currentTime + delay);
-                osc.stop(audioCtx.currentTime + delay + duration);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + duration);
+            }
+
+            playCurrentTrack() {
+                this.stopAllMusic();
+                const track = this.playlist[this.currentTrackIndex];
+                if (!track) return;
+                this.isPlayingMusic = true;
+
+                if (track.type === 'file') {
+                    this.htmlAudio.src = track.url;
+                    this.htmlAudio.volume = this.musicVolume;
+                    this.htmlAudio.play().catch(() => {});
+                } else {
+                    this.initCtx();
+                    this.noteStep = 0;
+                    this.synthInterval = setInterval(() => {
+                        if (!this.isPlayingMusic || this.musicVolume <= 0) return;
+                        this.initCtx();
+                        if (!this.ctx) return;
+                        const freq = track.notes[this.noteStep % track.notes.length];
+                        this.noteStep++;
+                        const now = this.ctx.currentTime;
+                        const osc = this.ctx.createOscillator();
+                        const gain = this.ctx.createGain();
+                        osc.type = 'triangle';
+                        osc.frequency.setValueAtTime(freq, now);
+                        gain.gain.setValueAtTime(0.12 * this.musicVolume, now);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + (track.tempo / 1000) * 0.9);
+                        osc.connect(gain);
+                        gain.connect(this.ctx.destination);
+                        osc.start(now);
+                        osc.stop(now + (track.tempo / 1000) * 0.9);
+                    }, track.tempo);
+                }
+                updateMp3UI();
+            }
+
+            stopAllMusic() {
+                this.isPlayingMusic = false;
+                if (this.synthInterval) {
+                    clearInterval(this.synthInterval);
+                    this.synthInterval = null;
+                }
+                this.htmlAudio.pause();
+                updateMp3UI();
+            }
+
+            togglePlayPause() {
+                if (this.isPlayingMusic) this.stopAllMusic();
+                else this.playCurrentTrack();
+            }
+
+            nextTrack() {
+                this.currentTrackIndex = (this.currentTrackIndex + 1) % this.playlist.length;
+                this.playCurrentTrack();
+            }
+
+            prevTrack() {
+                this.currentTrackIndex = (this.currentTrackIndex - 1 + this.playlist.length) % this.playlist.length;
+                this.playCurrentTrack();
+            }
+
+            setVolume(val) {
+                this.musicVolume = val;
+                this.htmlAudio.volume = val;
+            }
+
+            addUserFiles(fileList) {
+                Array.from(fileList).forEach(file => {
+                    const url = URL.createObjectURL(file);
+                    this.playlist.push({
+                        title: file.name.replace(/\.[^/.]+$/, ""),
+                        type: 'file',
+                        url
+                    });
+                });
+                this.currentTrackIndex = this.playlist.length - 1;
+                this.playCurrentTrack();
+            }
+        }
+
+        const audioEngine = new AudioEngine();
+
+        // --- Oyun Değişkenleri ---
+        let width = window.innerWidth;
+        let height = window.innerHeight;
+        let gameState = 'START';
+        let lastTime = 0;
+
+        let elapsedSeconds = 0;
+        let saveTimer = 0;
+        let score = 0;
+        let fuel = 100;
+        let telegramCount = 0;
+        let hasShield = false;
+        let currentStageIndex = 0;
+        let quizzesShown = [false, false, false];
+
+        let targetLane = 0;
+        let currentLaneX = 0;
+        let roadScroll = 0;
+
+        let entities = [];
+        let spawnTimer = 0;
+        let snowflakes = [];
+
+        function formatSeconds(sec) {
+            const s = Math.max(0, Math.floor(sec));
+            const hrs = Math.floor(s / 3600);
+            const mins = Math.floor((s % 3600) / 60);
+            const secs = s % 60;
+            return `${String(hrs).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+        }
+
+        function saveProgress() {
+            try {
+                localStorage.setItem('ankaraYolu3SaatSave', JSON.stringify({
+                    elapsedSeconds,
+                    score,
+                    fuel,
+                    telegramCount,
+                    hasShield,
+                    currentStageIndex,
+                    quizzesShown
+                }));
             } catch (e) {}
         }
 
-        const SFX = {
-            click: () => playTone(440, 'triangle', 0.08, 0.08),
-            correct: () => {
-                playTone(523.25, 'sine', 0.15, 0.12, 0);
-                playTone(659.25, 'sine', 0.15, 0.12, 0.08);
-            },
-            wrong: () => {
-                playTone(220, 'sawtooth', 0.18, 0.1, 0);
-            },
-            victory: () => {
-                playTone(523.25, 'triangle', 0.15, 0.15, 0);
-                playTone(659.25, 'triangle', 0.15, 0.15, 0.1);
-                playTone(1046.50, 'triangle', 0.45, 0.18, 0.2);
+        function loadSavedProgress() {
+            try {
+                const raw = localStorage.getItem('ankaraYolu3SaatSave');
+                if (!raw) return null;
+                const data = JSON.parse(raw);
+                if (data && data.elapsedSeconds > 5 && data.elapsedSeconds < TOTAL_DURATION_SECONDS && data.fuel > 0) {
+                    return data;
+                }
+            } catch (e) {}
+            return null;
+        }
+
+        function clearSavedProgress() {
+            try {
+                localStorage.removeItem('ankaraYolu3SaatSave');
+            } catch (e) {}
+        }
+
+        function resizeCanvas() {
+            width = window.innerWidth;
+            height = window.innerHeight;
+            canvas.width = width;
+            canvas.height = height;
+            initSnow();
+        }
+
+        function initSnow() {
+            snowflakes = [];
+            for (let i = 0; i < 65; i++) {
+                snowflakes.push({
+                    x: Math.random() * width,
+                    y: Math.random() * height,
+                    r: Math.random() * 2.5 + 1,
+                    vy: Math.random() * 80 + 50,
+                    vx: (Math.random() - 0.5) * 35
+                });
             }
-        };
+        }
 
-        const QUIZ_QUESTIONS = [
-            { category: "Büyük Selçuklu", year: "1040", question: "1040 Dandanakan Savaşı'nın en önemli sonucu nedir?", options: ["Anadolu'nun kapılarının açılması", "Büyük Selçuklu'nun kuruluşunu tamamlaması ve Gaznelilerin yıkılış sürecine girmesi", "Bizans İmparatoru'nun esir alınması", "Başkentin Konya'ya taşınması"], correct: 1, explanation: "Dandanakan ile Büyük Selçuklu Devleti resmen kurulmuştur." },
-            { category: "Malazgirt Zaferi", year: "1071", question: "26 Ağustos 1071 Malazgirt Savaşı'nda Bizans safındayken Türk tarafına geçen boylar hangileridir?", options: ["Kıpçaklar ve Karluklar", "Uzlar ve Peçenekler", "Hazarlar ve Avarlar", "Türgişler ve Kırgızlar"], correct: 1, explanation: "Uz ve Peçeneklerin taraf değiştirmesi zaferi getirmiştir." }
-        ];
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
 
-        const TIMELINE_EVENTS = [
-            { id: 1, year: "1040", title: "Dandanakan Savaşı", desc: "Selçuklu kuruluşu tamamlandı" },
-            { id: 2, year: "1048", title: "Pasinler Savaşı", desc: "İlk büyük Bizans çatışması" },
-            { id: 3, year: "1071", title: "Malazgirt Savaşı", desc: "Anadolu'nun kapıları açıldı" },
-            { id: 4, year: "1176", title: "Miryokefalon Savaşı", desc: "Anadolu kesin Türk yurdu oldu" }
-        ];
+        function getStage() {
+            return STAGES[currentStageIndex];
+        }
 
-        const BEYLIK_PAIRS = [
-            { beylik: "Danişmentliler", match: "Sivas Merkezi" },
-            { beylik: "Saltuklular", match: "Erzurum Merkezi" },
-            { beylik: "Mengücekliler", match: "Erzincan Merkezi" },
-            { beylik: "Çaka Beyliği", match: "İzmir - İlk Denizci Beylik" }
-        ];
-
-        const RANKS = [
-            { name: "Akıncı", minScore: 0 },
-            { name: "Subaşı", minScore: 500 },
-            { name: "Sancak Beyi", minScore: 1200 },
-            { name: "Atabey", minScore: 2200 },
-            { name: "Ulu Sultan", minScore: 3500 }
-        ];
-
-        let totalScore = parseInt(localStorage.getItem('seljuk_history_score') || '0', 10);
-        let currentMode = null;
-        let quizState = { questions: [], currentIndex: 0, hintsLeft: 2, sessionScore: 0, answered: false };
-        let timelineState = { pool: [], slots: Array(4).fill(null) };
-
-        function getRankInfo(score) {
-            let current = RANKS[0];
-            let next = null;
-            for (let i = 0; i < RANKS.length; i++) {
-                if (score >= RANKS[i].minScore) {
-                    current = RANKS[i];
-                    next = RANKS[i + 1] || null;
+        function updateStageByProgress(pct) {
+            let idx = 0;
+            for (let i = STAGES.length - 1; i >= 0; i--) {
+                if (pct >= STAGES[i].startPct) {
+                    idx = i;
+                    break;
                 }
             }
-            return { current, next };
-        }
+            if (idx !== currentStageIndex) {
+                currentStageIndex = idx;
+                const st = STAGES[idx];
+                document.getElementById('stageLabel').textContent = st.label;
+                document.getElementById('stageName').textContent = st.name;
 
-        function updateGlobalUI() {
-            localStorage.setItem('seljuk_history_score', totalScore.toString());
-            document.getElementById('header-score').textContent = totalScore;
-            const { current, next } = getRankInfo(totalScore);
-            document.getElementById('header-rank').textContent = current.name;
-            document.getElementById('home-rank-name').textContent = current.name;
-            if (next) {
-                const range = next.minScore - current.minScore;
-                const progress = Math.min(100, Math.max(0, ((totalScore - current.minScore) / range) * 100));
-                document.getElementById('home-rank-bar').style.width = `${progress}%`;
-                document.getElementById('home-next-rank-text').textContent = `Sonraki: ${next.name} (${next.minScore} Puan)`;
-            } else {
-                document.getElementById('home-rank-bar').style.width = '100%';
-                document.getElementById('home-next-rank-text').textContent = 'En Yüksek Rütbe! 👑';
+                if (idx === 3) {
+                    showTelegramToast("27 Aralık 1919: Ankara göründü! Seymenler Dikmen Sırtları'nda karşılıyor!");
+                }
+
+                if (idx > 0 && idx <= QUIZ_QUESTIONS.length && !quizzesShown[idx - 1]) {
+                    quizzesShown[idx - 1] = true;
+                    openQuizModal(idx - 1);
+                }
             }
         }
 
-        function hideAllScreens() {
-            ['screen-home', 'screen-quiz', 'screen-timeline', 'screen-beylik', 'screen-result'].forEach(id => {
-                document.getElementById(id).classList.add('hidden');
-            });
+        function showTelegramToast(text) {
+            const toast = document.getElementById('telegramToast');
+            document.getElementById('telegramText').textContent = text;
+            toast.classList.remove('hidden');
+            clearTimeout(toast._timer);
+            toast._timer = setTimeout(() => toast.classList.add('hidden'), 4400);
         }
 
-        function goHome() {
-            SFX.click();
-            hideAllScreens();
-            document.getElementById('screen-home').classList.remove('hidden');
-            document.getElementById('home-btn').classList.add('hidden');
-            updateGlobalUI();
-        }
+        function openQuizModal(qIndex) {
+            gameState = 'QUIZ';
+            const qObj = QUIZ_QUESTIONS[qIndex];
+            document.getElementById('quizQuestion').textContent = qObj.q;
+            const optsEl = document.getElementById('quizOptions');
+            const feedbackEl = document.getElementById('quizFeedback');
+            feedbackEl.classList.add('hidden');
+            optsEl.innerHTML = '';
 
-        function showResultScreen(modeTitle, title, subtitle, earnedScore, accuracyPercent) {
-            SFX.victory();
-            hideAllScreens();
-            document.getElementById('screen-result').classList.remove('hidden');
-            document.getElementById('home-btn').classList.remove('hidden');
-            totalScore += earnedScore;
-            updateGlobalUI();
-
-            const { current } = getRankInfo(totalScore);
-            document.getElementById('result-mode-badge').textContent = modeTitle;
-            document.getElementById('result-title').textContent = title;
-            document.getElementById('result-subtitle').textContent = subtitle;
-            document.getElementById('result-earned-score').textContent = `+${earnedScore}`;
-            document.getElementById('result-accuracy').textContent = `%${accuracyPercent}`;
-            document.getElementById('result-rank').textContent = current.name;
-        }
-
-        function replayCurrentMode() {
-            SFX.click();
-            if (currentMode === 'quiz') startQuizMode();
-            else if (currentMode === 'timeline') startTimelineMode();
-            else if (currentMode === 'beylik') startBeylikMode();
-        }
-
-        // 1. Quiz Modu
-        function startQuizMode() {
-            SFX.click();
-            currentMode = 'quiz';
-            hideAllScreens();
-            document.getElementById('screen-quiz').classList.remove('hidden');
-            document.getElementById('home-btn').classList.remove('hidden');
-            quizState = { questions: [...QUIZ_QUESTIONS], currentIndex: 0, hintsLeft: 2, sessionScore: 0, answered: false };
-            renderQuizQuestion();
-        }
-
-        function renderQuizQuestion() {
-            if(quizState.currentIndex >= quizState.questions.length) {
-                showResultScreen("Tarih Seferi", "Sefer Tamamlandı!", "Soruları başarıyla yanıtladın.", quizState.sessionScore, 100);
-                return;
-            }
-            const q = quizState.questions[quizState.currentIndex];
-            quizState.answered = false;
-            document.getElementById('quiz-progress-text').textContent = `${quizState.currentIndex + 1} / ${quizState.questions.length}`;
-            document.getElementById('quiz-progress-bar').style.width = `${((quizState.currentIndex + 1) / quizState.questions.length) * 100}%`;
-            document.getElementById('hint-count').textContent = quizState.hintsLeft;
-            document.getElementById('quiz-category').textContent = q.category;
-            document.getElementById('quiz-year-tag').textContent = q.year;
-            document.getElementById('quiz-question').textContent = q.question;
-            document.getElementById('quiz-feedback').classList.add('hidden');
-
-            const optionsContainer = document.getElementById('quiz-options');
-            optionsContainer.innerHTML = '';
-            const letters = ['A', 'B', 'C', 'D'];
-            q.options.forEach((optText, idx) => {
+            qObj.options.forEach((optText, i) => {
                 const btn = document.createElement('button');
-                btn.id = `opt-btn-${idx}`;
-                btn.className = 'w-full text-left p-4 rounded-2xl bg-seljuk-dark/90 hover:bg-blue-950/70 border border-blue-500/30 transition flex items-center gap-3.5';
-                btn.onclick = () => selectQuizOption(idx);
-                btn.innerHTML = `<span class="w-8 h-8 rounded-xl bg-seljuk-card border border-blue-500/40 flex items-center justify-center font-bold text-xs text-amber-400 shrink-0">${letters[idx]}</span><span class="text-sm sm:text-base text-slate-200">${optText}</span>`;
-                optionsContainer.appendChild(btn);
-            });
-        }
-
-        function useHint() {
-            if (quizState.answered || quizState.hintsLeft <= 0) return;
-            SFX.click();
-            const q = quizState.questions[quizState.currentIndex];
-            const wrongIndices = [0, 1, 2, 3].filter(i => i !== q.correct);
-            if(wrongIndices.length > 0) {
-                const btn = document.getElementById(`opt-btn-${wrongIndices[0]}`);
-                if (btn) { btn.disabled = true; btn.classList.add('opacity-25', 'pointer-events-none', 'line-through'); }
-            }
-            quizState.hintsLeft--;
-            document.getElementById('hint-count').textContent = quizState.hintsLeft;
-        }
-
-        function selectQuizOption(selectedIdx) {
-            if (quizState.answered) return;
-            quizState.answered = true;
-            const q = quizState.questions[quizState.currentIndex];
-            const isCorrect = selectedIdx === q.correct;
-
-            for (let i = 0; i < 4; i++) {
-                const btn = document.getElementById(`opt-btn-${i}`);
-                if(btn) {
-                    btn.disabled = true;
-                    if (i === q.correct) btn.className = 'w-full text-left p-4 rounded-2xl bg-emerald-950/90 border-2 border-emerald-400 flex items-center gap-3.5';
-                    else if (i === selectedIdx && !isCorrect) btn.className = 'w-full text-left p-4 rounded-2xl bg-rose-950/90 border-2 border-rose-500 flex items-center gap-3.5';
-                    else btn.classList.add('opacity-50');
-                }
-            }
-
-            const feedbackBox = document.getElementById('quiz-feedback');
-            feedbackBox.classList.remove('hidden');
-            if (isCorrect) {
-                SFX.correct();
-                quizState.sessionScore += 100;
-                document.getElementById('feedback-title').textContent = "Doğru Cevap! (+100 Puan)";
-            } else {
-                SFX.wrong();
-                document.getElementById('feedback-title').textContent = "Yanlış Cevap!";
-            }
-            document.getElementById('feedback-explanation').textContent = q.explanation;
-        }
-
-        function nextQuizQuestion() {
-            SFX.click();
-            quizState.currentIndex++;
-            renderQuizQuestion();
-        }
-
-        // 2. Zaman Tüneli Modu
-        function startTimelineMode() {
-            SFX.click();
-            currentMode = 'timeline';
-            hideAllScreens();
-            document.getElementById('screen-timeline').classList.remove('hidden');
-            document.getElementById('home-btn').classList.remove('hidden');
-            resetTimeline(false);
-        }
-
-        function resetTimeline(playSound = true) {
-            if (playSound) SFX.click();
-            timelineState = { pool: [...TIMELINE_EVENTS].sort(() => Math.random() - 0.5), slots: Array(4).fill(null) };
-            renderTimeline();
-        }
-
-        function renderTimeline() {
-            const slotsContainer = document.getElementById('timeline-slots');
-            const poolContainer = document.getElementById('timeline-pool');
-            slotsContainer.innerHTML = '';
-            poolContainer.innerHTML = '';
-            let placedCount = 0;
-
-            timelineState.slots.forEach((ev, idx) => {
-                const slotDiv = document.createElement('div');
-                if (ev) {
-                    placedCount++;
-                    slotDiv.className = 'p-3 rounded-xl bg-blue-950/90 border border-amber-400/60 cursor-pointer flex items-center justify-between text-xs font-bold text-white';
-                    slotDiv.onclick = () => { timelineState.slots[idx] = null; timelineState.pool.push(ev); renderTimeline(); };
-                    slotDiv.innerHTML = `<span>${ev.title}</span> <i class="fa-solid fa-xmark text-rose-400"></i>`;
-                } else {
-                    slotDiv.className = 'p-3 rounded-xl bg-seljuk-card/40 border border-dashed border-slate-600 text-xs text-slate-500 flex items-center justify-center';
-                    slotDiv.textContent = `${idx + 1}. Sıra`;
-                }
-                slotsContainer.appendChild(slotDiv);
-            });
-
-            timelineState.pool.forEach(ev => {
-                const card = document.createElement('button');
-                card.className = 'p-3 rounded-xl bg-seljuk-card border border-blue-500/30 text-left text-xs font-bold text-amber-300 hover:border-amber-400 transition';
-                card.onclick = () => {
-                    const emptyIdx = timelineState.slots.findIndex(s => s === null);
-                    if (emptyIdx !== -1) {
-                        timelineState.pool = timelineState.pool.filter(e => e.id !== ev.id);
-                        timelineState.slots[emptyIdx] = ev;
-                        renderTimeline();
+                btn.className = 'interactive w-full text-left p-3 rounded-xl bg-stone-800 hover:bg-stone-700 border border-white/20 text-xs sm:text-sm font-semibold transition cursor-pointer';
+                btn.textContent = `${['A', 'B', 'C'][i]}) ${optText}`;
+                btn.onclick = () => {
+                    optsEl.querySelectorAll('button').forEach(b => b.disabled = true);
+                    feedbackEl.classList.remove('hidden');
+                    if (i === qObj.correct) {
+                        score += 150;
+                        fuel = Math.min(100, fuel + 35);
+                        audioEngine.playSfx(784, 0.25, 'triangle', 0.2);
+                        feedbackEl.className = 'mt-3 text-xs sm:text-sm font-bold text-center p-2.5 rounded-xl bg-emerald-900/80 border border-emerald-400 text-emerald-200';
+                        feedbackEl.textContent = 'Doğru Cevap! +150 Puan ve +%35 Yakıt kazandınız.';
+                    } else {
+                        audioEngine.playSfx(220, 0.25, 'sawtooth', 0.18);
+                        feedbackEl.className = 'mt-3 text-xs sm:text-sm font-bold text-center p-2.5 rounded-xl bg-rose-900/80 border border-rose-400 text-rose-200';
+                        feedbackEl.textContent = `Doğru cevap: ${qObj.options[qObj.correct]}. Yolculuk devam ediyor!`;
                     }
+                    saveProgress();
+                    setTimeout(() => {
+                        document.getElementById('quizModal').classList.add('hidden');
+                        gameState = 'PLAYING';
+                        lastTime = performance.now();
+                    }, 1500);
                 };
-                card.textContent = ev.title;
-                poolContainer.appendChild(card);
-            });
-            document.getElementById('timeline-placed-count').textContent = placedCount;
-            document.getElementById('btn-check-timeline').disabled = placedCount < 4;
-        }
-
-        function checkTimeline() {
-            let correct = timelineState.slots.every((ev, idx) => ev && ev.id === idx + 1);
-            if (correct) {
-                showResultScreen("Zaman Tüneli", "Kronoloji Ustası!", "Tüm olayları doğru sıraladın.", 300, 100);
-            } else {
-                SFX.wrong();
-                alert("Sıralamada hatalar var, tekrar gözden geçir.");
-            }
-        }
-
-        // 3. Beylikler Modu
-        function startBeylikMode() {
-            SFX.click();
-            currentMode = 'beylik';
-            hideAllScreens();
-            document.getElementById('screen-beylik').classList.remove('hidden');
-            document.getElementById('home-btn').classList.remove('hidden');
-            
-            const leftCol = document.getElementById('beylik-left-col');
-            const rightCol = document.getElementById('beylik-right-col');
-            leftCol.innerHTML = ''; rightCol.innerHTML = '';
-
-            BEYLIK_PAIRS.forEach(item => {
-                const btn = document.createElement('div');
-                btn.className = 'p-3 rounded-xl bg-seljuk-card border border-amber-500/30 text-amber-300 font-bold text-sm';
-                btn.textContent = item.beylik;
-                leftCol.appendChild(btn);
+                optsEl.appendChild(btn);
             });
 
-            [...BEYLIK_PAIRS].sort(() => Math.random() - 0.5).forEach(item => {
-                const btn = document.createElement('div');
-                btn.className = 'p-3 rounded-xl bg-seljuk-card border border-blue-500/30 text-slate-200 text-xs';
-                btn.textContent = item.match;
-                rightCol.appendChild(btn);
-            });
+            document.getElementById('quizModal').classList.remove('hidden');
         }
 
-        window.onload = function() {
-            updateGlobalUI();
-        };
-    </script>
+        function resetGame() {
+            elapsedSeconds = 0;
+            saveTimer = 0;
+            score = 0;
+            fuel = 100;
+            telegramCount = 0;
+            hasShield = false;
+            currentStageIndex = 0;
+            quizzesShown = [false, false, false];
+            targetLane = 0;
+            currentLaneX = 0;
+            entities = [];
+            spawnTimer = 0.5;
 
-    <!-- 2. FIREBASE AUTH SCRIPTS -->
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-        import { 
-            getAuth, 
-            createUserWithEmailAndPassword, 
-            signInWithEmailAndPassword, 
-            GoogleAuthProvider, 
-            signInWithPopup, 
-            onAuthStateChanged,
-            signOut 
-        } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+            document.getElementById('stageLabel').textContent = STAGES[0].label;
+            document.getElementById('stageName').textContent = STAGES[0].name;
+            document.getElementById('timeLeftText').textContent = formatSeconds(TOTAL_DURATION_SECONDS);
+            document.getElementById('shieldBadge').classList.add('hidden');
+        }
 
-        const firebaseConfig = {
-            apiKey: "AIzaSyCgpH7u_7Dgs6nniwVf4M_LR17Vzje_atE",
-            authDomain: "tarih-c4abf.firebaseapp.com",
-            projectId: "tarih-c4abf",
-            storageBucket: "tarih-c4abf.firebasestorage.app",
-            messagingSenderId: "884454342428",
-            appId: "1:884454342428:web:a821842285d6b2aa3744d9",
-            measurementId: "G-J2QYY4NYWJ"
-        };
+        function startNewGame() {
+            if (!checkReleaseStatus()) return;
+            clearSavedProgress();
+            resetGame();
+            gameState = 'PLAYING';
+            document.getElementById('startScreen').classList.add('hidden');
+            document.getElementById('endScreen').classList.add('hidden');
+            audioEngine.playSfx(523.25, 0.2);
+        }
 
-        const app = initializeApp(firebaseConfig);
-        const auth = getAuth(app);
-
-        const googleProvider = new GoogleAuthProvider();
-        let currentAuthUser = null;
-
-        // Not: Bu kontrol web arayüzündedir. Dosya dış bir Dosya.co bağlantısında
-        // herkese açıksa, bağlantıyı bilen kişiler üyelik kontrolünü atlayabilir.
-        window.downloadApk = function() {
-            if (!currentAuthUser) {
-                alert("APK indirmek için önce giriş yapmalısın veya ücretsiz hesap oluşturmalısın.");
-                const modal = document.getElementById('auth-modal');
-                modal.classList.remove('hidden');
+        function resumeSavedGame() {
+            if (!checkReleaseStatus()) return;
+            const saved = loadSavedProgress();
+            if (!saved) {
+                startNewGame();
                 return;
             }
-            window.open("https://dosya.co/3gdvql0sfiha/ZamanTuneli.apk.html", "_blank", "noopener,noreferrer");
-        };
+            resetGame();
+            elapsedSeconds = saved.elapsedSeconds;
+            score = saved.score;
+            fuel = saved.fuel;
+            telegramCount = saved.telegramCount;
+            hasShield = saved.hasShield;
+            currentStageIndex = saved.currentStageIndex || 0;
+            quizzesShown = saved.quizzesShown || [false, false, false];
 
+            const st = STAGES[currentStageIndex];
+            document.getElementById('stageLabel').textContent = st.label;
+            document.getElementById('stageName').textContent = st.name;
+            document.getElementById('timeLeftText').textContent = formatSeconds(TOTAL_DURATION_SECONDS - elapsedSeconds);
+            if (hasShield) document.getElementById('shieldBadge').classList.remove('hidden');
 
-        window.toggleAuthModal = function() {
-            const modal = document.getElementById('auth-modal');
-            modal.classList.toggle('hidden');
-        };
+            gameState = 'PLAYING';
+            document.getElementById('startScreen').classList.add('hidden');
+            document.getElementById('endScreen').classList.add('hidden');
+            audioEngine.playSfx(523.25, 0.2);
+        }
 
-        document.getElementById('btn-email-register').addEventListener('click', () => {
-            const email = document.getElementById('auth-email').value;
-            const password = document.getElementById('auth-password').value;
-            createUserWithEmailAndPassword(auth, email, password)
-                .then(() => { alert("Kayıt başarılı!"); toggleAuthModal(); })
-                .catch((err) => alert("Kayıt Hatası: " + err.message));
-        });
+        function finishGame(isVictory) {
+            gameState = 'ENDED';
+            clearSavedProgress();
+            document.getElementById('finalElapsed').textContent = formatSeconds(elapsedSeconds);
+            document.getElementById('finalScore').textContent = Math.floor(score);
+            document.getElementById('finalTelegrams').textContent = `${telegramCount} 📜`;
 
-        document.getElementById('btn-email-login').addEventListener('click', () => {
-            const email = document.getElementById('auth-email').value;
-            const password = document.getElementById('auth-password').value;
-            signInWithEmailAndPassword(auth, email, password)
-                .then(() => { alert("Giriş başarılı!"); toggleAuthModal(); })
-                .catch((err) => alert("Giriş Hatası: " + err.message));
-        });
-
-        document.getElementById('btn-google-login').addEventListener('click', () => {
-            signInWithPopup(auth, googleProvider)
-                .then(() => { alert("Google ile giriş başarılı!"); toggleAuthModal(); })
-                .catch((err) => alert("Google Giriş Hatası: " + err.message));
-        });
-
-        document.getElementById('btn-logout').addEventListener('click', () => {
-            signOut(auth).then(() => { alert("Çıkış yapıldı."); toggleAuthModal(); });
-        });
-
-        onAuthStateChanged(auth, (user) => {
-            currentAuthUser = user;
-            const btnText = document.getElementById('auth-btn-text');
-            const loggedInDiv = document.getElementById('auth-logged-in');
-            const loggedOutDiv = document.getElementById('auth-logged-out');
-            
-            if (user) {
-                btnText.textContent = user.displayName || user.email.split('@')[0];
-                loggedInDiv.classList.remove('hidden');
-                loggedOutDiv.classList.add('hidden');
-                document.getElementById('modal-user-email').textContent = user.email;
+            if (isVictory) {
+                document.getElementById('endIcon').textContent = '🇹🇷';
+                document.getElementById('endTitle').textContent = "27 ARALIK 1919: ANKARA'YA VARIŞ!";
+                document.getElementById('endDesc').textContent = "Tam 3 saatlik tarihi yolculuğun ardından Ankara'nın tarihi binaları önünde Seymenlerin ve binlerce Ankaralının coşkulu selamıyla karşılandınız! Hoş geldiniz Paşam!";
+                audioEngine.playSfx(880, 0.4, 'triangle', 0.22);
             } else {
-                btnText.textContent = "Giriş Yap";
-                loggedInDiv.classList.add('hidden');
-                loggedOutDiv.classList.remove('hidden');
+                document.getElementById('endIcon').textContent = '⛽';
+                document.getElementById('endTitle').textContent = "KONVOY YAKITI TÜKENDİ";
+                document.getElementById('endDesc').textContent = "Zorlu kış şartlarında yakıt tükendi. Yoldaki yakıt bidonlarını toplayarak 3 saatlik yolculuğu tamamlamayı tekrar dene!";
+                audioEngine.playSfx(160, 0.35, 'sawtooth', 0.2);
+            }
+            document.getElementById('endScreen').classList.remove('hidden');
+        }
+
+        function steer(dir) {
+            if (gameState !== 'PLAYING') return;
+            targetLane = Math.max(-1, Math.min(1, targetLane + dir));
+            audioEngine.playSfx(340, 0.08, 'sine', 0.1);
+        }
+
+        // --- Güncelleme ---
+        function update(dt) {
+            const st = getStage();
+
+            snowflakes.forEach(s => {
+                s.y += s.vy * (0.4 + st.snowIntensity) * dt;
+                s.x += s.vx * dt;
+                if (s.y > height) { s.y = -5; s.x = Math.random() * width; }
+                if (s.x < 0) s.x = width;
+                if (s.x > width) s.x = 0;
+            });
+
+            if (gameState !== 'PLAYING') return;
+
+            elapsedSeconds += dt;
+            saveTimer += dt;
+            if (saveTimer >= 5) {
+                saveTimer = 0;
+                saveProgress();
+            }
+
+            const speed = 285 + currentStageIndex * 24;
+            score += dt * 12;
+            fuel -= dt * 1.45;
+            roadScroll = (roadScroll + speed * dt) % 120;
+
+            currentLaneX += (targetLane - currentLaneX) * 12 * dt;
+
+            const pct = Math.min(100, (elapsedSeconds / TOTAL_DURATION_SECONDS) * 100);
+            const remaining = Math.max(0, TOTAL_DURATION_SECONDS - elapsedSeconds);
+
+            document.getElementById('progressBar').style.width = `${pct.toFixed(2)}%`;
+            document.getElementById('progressText').textContent = `%${pct.toFixed(1)}`;
+            document.getElementById('timeLeftText').textContent = formatSeconds(remaining);
+            document.getElementById('scoreDisplay').textContent = Math.floor(score);
+
+            const clampedFuel = Math.max(0, Math.ceil(fuel));
+            document.getElementById('fuelBar').style.width = `${clampedFuel}%`;
+            document.getElementById('fuelText').textContent = `%${clampedFuel}`;
+
+            updateStageByProgress(pct);
+
+            if (elapsedSeconds >= TOTAL_DURATION_SECONDS) {
+                finishGame(true);
+                return;
+            }
+            if (fuel <= 0) {
+                finishGame(false);
+                return;
+            }
+
+            spawnTimer -= dt;
+            if (spawnTimer <= 0 && pct < 99.2) {
+                spawnTimer = Math.max(0.82, 1.3 - currentStageIndex * 0.08);
+                const lanes = [-1, 0, 1];
+                const chosenLane = lanes[Math.floor(Math.random() * lanes.length)];
+                const roll = Math.random();
+                let type = 'rock';
+                if (roll < 0.24) type = 'telegram';
+                else if (roll < 0.50) type = 'fuel';
+                else if (roll < 0.58 && !hasShield) type = 'shield';
+                else if (roll < 0.79) type = 'rock';
+                else type = 'snowdrift';
+
+                entities.push({ lane: chosenLane, z: 0.02, type });
+            }
+
+            for (let i = entities.length - 1; i >= 0; i--) {
+                const ent = entities[i];
+                ent.z += (0.55 + currentStageIndex * 0.05) * dt;
+
+                if (ent.z >= 0.83 && ent.z <= 0.94 && Math.abs(ent.lane - currentLaneX) < 0.42) {
+                    if (ent.type === 'telegram') {
+                        score += 50;
+                        const note = TELEGRAM_NOTES[telegramCount % TELEGRAM_NOTES.length];
+                        telegramCount++;
+                        audioEngine.playSfx(660, 0.18, 'triangle', 0.18);
+                        showTelegramToast(note);
+                        entities.splice(i, 1);
+                        continue;
+                    } else if (ent.type === 'fuel') {
+                        fuel = Math.min(100, fuel + 26);
+                        score += 20;
+                        audioEngine.playSfx(520, 0.16, 'sine', 0.18);
+                        entities.splice(i, 1);
+                        continue;
+                    } else if (ent.type === 'shield') {
+                        hasShield = true;
+                        document.getElementById('shieldBadge').classList.remove('hidden');
+                        audioEngine.playSfx(740, 0.22, 'triangle', 0.18);
+                        entities.splice(i, 1);
+                        continue;
+                    } else {
+                        if (hasShield) {
+                            hasShield = false;
+                            document.getElementById('shieldBadge').classList.add('hidden');
+                            audioEngine.playSfx(280, 0.2, 'sawtooth', 0.18);
+                        } else {
+                            fuel = Math.max(0, fuel - 14);
+                            audioEngine.playSfx(140, 0.24, 'sawtooth', 0.22);
+                        }
+                        entities.splice(i, 1);
+                        continue;
+                    }
+                }
+
+                if (ent.z > 1.1) entities.splice(i, 1);
+            }
+        }
+
+        // --- Çizim ---
+        function draw() {
+            const st = getStage();
+            const horizonY = height * 0.42;
+
+            const skyGrad = ctx.createLinearGradient(0, 0, 0, horizonY);
+            skyGrad.addColorStop(0, st.skyTop);
+            skyGrad.addColorStop(1, st.skyBottom);
+            ctx.fillStyle = skyGrad;
+            ctx.fillRect(0, 0, width, horizonY);
+
+            drawHorizonScenery(st, horizonY);
+
+            ctx.fillStyle = st.terrainBase;
+            ctx.fillRect(0, horizonY, width, height - horizonY);
+
+            ctx.fillStyle = st.terrainPatch;
+            for (let i = 0; i < 6; i++) {
+                const py = horizonY + ((i * 95 + roadScroll * 0.6) % (height - horizonY));
+                ctx.fillRect(0, py, width, 18);
+            }
+
+            const topRoadHalf = Math.min(width * 0.11, 55);
+            const botRoadHalf = Math.min(width * 0.44, 240);
+            const cx = width / 2;
+
+            ctx.fillStyle = st.roadEdge;
+            ctx.beginPath();
+            ctx.moveTo(cx - topRoadHalf - 10, horizonY);
+            ctx.lineTo(cx + topRoadHalf + 10, horizonY);
+            ctx.lineTo(cx + botRoadHalf + 26, height);
+            ctx.lineTo(cx - botRoadHalf - 26, height);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.fillStyle = st.roadBase;
+            ctx.beginPath();
+            ctx.moveTo(cx - topRoadHalf, horizonY);
+            ctx.lineTo(cx + topRoadHalf, horizonY);
+            ctx.lineTo(cx + botRoadHalf, height);
+            ctx.lineTo(cx - botRoadHalf, height);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.strokeStyle = st.rutColor;
+            [-0.62, -0.22, 0.22, 0.62].forEach(offsetRatio => {
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.moveTo(cx + topRoadHalf * offsetRatio, horizonY);
+                ctx.lineTo(cx + botRoadHalf * offsetRatio, height);
+                ctx.stroke();
+            });
+
+            ctx.fillStyle = st.rutColor;
+            for (let step = 0; step < 14; step++) {
+                const t = ((step / 14) + (roadScroll / 120) * (1 / 14)) % 1;
+                const y = horizonY + Math.pow(t, 1.5) * (height - horizonY);
+                const halfW = topRoadHalf + (botRoadHalf - topRoadHalf) * Math.pow(t, 1.5);
+                const stoneW = 6 + t * 14;
+                ctx.fillRect(cx - halfW * 0.45, y, stoneW, 2 + t * 3);
+                ctx.fillRect(cx + halfW * 0.35, y + 4, stoneW * 0.8, 2 + t * 2);
+            }
+
+            drawRoadsideProps(st, horizonY, cx, topRoadHalf, botRoadHalf);
+
+            const sorted = [...entities].sort((a, b) => a.z - b.z);
+            sorted.forEach(ent => {
+                const p = Math.pow(ent.z, 1.45);
+                const y = horizonY + p * (height - horizonY);
+                const halfW = topRoadHalf + (botRoadHalf - topRoadHalf) * p;
+                const x = cx + ent.lane * (halfW * 0.64);
+                const scale = 0.25 + p * 0.95;
+
+                drawEntity(x, y, scale, ent.type);
+            });
+
+            const carY = height * 0.85;
+            const carX = cx + currentLaneX * (botRoadHalf * 0.64);
+            drawBenzCar(carX, carY);
+
+            if (st.snowIntensity > 0) {
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.82)';
+                snowflakes.forEach((s, idx) => {
+                    if (idx / snowflakes.length > st.snowIntensity) return;
+                    ctx.beginPath();
+                    ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+            }
+        }
+
+        function drawHorizonScenery(st, horizonY) {
+            ctx.fillStyle = st.id === 'dikmen' ? '#451a03' : '#475569';
+            ctx.beginPath();
+            ctx.moveTo(0, horizonY);
+            ctx.lineTo(width * 0.22, horizonY - 45);
+            ctx.lineTo(width * 0.5, horizonY - 22);
+            ctx.lineTo(width * 0.78, horizonY - 55);
+            ctx.lineTo(width, horizonY - 25);
+            ctx.lineTo(width, horizonY);
+            ctx.closePath();
+            ctx.fill();
+
+            if (st.id === 'dikmen') {
+                const kx = width * 0.5;
+                drawAnkaraHistoricBuilding(kx - 165, horizonY, 64, 42, '#78350f', '#fef3c7');
+                drawAnkaraHistoricBuilding(kx - 98, horizonY, 54, 36, '#92400e', '#fde68a');
+
+                ctx.fillStyle = '#57534e';
+                ctx.fillRect(kx - 42, horizonY - 52, 84, 52);
+                ctx.fillRect(kx - 50, horizonY - 62, 20, 62);
+                ctx.fillRect(kx + 30, horizonY - 62, 20, 62);
+                ctx.fillStyle = '#292524';
+                for (let m = -46; m <= 42; m += 12) {
+                    ctx.fillRect(kx + m, horizonY - 66, 6, 5);
+                }
+
+                drawAnkaraHistoricBuilding(kx + 56, horizonY, 62, 40, '#7c2d12', '#fef3c7');
+                drawAnkaraHistoricBuilding(kx + 122, horizonY, 68, 46, '#78350f', '#fde68a');
+
+                ctx.strokeStyle = '#fef3c7';
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                ctx.moveTo(kx, horizonY - 52);
+                ctx.lineTo(kx, horizonY - 92);
+                ctx.stroke();
+
+                const wave = Math.sin(performance.now() * 0.008) * 3;
+                ctx.fillStyle = '#dc2626';
+                ctx.beginPath();
+                ctx.moveTo(kx, horizonY - 92);
+                ctx.quadraticCurveTo(kx + 16, horizonY - 95 + wave, kx + 32, horizonY - 90);
+                ctx.lineTo(kx + 32, horizonY - 72);
+                ctx.quadraticCurveTo(kx + 16, horizonY - 77 + wave, kx, horizonY - 74);
+                ctx.closePath();
+                ctx.fill();
+
+                ctx.fillStyle = '#ffffff';
+                ctx.beginPath();
+                ctx.arc(kx + 11, horizonY - 82, 4.2, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#dc2626';
+                ctx.beginPath();
+                ctx.arc(kx + 12.6, horizonY - 82, 3.3, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        function drawAnkaraHistoricBuilding(x, groundY, w, h, wallColor, windowColor) {
+            ctx.save();
+            ctx.fillStyle = wallColor;
+            ctx.fillRect(x, groundY - h, w, h);
+
+            ctx.fillStyle = '#451a03';
+            ctx.fillRect(x - 3, groundY - h, w + 6, h * 0.48);
+
+            ctx.fillStyle = '#991b1b';
+            ctx.beginPath();
+            ctx.moveTo(x - 6, groundY - h);
+            ctx.lineTo(x + w / 2, groundY - h - 14);
+            ctx.lineTo(x + w + 6, groundY - h);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.fillStyle = windowColor;
+            const cols = 3;
+            const winW = 7;
+            const winH = 9;
+            for (let c = 0; c < cols; c++) {
+                const wx = x + 8 + c * ((w - 16) / (cols - 1 || 1)) - winW / 2;
+                ctx.fillRect(wx, groundY - h + 5, winW, winH);
+                ctx.fillRect(wx, groundY - h * 0.42, winW, winH);
+            }
+            ctx.restore();
+        }
+
+        function drawRoadsideProps(st, horizonY, cx, topRoadHalf, botRoadHalf) {
+            const animTime = performance.now() * 0.008;
+
+            for (let i = 0; i < 8; i++) {
+                const t = ((i / 8) + (roadScroll / 120) * (1 / 8)) % 1;
+                const p = Math.pow(t, 1.5);
+                const y = horizonY + p * (height - horizonY);
+                const halfW = topRoadHalf + (botRoadHalf - topRoadHalf) * p;
+                const s = 0.28 + p * 1.15;
+
+                [-1, 1].forEach(side => {
+                    const px = cx + side * (halfW + 30 * s);
+
+                    if (st.sceneryType === 'pine_snow') {
+                        ctx.fillStyle = '#14532d';
+                        ctx.beginPath();
+                        ctx.moveTo(px, y - 48 * s);
+                        ctx.lineTo(px - 18 * s, y);
+                        ctx.lineTo(px + 18 * s, y);
+                        ctx.closePath();
+                        ctx.fill();
+                        ctx.fillStyle = '#ffffff';
+                        ctx.beginPath();
+                        ctx.moveTo(px, y - 48 * s);
+                        ctx.lineTo(px - 9 * s, y - 24 * s);
+                        ctx.lineTo(px + 9 * s, y - 24 * s);
+                        ctx.closePath();
+                        ctx.fill();
+                    } else if (st.sceneryType === 'ankara_seymen_city') {
+                        if (i % 2 === 0) {
+                            const houseX = cx + side * (halfW + 92 * s);
+                            drawAnkaraHistoricBuilding(
+                                houseX - 28 * s,
+                                y,
+                                56 * s,
+                                44 * s,
+                                '#78350f',
+                                '#fef08a'
+                            );
+                        }
+                        drawSeymenFigure(px, y, s, side, animTime + i);
+                    } else {
+                        ctx.fillStyle = '#57534e';
+                        ctx.beginPath();
+                        ctx.arc(px, y - 8 * s, 12 * s, Math.PI, 0);
+                        ctx.fill();
+                    }
+                });
+            }
+        }
+
+        function drawSeymenFigure(x, y, s, side, phase) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.scale(s, s);
+
+            const cheerBounce = Math.abs(Math.sin(phase)) * 4;
+            const armWave = Math.sin(phase * 1.4) * 0.45;
+
+            ctx.fillStyle = 'rgba(0,0,0,0.35)';
+            ctx.beginPath();
+            ctx.ellipse(0, 0, 11, 3.5, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.translate(0, -cheerBounce);
+
+            ctx.fillStyle = '#1e293b';
+            ctx.fillRect(-6, -16, 4.5, 16);
+            ctx.fillRect(1.5, -16, 4.5, 16);
+
+            ctx.fillStyle = '#dc2626';
+            ctx.fillRect(-7, -20, 14, 4.5);
+
+            ctx.fillStyle = '#1e3a8a';
+            ctx.beginPath();
+            ctx.roundRect(-8, -34, 16, 15, 3);
+            ctx.fill();
+
+            ctx.strokeStyle = '#fbbf24';
+            ctx.lineWidth = 1.6;
+            ctx.strokeRect(-6.5, -32.5, 13, 12);
+
+            ctx.save();
+            ctx.translate(-side * 7, -31);
+            ctx.rotate(side * (-0.9 + armWave));
+            ctx.fillStyle = '#1e3a8a';
+            ctx.fillRect(-2.5, -13, 5, 13);
+            ctx.fillStyle = '#fed7aa';
+            ctx.beginPath();
+            ctx.arc(0, -14, 2.5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#dc2626';
+            ctx.fillRect(-1, -24, 11, 7);
+            ctx.restore();
+
+            ctx.save();
+            ctx.translate(side * 7, -31);
+            ctx.rotate(side * 0.35);
+            ctx.fillStyle = '#1e3a8a';
+            ctx.fillRect(-2.5, 0, 5, 12);
+            ctx.restore();
+
+            ctx.fillStyle = '#fed7aa';
+            ctx.beginPath();
+            ctx.arc(0, -40, 5.2, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#b91c1c';
+            ctx.beginPath();
+            ctx.moveTo(-4.5, -43);
+            ctx.lineTo(-3.5, -50);
+            ctx.lineTo(3.5, -50);
+            ctx.lineTo(4.5, -43);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.strokeStyle = '#0f172a';
+            ctx.lineWidth = 1.4;
+            ctx.beginPath();
+            ctx.moveTo(0, -50);
+            ctx.lineTo(5, -44);
+            ctx.stroke();
+
+            ctx.restore();
+        }
+
+        function drawEntity(x, y, scale, type) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.scale(scale, scale);
+
+            if (type === 'rock') {
+                ctx.fillStyle = '#44403c';
+                ctx.beginPath();
+                ctx.moveTo(-22, 6);
+                ctx.lineTo(-14, -18);
+                ctx.lineTo(6, -22);
+                ctx.lineTo(24, 6);
+                ctx.closePath();
+                ctx.fill();
+                ctx.fillStyle = '#e7e5e4';
+                ctx.beginPath();
+                ctx.moveTo(-14, -18);
+                ctx.lineTo(6, -22);
+                ctx.lineTo(10, -10);
+                ctx.lineTo(-10, -10);
+                ctx.closePath();
+                ctx.fill();
+            } else if (type === 'snowdrift') {
+                ctx.fillStyle = '#f8fafc';
+                ctx.beginPath();
+                ctx.ellipse(0, 0, 26, 12, 0, Math.PI, 0);
+                ctx.fill();
+            } else if (type === 'telegram') {
+                ctx.fillStyle = '#fef3c7';
+                ctx.strokeStyle = '#b45309';
+                ctx.lineWidth = 2.5;
+                ctx.fillRect(-18, -22, 36, 24);
+                ctx.strokeRect(-18, -22, 36, 24);
+                ctx.beginPath();
+                ctx.moveTo(-18, -22);
+                ctx.lineTo(0, -8);
+                ctx.lineTo(18, -22);
+                ctx.stroke();
+            } else if (type === 'fuel') {
+                ctx.fillStyle = '#b45309';
+                ctx.strokeStyle = '#fef3c7';
+                ctx.lineWidth = 2;
+                ctx.fillRect(-14, -24, 28, 28);
+                ctx.strokeRect(-14, -24, 28, 28);
+                ctx.fillStyle = '#fef3c7';
+                ctx.font = 'bold 12px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('⛽', 0, -6);
+            } else if (type === 'shield') {
+                ctx.fillStyle = '#dc2626';
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                ctx.arc(0, -12, 16, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+                ctx.fillStyle = '#ffffff';
+                ctx.beginPath();
+                ctx.arc(-2, -12, 7, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#dc2626';
+                ctx.beginPath();
+                ctx.arc(1, -12, 5.5, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            ctx.restore();
+        }
+
+        function drawBenzCar(x, y) {
+            ctx.save();
+            ctx.translate(x, y);
+
+            if (hasShield) {
+                ctx.strokeStyle = 'rgba(248, 113, 113, 0.85)';
+                ctx.fillStyle = 'rgba(220, 38, 38, 0.18)';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.arc(0, -12, 48, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+            }
+
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
+            ctx.beginPath();
+            ctx.ellipse(0, 14, 38, 10, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#1c1917';
+            ctx.fillRect(-34, -4, 9, 20);
+            ctx.fillRect(25, -4, 9, 20);
+
+            ctx.fillStyle = '#14532d';
+            ctx.strokeStyle = '#fef3c7';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.roundRect(-28, -22, 56, 30, 6);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = '#292524';
+            ctx.beginPath();
+            ctx.roundRect(-24, -36, 48, 16, [8, 8, 0, 0]);
+            ctx.fill();
+
+            ctx.fillStyle = '#f59e0b';
+            ctx.beginPath();
+            ctx.arc(-20, -4, 4, 0, Math.PI * 2);
+            ctx.arc(20, -4, 4, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#fef3c7';
+            ctx.fillRect(-12, -6, 24, 8);
+            ctx.fillStyle = '#1c1917';
+            ctx.font = 'bold 6px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('1919', 0, 0);
+
+            ctx.restore();
+        }
+
+        // --- Ana Döngü ---
+        function loop(timestamp) {
+            if (!lastTime) lastTime = timestamp;
+            const dt = Math.min(0.1, (timestamp - lastTime) / 1000);
+            lastTime = timestamp;
+
+            update(dt);
+            draw();
+            requestAnimationFrame(loop);
+        }
+
+        // --- Mobil Dokunma (Swipe + Tap) ve Klavye Kontrolleri ---
+        let touchStartX = 0;
+        canvas.addEventListener('pointerdown', (e) => {
+            touchStartX = e.clientX;
+        });
+
+        canvas.addEventListener('pointerup', (e) => {
+            if (gameState !== 'PLAYING') return;
+            const diffX = e.clientX - touchStartX;
+            if (Math.abs(diffX) > 28) {
+                steer(diffX > 0 ? 1 : -1);
+            } else {
+                steer(e.clientX < width / 2 ? -1 : 1);
             }
         });
+
+        document.getElementById('btnLeft').addEventListener('pointerdown', (e) => {
+            e.stopPropagation();
+            steer(-1);
+        });
+        document.getElementById('btnRight').addEventListener('pointerdown', (e) => {
+            e.stopPropagation();
+            steer(1);
+        });
+
+        window.addEventListener('keydown', (e) => {
+            if (e.code === 'ArrowLeft' || e.code === 'KeyA') steer(-1);
+            if (e.code === 'ArrowRight' || e.code === 'KeyD') steer(1);
+        });
+
+        // --- MP3 Player Arayüz Bağlantıları ---
+        function updateMp3UI() {
+            const track = audioEngine.playlist[audioEngine.currentTrackIndex];
+            if (!track) return;
+            document.getElementById('currentTrackTitle').textContent = track.title;
+            document.getElementById('miniTrackName').textContent = track.title;
+            document.getElementById('currentTrackType').textContent = track.type === 'file' ? 'Cihazdan Yüklenen Ses Dosyası' : 'Dahili Enstrümantal Kayıt';
+            document.getElementById('mp3PlayPauseBtn').textContent = audioEngine.isPlayingMusic ? '⏸' : '▶';
+
+            const listEl = document.getElementById('playlistContainer');
+            listEl.innerHTML = '';
+            audioEngine.playlist.forEach((item, idx) => {
+                const active = idx === audioEngine.currentTrackIndex;
+                const row = document.createElement('button');
+                row.className = `interactive w-full text-left px-3 py-2 rounded-xl text-xs font-semibold flex items-center justify-between cursor-pointer ${
+                    active ? 'bg-amber-500/25 border border-amber-400 text-amber-200' : 'bg-stone-900/70 border border-white/10 text-stone-300'
+                }`;
+                row.innerHTML = `<span class="truncate pr-2">${active && audioEngine.isPlayingMusic ? '🔊' : '🎵'} ${item.title}</span><span class="text-[10px] opacity-70">${item.type === 'file' ? 'MP3' : 'Dahili'}</span>`;
+                row.onclick = () => {
+                    audioEngine.currentTrackIndex = idx;
+                    audioEngine.playCurrentTrack();
+                };
+                listEl.appendChild(row);
+            });
+        }
+
+        const mp3Modal = document.getElementById('mp3Modal');
+        document.getElementById('openMp3HudBtn').onclick = () => { updateMp3UI(); mp3Modal.classList.remove('hidden'); };
+        document.getElementById('openMp3StartBtn').onclick = () => { updateMp3UI(); mp3Modal.classList.remove('hidden'); };
+        document.getElementById('closeMp3Btn').onclick = () => mp3Modal.classList.add('hidden');
+        document.getElementById('mp3PlayPauseBtn').onclick = () => audioEngine.togglePlayPause();
+        document.getElementById('mp3NextBtn').onclick = () => audioEngine.nextTrack();
+        document.getElementById('mp3PrevBtn').onclick = () => audioEngine.prevTrack();
+
+        document.getElementById('mp3VolumeSlider').addEventListener('input', (e) => {
+            const val = parseInt(e.target.value, 10);
+            audioEngine.setVolume(val / 100);
+            document.getElementById('mp3VolumeLabel').textContent = `%${val}`;
+        });
+
+        document.getElementById('mp3FileInput').addEventListener('change', (e) => {
+            if (e.target.files && e.target.files.length > 0) {
+                audioEngine.addUserFiles(e.target.files);
+            }
+        });
+
+        // --- Ayarlar & Genel Butonlar ---
+        const settingsModal = document.getElementById('settingsModal');
+        let prevGameState = 'START';
+
+        document.getElementById('openSettingsHudBtn').onclick = () => {
+            prevGameState = gameState;
+            if (gameState === 'PLAYING') gameState = 'PAUSED';
+            settingsModal.classList.remove('hidden');
+        };
+        document.getElementById('closeSettingsBtn').onclick = () => {
+            settingsModal.classList.add('hidden');
+            if (prevGameState === 'PLAYING') { gameState = 'PLAYING'; lastTime = performance.now(); }
+        };
+        document.getElementById('saveSettingsBtn').onclick = () => {
+            const showBtns = document.getElementById('toggleMobileBtns').checked;
+            document.getElementById('mobileControls').style.visibility = showBtns ? 'visible' : 'hidden';
+            audioEngine.sfxEnabled = document.getElementById('toggleSfx').checked;
+            document.getElementById('soundIcon').textContent = audioEngine.sfxEnabled ? '🔊' : '🔇';
+            settingsModal.classList.add('hidden');
+            if (prevGameState === 'PLAYING') { gameState = 'PLAYING'; lastTime = performance.now(); }
+        };
+
+        document.getElementById('soundToggleBtn').onclick = () => {
+            audioEngine.sfxEnabled = !audioEngine.sfxEnabled;
+            document.getElementById('toggleSfx').checked = audioEngine.sfxEnabled;
+            document.getElementById('soundIcon').textContent = audioEngine.sfxEnabled ? '🔊' : '🔇';
+        };
+
+        document.getElementById('startBtn').onclick = startNewGame;
+        document.getElementById('resumeBtn').onclick = resumeSavedGame;
+        document.getElementById('restartBtn').onclick = startNewGame;
+
+        const existingSave = loadSavedProgress();
+        if (existingSave) {
+            const rem = TOTAL_DURATION_SECONDS - existingSave.elapsedSeconds;
+            document.getElementById('savedTimeInfo').textContent = `Kalan ${formatSeconds(rem)}`;
+            document.getElementById('resumeBtn').classList.remove('hidden');
+        }
+
+        updateMp3UI();
+        requestAnimationFrame(loop);
     </script>
 </body>
 </html>
