@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>27 Aralık 1919: Ankara Yolu | 27 Aralık 2026'da Yayında</title>
+    <title>27 Aralık 1919: Ankara Yolu | Erken Erişim</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
     <style>
@@ -173,12 +173,12 @@
         </div>
     </div>
 
-    <!-- Başlangıç & 27 Aralık 2026 Yayın Ekranı -->
+    <!-- Başlangıç & Erken Erişim Ekranı -->
     <div id="startScreen" class="fixed inset-0 z-20 flex items-center justify-center p-4 bg-stone-950/75 backdrop-blur-sm">
         <div class="panel-vintage rounded-3xl p-5 sm:p-7 max-w-md w-full text-center text-stone-100 relative max-h-[92dvh] overflow-y-auto">
             <div class="inline-flex items-center gap-2 bg-rose-900/80 border border-rose-400/50 text-rose-100 text-xs font-bold px-3.5 py-1 rounded-full mb-2">
                 <span>🇹🇷</span>
-                <span id="releaseBadgeText">27 ARALIK 2026'DA YAYINDA</span>
+                <span id="releaseBadgeText">ERKEN ERİŞİM • AÇIK BETA</span>
             </div>
             <h1 class="font-historical text-2xl sm:text-3xl font-extrabold text-amber-400 tracking-wide mb-1">
                 27 ARALIK 1919
@@ -187,31 +187,13 @@
                 ANKARA YOLU
             </h2>
 
-            <!-- 27 Aralık 2026 Yayın Geri Sayım Kutusu -->
-            <div id="releaseCountdownBox" class="bg-gradient-to-b from-rose-950/90 to-stone-900/95 border-2 border-amber-400/70 rounded-2xl p-3.5 mb-4 shadow-inner">
-                <p class="text-[11px] uppercase tracking-widest text-amber-300 font-extrabold mb-2">
-                    📅 Yayın Tarihi: 27 Aralık 2026 • 00:00
+            <!-- Erken erişim bilgilendirmesi -->
+            <div id="releaseCountdownBox" class="bg-gradient-to-b from-emerald-950/90 to-stone-900/95 border-2 border-emerald-400/60 rounded-2xl p-3.5 mb-4 shadow-inner">
+                <p class="text-sm uppercase tracking-widest text-emerald-300 font-extrabold mb-1">
+                    ✓ ERKEN ERİŞİM AÇIK
                 </p>
-                <div class="grid grid-cols-4 gap-2 text-center">
-                    <div class="bg-stone-950/80 border border-white/10 rounded-xl py-2">
-                        <span id="cdDays" class="block text-xl sm:text-2xl font-extrabold text-white">00</span>
-                        <span class="text-[10px] text-stone-400 uppercase font-bold">Gün</span>
-                    </div>
-                    <div class="bg-stone-950/80 border border-white/10 rounded-xl py-2">
-                        <span id="cdHours" class="block text-xl sm:text-2xl font-extrabold text-amber-400">00</span>
-                        <span class="text-[10px] text-stone-400 uppercase font-bold">Saat</span>
-                    </div>
-                    <div class="bg-stone-950/80 border border-white/10 rounded-xl py-2">
-                        <span id="cdMinutes" class="block text-xl sm:text-2xl font-extrabold text-amber-400">00</span>
-                        <span class="text-[10px] text-stone-400 uppercase font-bold">Dakika</span>
-                    </div>
-                    <div class="bg-stone-950/80 border border-white/10 rounded-xl py-2">
-                        <span id="cdSeconds" class="block text-xl sm:text-2xl font-extrabold text-rose-400">00</span>
-                        <span class="text-[10px] text-stone-400 uppercase font-bold">Saniye</span>
-                    </div>
-                </div>
-                <p class="text-[11px] text-stone-300 mt-2.5">
-                    Atatürk'ün Ankara'ya gelişinin 107. yıl dönümünde, <strong>27 Aralık 2026</strong> günü erişime açılacaktır.
+                <p class="text-xs text-stone-200 leading-relaxed">
+                    Oyun geliştirme sürecindedir. Bu erken erişim sürümünü deneyebilir, karşılaştığınız hataları ve önerilerinizi bize iletebilirsiniz.
                 </p>
             </div>
 
@@ -245,15 +227,11 @@
                 <span>Dönem Gramofonu / MP3 Çalar (<span id="miniTrackName">Ankara Marşı</span>)</span>
             </button>
 
-            <!-- Kilitli Durum Butonu (27 Aralık 2026 öncesi görünür) -->
-            <div id="lockedActionBox">
-                <button disabled class="w-full py-3.5 px-6 rounded-2xl bg-stone-800 border-2 border-stone-600 text-stone-400 font-extrabold text-sm sm:text-base tracking-wide uppercase cursor-not-allowed">
-                    🔒 27 Aralık 2026'da Yayında
-                </button>
-            </div>
+            <!-- Erken erişimde oyun doğrudan oynanabilir -->
+            <div id="lockedActionBox" class="hidden"></div>
 
-            <!-- Aktif Oyun Butonları (27 Aralık 2026 geldiğinde otomatik görünür) -->
-            <div id="unlockedActionBox" class="hidden space-y-2.5">
+            <!-- Aktif Oyun Butonları -->
+            <div id="unlockedActionBox" class="space-y-2.5">
                 <button id="resumeBtn" class="hidden interactive w-full py-3 px-6 rounded-2xl bg-emerald-600 hover:bg-emerald-500 border-2 border-white text-white font-extrabold text-base sm:text-lg tracking-wide uppercase cursor-pointer">
                     Kaldığın Yerden Devam Et (<span id="savedTimeInfo">03:00:00</span>)
                 </button>
@@ -395,38 +373,19 @@
         const canvas = document.getElementById('gameCanvas');
         const ctx = canvas.getContext('2d');
 
-        // --- 27 Aralık 2026 Saat 00:00 (Türkiye Saati UTC+3) Yayın Kilidi ---
-        const RELEASE_DATE_MS = new Date('2026-12-27T00:00:00+03:00').getTime();
-        let isGameReleased = false;
+        // --- Erken erişim: oyun tarih kilidi olmadan oynanabilir ---
+        let isGameReleased = true;
 
         function checkReleaseStatus() {
-            const now = Date.now();
-            const diff = RELEASE_DATE_MS - now;
-
-            if (diff <= 0) {
-                isGameReleased = true;
-                document.getElementById('releaseBadgeText').textContent = "YAYINDA • 27 ARALIK ÖZEL";
-                document.getElementById('releaseCountdownBox').classList.add('hidden');
-                document.getElementById('lockedActionBox').classList.add('hidden');
-                document.getElementById('unlockedActionBox').classList.remove('hidden');
-                return true;
-            } else {
-                isGameReleased = false;
-                const days = Math.floor(diff / (1000 * 60 * 60 * 24));
-                const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
-                const minutes = Math.floor((diff / (1000 * 60)) % 60);
-                const seconds = Math.floor((diff / 1000) % 60);
-
-                document.getElementById('cdDays').textContent = String(days).padStart(2, '0');
-                document.getElementById('cdHours').textContent = String(hours).padStart(2, '0');
-                document.getElementById('cdMinutes').textContent = String(minutes).padStart(2, '0');
-                document.getElementById('cdSeconds').textContent = String(seconds).padStart(2, '0');
-                return false;
-            }
+            isGameReleased = true;
+            document.getElementById('releaseBadgeText').textContent = "ERKEN ERİŞİM • AÇIK BETA";
+            document.getElementById('releaseCountdownBox').classList.remove('hidden');
+            document.getElementById('lockedActionBox').classList.add('hidden');
+            document.getElementById('unlockedActionBox').classList.remove('hidden');
+            return true;
         }
 
         checkReleaseStatus();
-        setInterval(checkReleaseStatus, 1000);
 
         // --- 3 Saat (10.800 Saniye) Süre Sabiti ---
         const TOTAL_DURATION_SECONDS = 3 * 60 * 60;
