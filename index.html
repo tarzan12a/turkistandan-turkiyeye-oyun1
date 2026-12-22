@@ -3,9 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>27 Aralık 1919: Ankara Yolu | Erken Erişim</title>
+    <title>27 Aralık 1919: Ankara Yolu | Erken Erişim (3D)</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <!-- Three.js r128 -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <style>
         * {
             box-sizing: border-box;
@@ -193,7 +195,7 @@
                     ✓ ERKEN ERİŞİM AÇIK
                 </p>
                 <p class="text-xs text-stone-200 leading-relaxed">
-                    Oyun geliştirme sürecindedir. Bu erken erişim sürümünü deneyebilir, karşılaştığınız hataları ve önerilerinizi bize iletebilirsiniz.
+                    Oyun geliştirme sürecindedir. Bu erken erişim 3D sürümünü deneyebilir, karşılaştığınız hataları ve önerilerinizi bize iletebilirsiniz.
                 </p>
             </div>
 
@@ -370,25 +372,10 @@
     </div>
 
     <script>
-        const canvas = document.getElementById('gameCanvas');
-        const ctx = canvas.getContext('2d');
-
-        // --- Erken erişim: oyun tarih kilidi olmadan oynanabilir ---
-        let isGameReleased = true;
-
-        function checkReleaseStatus() {
-            isGameReleased = true;
-            document.getElementById('releaseBadgeText').textContent = "ERKEN ERİŞİM • AÇIK BETA";
-            document.getElementById('releaseCountdownBox').classList.remove('hidden');
-            document.getElementById('lockedActionBox').classList.add('hidden');
-            document.getElementById('unlockedActionBox').classList.remove('hidden');
-            return true;
-        }
-
-        checkReleaseStatus();
-
-        // --- 3 Saat (10.800 Saniye) Süre Sabiti ---
-        const TOTAL_DURATION_SECONDS = 3 * 60 * 60;
+        // ============================================================
+        // 1. OYUN VERİLERİ, ETAPLAR, TELGRAFLAR VE SORULAR
+        // ============================================================
+        const TOTAL_DURATION_SECONDS = 3 * 60 * 60; // 3 Saat (10.800 sn)
 
         const STAGES = [
             {
@@ -397,14 +384,12 @@
                 name: 'Sivas – Kayseri Yolu',
                 startPct: 0,
                 endPct: 25,
-                skyTop: '#334155',
-                skyBottom: '#cbd5e1',
-                terrainBase: '#e2e8f0',
-                terrainPatch: '#cbd5e1',
-                roadBase: '#78716c',
-                roadEdge: '#f8fafc',
-                rutColor: '#44403c',
-                snowIntensity: 0.7,
+                skyColor: 0x94a3b8,
+                fogColor: 0xcbd5e1,
+                terrainColor: 0xe2e8f0,
+                roadColor: 0x78716c,
+                edgeColor: 0xf8fafc,
+                snowIntensity: 0.72,
                 sceneryType: 'pine_snow'
             },
             {
@@ -413,14 +398,12 @@
                 name: 'Kırşehir – Kaman Bozkırı',
                 startPct: 25,
                 endPct: 50,
-                skyTop: '#57534e',
-                skyBottom: '#d6d3d1',
-                terrainBase: '#a8a29e',
-                terrainPatch: '#78716c',
-                roadBase: '#57534e',
-                roadEdge: '#a8a29e',
-                rutColor: '#292524',
-                snowIntensity: 0.3,
+                skyColor: 0xa8a29e,
+                fogColor: 0xd6d3d1,
+                terrainColor: 0xa8a29e,
+                roadColor: 0x57534e,
+                edgeColor: 0xd6d3d1,
+                snowIntensity: 0.28,
                 sceneryType: 'steppe_stone'
             },
             {
@@ -429,13 +412,11 @@
                 name: 'Elmadağ Karlı Geçidi',
                 startPct: 50,
                 endPct: 76,
-                skyTop: '#1e293b',
-                skyBottom: '#94a3b8',
-                terrainBase: '#f1f5f9',
-                terrainPatch: '#94a3b8',
-                roadBase: '#64748b',
-                roadEdge: '#ffffff',
-                rutColor: '#334155',
+                skyColor: 0x475569,
+                fogColor: 0x94a3b8,
+                terrainColor: 0xf1f5f9,
+                roadColor: 0x64748b,
+                edgeColor: 0xffffff,
                 snowIntensity: 1.0,
                 sceneryType: 'mountain_pass'
             },
@@ -445,13 +426,11 @@
                 name: 'Dikmen Sırtları – Ankara',
                 startPct: 76,
                 endPct: 100,
-                skyTop: '#7f1d1d',
-                skyBottom: '#fde68a',
-                terrainBase: '#b45309',
-                terrainPatch: '#92400e',
-                roadBase: '#78716c',
-                roadEdge: '#d97706',
-                rutColor: '#44403c',
+                skyColor: 0x9a3412,
+                fogColor: 0xf59e0b,
+                terrainColor: 0xb45309,
+                roadColor: 0x78716c,
+                edgeColor: 0xd97706,
                 snowIntensity: 0.12,
                 sceneryType: 'ankara_seymen_city'
             }
@@ -484,7 +463,9 @@
             }
         ];
 
-        // --- MP3 Player & Ses Sistemi ---
+        // ============================================================
+        // 2. MP3 PLAYER & SES MOTORU
+        // ============================================================
         class AudioEngine {
             constructor() {
                 this.ctx = null;
@@ -611,12 +592,28 @@
 
         const audioEngine = new AudioEngine();
 
-        // --- Oyun Değişkenleri ---
-        let width = window.innerWidth;
-        let height = window.innerHeight;
+        // ============================================================
+        // 3. THREE.JS 3D SAHNE KURULUMU
+        // ============================================================
+        const canvas = document.getElementById('gameCanvas');
+        let scene, camera, renderer;
+        let hemiLight, dirLight;
+        let terrainMat, roadMat, edgeMatL, edgeMatR;
+        let roadRuts = [];
+        let playerCar, playerWheels = [], shieldSphere;
+        let snowPoints, snowGeo, snowPositions;
+        let ankaraHorizonGroup, flagMesh;
+        let roadsideProps = [];
+        let entities = [];
+
+        const LANE_X = [-3.2, 0, 3.2];
+        const ROAD_WIDTH = 10.6;
+        const PROP_COUNT = 22;
+        const SNOW_COUNT = 900;
+
+        // Oyun durum değişkenleri
         let gameState = 'START';
         let lastTime = 0;
-
         let elapsedSeconds = 0;
         let saveTimer = 0;
         let score = 0;
@@ -625,15 +622,501 @@
         let hasShield = false;
         let currentStageIndex = 0;
         let quizzesShown = [false, false, false];
-
         let targetLane = 0;
         let currentLaneX = 0;
-        let roadScroll = 0;
+        let spawnTimer = 0.6;
 
-        let entities = [];
-        let spawnTimer = 0;
-        let snowflakes = [];
+        function createPlateTexture(text) {
+            const c = document.createElement('canvas');
+            c.width = 128;
+            c.height = 48;
+            const g = c.getContext('2d');
+            g.fillStyle = '#fef3c7';
+            g.fillRect(0, 0, 128, 48);
+            g.strokeStyle = '#78350f';
+            g.lineWidth = 4;
+            g.strokeRect(2, 2, 124, 44);
+            g.fillStyle = '#1c1917';
+            g.font = 'bold 28px sans-serif';
+            g.textAlign = 'center';
+            g.textBaseline = 'middle';
+            g.fillText(text, 64, 26);
+            return new THREE.CanvasTexture(c);
+        }
 
+        function createTurkishFlagTexture() {
+            const c = document.createElement('canvas');
+            c.width = 256;
+            c.height = 160;
+            const g = c.getContext('2d');
+            g.fillStyle = '#dc2626';
+            g.fillRect(0, 0, 256, 160);
+            g.fillStyle = '#ffffff';
+            g.beginPath();
+            g.arc(92, 80, 38, 0, Math.PI * 2);
+            g.fill();
+            g.fillStyle = '#dc2626';
+            g.beginPath();
+            g.arc(102, 80, 30, 0, Math.PI * 2);
+            g.fill();
+            g.fillStyle = '#ffffff';
+            g.beginPath();
+            for (let i = 0; i < 5; i++) {
+                const a = (i * 4 * Math.PI) / 5 - Math.PI / 2;
+                const x = 148 + Math.cos(a) * 16;
+                const y = 80 + Math.sin(a) * 16;
+                if (i === 0) g.moveTo(x, y);
+                else g.lineTo(x, y);
+            }
+            g.closePath();
+            g.fill();
+            return new THREE.CanvasTexture(c);
+        }
+
+        function buildPlayerCar() {
+            const group = new THREE.Group();
+            const greenMat = new THREE.MeshStandardMaterial({ color: 0x14532d, roughness: 0.42, metalness: 0.35 });
+            const creamMat = new THREE.MeshStandardMaterial({ color: 0xfef3c7, roughness: 0.35 });
+            const roofMat = new THREE.MeshStandardMaterial({ color: 0x292524, roughness: 0.85 });
+            const wheelMat = new THREE.MeshStandardMaterial({ color: 0x1c1917, roughness: 0.9 });
+            const brassMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, metalness: 0.8, roughness: 0.2 });
+
+            // Ana gövde
+            const body = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.82, 4.1), greenMat);
+            body.position.y = 0.88;
+            body.castShadow = true;
+            body.receiveShadow = true;
+            group.add(body);
+
+            // Krem şerit (trim)
+            const trim = new THREE.Mesh(new THREE.BoxGeometry(2.16, 0.12, 4.14), creamMat);
+            trim.position.y = 0.92;
+            group.add(trim);
+
+            // Arka kabin
+            const cabin = new THREE.Mesh(new THREE.BoxGeometry(1.85, 0.95, 2.05), greenMat);
+            cabin.position.set(0, 1.72, 0.55);
+            cabin.castShadow = true;
+            group.add(cabin);
+
+            // Tavan
+            const roof = new THREE.Mesh(new THREE.BoxGeometry(1.96, 0.16, 2.2), roofMat);
+            roof.position.set(0, 2.24, 0.55);
+            roof.castShadow = true;
+            group.add(roof);
+
+            // Ön cam çerçevesi
+            const glassMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.8, roughness: 0.15, transparent: true, opacity: 0.65 });
+            const windshield = new THREE.Mesh(new THREE.BoxGeometry(1.65, 0.62, 0.08), glassMat);
+            windshield.position.set(0, 1.75, -0.48);
+            group.add(windshield);
+
+            // Arka "1919" plakası
+            const plate = new THREE.Mesh(
+                new THREE.PlaneGeometry(0.95, 0.36),
+                new THREE.MeshBasicMaterial({ map: createPlateTexture('1919') })
+            );
+            plate.position.set(0, 0.72, 2.07);
+            group.add(plate);
+
+            // Ön farlar + spot ışıklar
+            const lampMat = new THREE.MeshBasicMaterial({ color: 0xfef08a });
+            [-0.72, 0.72].forEach(x => {
+                const housing = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.2, 0.28, 14), brassMat);
+                housing.rotation.x = Math.PI / 2;
+                housing.position.set(x, 1.0, -2.08);
+                group.add(housing);
+
+                const lens = new THREE.Mesh(new THREE.CircleGeometry(0.18, 14), lampMat);
+                lens.rotation.y = Math.PI;
+                lens.position.set(x, 1.0, -2.23);
+                group.add(lens);
+
+                const spot = new THREE.SpotLight(0xfffbeb, 1.6, 28, Math.PI / 5, 0.6);
+                spot.position.set(x, 1.0, -2.0);
+                spot.target.position.set(x, 0, -18);
+                group.add(spot);
+                group.add(spot.target);
+            });
+
+            // 4 tekerlek
+            const wheelGeo = new THREE.CylinderGeometry(0.46, 0.46, 0.32, 16);
+            wheelGeo.rotateZ(Math.PI / 2);
+            const hubGeo = new THREE.CylinderGeometry(0.22, 0.22, 0.34, 10);
+            hubGeo.rotateZ(Math.PI / 2);
+            const wheelCoords = [
+                [-1.12, 0.46, -1.25],
+                [ 1.12, 0.46, -1.25],
+                [-1.12, 0.46,  1.25],
+                [ 1.12, 0.46,  1.25]
+            ];
+            wheelCoords.forEach(p => {
+                const wg = new THREE.Group();
+                const tire = new THREE.Mesh(wheelGeo, wheelMat);
+                tire.castShadow = true;
+                const hub = new THREE.Mesh(hubGeo, brassMat);
+                wg.add(tire);
+                wg.add(hub);
+                wg.position.set(p[0], p[1], p[2]);
+                group.add(wg);
+                playerWheels.push(wg);
+            });
+
+            // Ay-Yıldız koruma kalkanı küresi
+            shieldSphere = new THREE.Mesh(
+                new THREE.SphereGeometry(2.85, 24, 24),
+                new THREE.MeshBasicMaterial({
+                    color: 0xef4444,
+                    transparent: true,
+                    opacity: 0.22,
+                    wireframe: false
+                })
+            );
+            shieldSphere.position.y = 1.2;
+            shieldSphere.visible = false;
+            group.add(shieldSphere);
+
+            return group;
+        }
+
+        function createPineTree() {
+            const g = new THREE.Group();
+            const trunk = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.18, 0.24, 1.4, 7),
+                new THREE.MeshStandardMaterial({ color: 0x451a03, roughness: 0.9 })
+            );
+            trunk.position.y = 0.7;
+            trunk.castShadow = true;
+            g.add(trunk);
+
+            const foliageMat = new THREE.MeshStandardMaterial({ color: 0x14532d, roughness: 0.85 });
+            const snowMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.7 });
+
+            const c1 = new THREE.Mesh(new THREE.ConeGeometry(1.5, 2.5, 8), foliageMat);
+            c1.position.y = 2.1;
+            c1.castShadow = true;
+            g.add(c1);
+
+            const c2 = new THREE.Mesh(new THREE.ConeGeometry(1.1, 2.0, 8), foliageMat);
+            c2.position.y = 3.5;
+            c2.castShadow = true;
+            g.add(c2);
+
+            const cap = new THREE.Mesh(new THREE.ConeGeometry(0.75, 1.1, 8), snowMat);
+            cap.position.y = 4.2;
+            g.add(cap);
+            return g;
+        }
+
+        function createSteppeBoulder() {
+            const g = new THREE.Group();
+            const m = new THREE.Mesh(
+                new THREE.DodecahedronGeometry(0.95 + Math.random() * 0.45, 0),
+                new THREE.MeshStandardMaterial({ color: 0x57534e, roughness: 0.92 })
+            );
+            m.position.y = 0.55;
+            m.castShadow = true;
+            g.add(m);
+            return g;
+        }
+
+        function createAnkaraBuilding(w = 4.2, h = 3.8, d = 3.2) {
+            const g = new THREE.Group();
+            const wall = new THREE.Mesh(
+                new THREE.BoxGeometry(w, h, d),
+                new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.85 })
+            );
+            wall.position.y = h / 2;
+            wall.castShadow = true;
+            g.add(wall);
+
+            const roof = new THREE.Mesh(
+                new THREE.ConeGeometry(Math.max(w, d) * 0.76, 1.4, 4),
+                new THREE.MeshStandardMaterial({ color: 0x991b1b, roughness: 0.75 })
+            );
+            roof.rotation.y = Math.PI / 4;
+            roof.position.y = h + 0.7;
+            g.add(roof);
+
+            const winMat = new THREE.MeshBasicMaterial({ color: 0xfef08a });
+            [-w * 0.25, w * 0.25].forEach(wx => {
+                const win = new THREE.Mesh(new THREE.PlaneGeometry(0.65, 0.8), winMat);
+                win.position.set(wx, h * 0.62, d / 2 + 0.02);
+                g.add(win);
+            });
+            return g;
+        }
+
+        function createSeymen3D() {
+            const g = new THREE.Group();
+            const pants = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.7, 0.28), new THREE.MeshStandardMaterial({ color: 0x1e293b }));
+            pants.position.y = 0.35;
+            g.add(pants);
+
+            const sash = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.16, 0.32), new THREE.MeshStandardMaterial({ color: 0xdc2626 }));
+            sash.position.y = 0.74;
+            g.add(sash);
+
+            const vest = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.65, 0.3), new THREE.MeshStandardMaterial({ color: 0x1e3a8a }));
+            vest.position.y = 1.12;
+            g.add(vest);
+
+            const head = new THREE.Mesh(new THREE.SphereGeometry(0.24, 10, 10), new THREE.MeshStandardMaterial({ color: 0xfed7aa }));
+            head.position.y = 1.66;
+            g.add(head);
+
+            const fez = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.2, 0.24, 10), new THREE.MeshStandardMaterial({ color: 0xb91c1c }));
+            fez.position.y = 1.9;
+            g.add(fez);
+
+            const arm = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.55, 0.16), new THREE.MeshStandardMaterial({ color: 0x1e3a8a }));
+            arm.position.set(0.36, 1.35, 0);
+            arm.rotation.z = -0.6;
+            g.add(arm);
+            g.userData.arm = arm;
+
+            return g;
+        }
+
+        function buildAnkaraHorizon() {
+            ankaraHorizonGroup = new THREE.Group();
+            ankaraHorizonGroup.position.set(0, 0, -92);
+            ankaraHorizonGroup.visible = false;
+
+            const castleMat = new THREE.MeshStandardMaterial({ color: 0x57534e, roughness: 0.9 });
+            const mainKeep = new THREE.Mesh(new THREE.BoxGeometry(16, 9, 8), castleMat);
+            mainKeep.position.y = 4.5;
+            ankaraHorizonGroup.add(mainKeep);
+
+            const bLeft = createAnkaraBuilding(8, 6.5, 6);
+            bLeft.position.set(-14, 0, 2);
+            ankaraHorizonGroup.add(bLeft);
+
+            const bRight = createAnkaraBuilding(8, 6.5, 6);
+            bRight.position.set(14, 0, 2);
+            ankaraHorizonGroup.add(bRight);
+
+            // Bayrak direği & Türk Bayrağı
+            const pole = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.14, 0.18, 15, 8),
+                new THREE.MeshStandardMaterial({ color: 0xfef3c7, metalness: 0.5 })
+            );
+            pole.position.set(0, 12, 0);
+            ankaraHorizonGroup.add(pole);
+
+            flagMesh = new THREE.Mesh(
+                new THREE.PlaneGeometry(7.2, 4.5, 10, 4),
+                new THREE.MeshBasicMaterial({ map: createTurkishFlagTexture(), side: THREE.DoubleSide })
+            );
+            flagMesh.position.set(3.6, 17.2, 0);
+            ankaraHorizonGroup.add(flagMesh);
+
+            scene.add(ankaraHorizonGroup);
+        }
+
+        function populateRoadsideProps() {
+            // Eski objeleri temizle
+            roadsideProps.forEach(p => scene.remove(p.mesh));
+            roadsideProps = [];
+            const st = STAGES[currentStageIndex];
+
+            for (let i = 0; i < PROP_COUNT; i++) {
+                const z = -98 + i * 5.2;
+                [-1, 1].forEach(side => {
+                    let mesh;
+                    if (st.sceneryType === 'pine_snow' || st.sceneryType === 'mountain_pass') {
+                        mesh = createPineTree();
+                    } else if (st.sceneryType === 'ankara_seymen_city') {
+                        mesh = (i % 2 === 0) ? createSeymen3D() : createAnkaraBuilding(3.8, 3.6, 2.8);
+                    } else {
+                        mesh = createSteppeBoulder();
+                    }
+                    const dist = (st.sceneryType === 'ankara_seymen_city' && i % 2 !== 0) ? 10.2 : 7.8 + (i % 3) * 0.9;
+                    mesh.position.set(side * dist, 0, z);
+                    scene.add(mesh);
+                    roadsideProps.push({ mesh, side, type: st.sceneryType, phase: i * 0.8 });
+                });
+            }
+        }
+
+        function initThree() {
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(STAGES[0].skyColor);
+            scene.fog = new THREE.Fog(STAGES[0].fogColor, 26, 98);
+
+            camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.1, 140);
+            camera.position.set(0, 5.2, 10.5);
+            camera.lookAt(0, 1.3, -12);
+
+            renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            renderer.shadowMap.enabled = true;
+            renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+            hemiLight = new THREE.HemisphereLight(0xffffff, 0x334155, 0.8);
+            scene.add(hemiLight);
+
+            dirLight = new THREE.DirectionalLight(0xfff5e6, 1.05);
+            dirLight.position.set(16, 26, 14);
+            dirLight.castShadow = true;
+            dirLight.shadow.mapSize.width = 1024;
+            dirLight.shadow.mapSize.height = 1024;
+            dirLight.shadow.camera.near = 2;
+            dirLight.shadow.camera.far = 75;
+            dirLight.shadow.camera.left = -22;
+            dirLight.shadow.camera.right = 22;
+            dirLight.shadow.camera.top = 25;
+            dirLight.shadow.camera.bottom = -25;
+            scene.add(dirLight);
+
+            // Zemin (Bozkır / Kar)
+            terrainMat = new THREE.MeshStandardMaterial({ color: STAGES[0].terrainColor, roughness: 0.96 });
+            const terrain = new THREE.Mesh(new THREE.PlaneGeometry(180, 220), terrainMat);
+            terrain.rotation.x = -Math.PI / 2;
+            terrain.position.set(0, -0.04, -50);
+            terrain.receiveShadow = true;
+            scene.add(terrain);
+
+            // Yol
+            roadMat = new THREE.MeshStandardMaterial({ color: STAGES[0].roadColor, roughness: 0.9 });
+            const road = new THREE.Mesh(new THREE.PlaneGeometry(ROAD_WIDTH, 220), roadMat);
+            road.rotation.x = -Math.PI / 2;
+            road.position.set(0, 0, -50);
+            road.receiveShadow = true;
+            scene.add(road);
+
+            // Yol kenar çizgileri
+            edgeMatL = new THREE.MeshBasicMaterial({ color: STAGES[0].edgeColor });
+            edgeMatR = edgeMatL;
+            [-ROAD_WIDTH / 2 + 0.28, ROAD_WIDTH / 2 - 0.28].forEach(x => {
+                const edge = new THREE.Mesh(new THREE.PlaneGeometry(0.35, 220), edgeMatL);
+                edge.rotation.x = -Math.PI / 2;
+                edge.position.set(x, 0.015, -50);
+                scene.add(edge);
+            });
+
+            // Akan yol şerit/iz çizgileri
+            const rutMat = new THREE.MeshBasicMaterial({ color: 0x44403c });
+            for (let z = -105; z <= 18; z += 6) {
+                [-1.6, 1.6].forEach(x => {
+                    const rut = new THREE.Mesh(new THREE.PlaneGeometry(0.18, 2.8), rutMat);
+                    rut.rotation.x = -Math.PI / 2;
+                    rut.position.set(x, 0.02, z);
+                    scene.add(rut);
+                    roadRuts.push(rut);
+                });
+            }
+
+            // 3D Kar taneleri
+            snowGeo = new THREE.BufferGeometry();
+            snowPositions = new Float32Array(SNOW_COUNT * 3);
+            for (let i = 0; i < SNOW_COUNT; i++) {
+                snowPositions[i * 3] = (Math.random() - 0.5) * 48;
+                snowPositions[i * 3 + 1] = Math.random() * 18;
+                snowPositions[i * 3 + 2] = -Math.random() * 90 + 12;
+            }
+            snowGeo.setAttribute('position', new THREE.BufferAttribute(snowPositions, 3));
+            snowPoints = new THREE.Points(
+                snowGeo,
+                new THREE.PointsMaterial({ color: 0xffffff, size: 0.22, transparent: true, opacity: 0.85 })
+            );
+            scene.add(snowPoints);
+
+            playerCar = buildPlayerCar();
+            playerCar.position.set(0, 0, 2.6);
+            scene.add(playerCar);
+
+            buildAnkaraHorizon();
+            populateRoadsideProps();
+
+            window.addEventListener('resize', onResize);
+        }
+
+        function onResize() {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        }
+
+        function applyStageAtmosphere(idx) {
+            const st = STAGES[idx];
+            scene.background.setHex(st.skyColor);
+            scene.fog.color.setHex(st.fogColor);
+            terrainMat.color.setHex(st.terrainColor);
+            roadMat.color.setHex(st.roadColor);
+            edgeMatL.color.setHex(st.edgeColor);
+            ankaraHorizonGroup.visible = (st.id === 'dikmen');
+            snowPoints.material.opacity = Math.max(0.1, st.snowIntensity);
+            populateRoadsideProps();
+        }
+
+        function createEntityMesh(type) {
+            const g = new THREE.Group();
+            if (type === 'rock') {
+                const rock = new THREE.Mesh(
+                    new THREE.DodecahedronGeometry(0.95, 0),
+                    new THREE.MeshStandardMaterial({ color: 0x44403c, roughness: 0.92 })
+                );
+                rock.position.y = 0.65;
+                rock.castShadow = true;
+                g.add(rock);
+                const snow = new THREE.Mesh(
+                    new THREE.ConeGeometry(0.68, 0.35, 6),
+                    new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.7 })
+                );
+                snow.position.y = 1.4;
+                g.add(snow);
+            } else if (type === 'snowdrift') {
+                const mound = new THREE.Mesh(
+                    new THREE.SphereGeometry(1.15, 12, 8),
+                    new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.8 })
+                );
+                mound.scale.set(1.25, 0.55, 0.9);
+                mound.position.y = 0.28;
+                mound.castShadow = true;
+                g.add(mound);
+            } else if (type === 'telegram') {
+                const env = new THREE.Mesh(
+                    new THREE.BoxGeometry(1.3, 0.85, 0.16),
+                    new THREE.MeshStandardMaterial({ color: 0xfef3c7, emissive: 0xb45309, emissiveIntensity: 0.35 })
+                );
+                env.position.y = 1.1;
+                g.add(env);
+            } else if (type === 'fuel') {
+                const can = new THREE.Mesh(
+                    new THREE.BoxGeometry(0.9, 1.15, 0.55),
+                    new THREE.MeshStandardMaterial({ color: 0xb45309, emissive: 0xf59e0b, emissiveIntensity: 0.35 })
+                );
+                can.position.y = 0.75;
+                can.castShadow = true;
+                g.add(can);
+                const cap = new THREE.Mesh(
+                    new THREE.CylinderGeometry(0.14, 0.14, 0.22, 8),
+                    new THREE.MeshStandardMaterial({ color: 0xfef3c7 })
+                );
+                cap.position.set(0.22, 1.4, 0);
+                g.add(cap);
+            } else if (type === 'shield') {
+                const disc = new THREE.Mesh(
+                    new THREE.TorusGeometry(0.65, 0.14, 10, 20),
+                    new THREE.MeshStandardMaterial({ color: 0xef4444, emissive: 0xdc2626, emissiveIntensity: 0.6 })
+                );
+                disc.position.y = 1.15;
+                g.add(disc);
+                const core = new THREE.Mesh(
+                    new THREE.SphereGeometry(0.32, 12, 12),
+                    new THREE.MeshBasicMaterial({ color: 0xffffff })
+                );
+                core.position.y = 1.15;
+                g.add(core);
+            }
+            return g;
+        }
+
+        // ============================================================
+        // 4. KAYIT, UI VE OYUN DÖNGÜSÜ
+        // ============================================================
         function formatSeconds(sec) {
             const s = Math.max(0, Math.floor(sec));
             const hrs = Math.floor(s / 3600);
@@ -645,13 +1128,7 @@
         function saveProgress() {
             try {
                 localStorage.setItem('ankaraYolu3SaatSave', JSON.stringify({
-                    elapsedSeconds,
-                    score,
-                    fuel,
-                    telegramCount,
-                    hasShield,
-                    currentStageIndex,
-                    quizzesShown
+                    elapsedSeconds, score, fuel, telegramCount, hasShield, currentStageIndex, quizzesShown
                 }));
             } catch (e) {}
         }
@@ -669,62 +1146,7 @@
         }
 
         function clearSavedProgress() {
-            try {
-                localStorage.removeItem('ankaraYolu3SaatSave');
-            } catch (e) {}
-        }
-
-        function resizeCanvas() {
-            width = window.innerWidth;
-            height = window.innerHeight;
-            canvas.width = width;
-            canvas.height = height;
-            initSnow();
-        }
-
-        function initSnow() {
-            snowflakes = [];
-            for (let i = 0; i < 65; i++) {
-                snowflakes.push({
-                    x: Math.random() * width,
-                    y: Math.random() * height,
-                    r: Math.random() * 2.5 + 1,
-                    vy: Math.random() * 80 + 50,
-                    vx: (Math.random() - 0.5) * 35
-                });
-            }
-        }
-
-        window.addEventListener('resize', resizeCanvas);
-        resizeCanvas();
-
-        function getStage() {
-            return STAGES[currentStageIndex];
-        }
-
-        function updateStageByProgress(pct) {
-            let idx = 0;
-            for (let i = STAGES.length - 1; i >= 0; i--) {
-                if (pct >= STAGES[i].startPct) {
-                    idx = i;
-                    break;
-                }
-            }
-            if (idx !== currentStageIndex) {
-                currentStageIndex = idx;
-                const st = STAGES[idx];
-                document.getElementById('stageLabel').textContent = st.label;
-                document.getElementById('stageName').textContent = st.name;
-
-                if (idx === 3) {
-                    showTelegramToast("27 Aralık 1919: Ankara göründü! Seymenler Dikmen Sırtları'nda karşılıyor!");
-                }
-
-                if (idx > 0 && idx <= QUIZ_QUESTIONS.length && !quizzesShown[idx - 1]) {
-                    quizzesShown[idx - 1] = true;
-                    openQuizModal(idx - 1);
-                }
-            }
+            try { localStorage.removeItem('ankaraYolu3SaatSave'); } catch (e) {}
         }
 
         function showTelegramToast(text) {
@@ -771,11 +1193,38 @@
                 };
                 optsEl.appendChild(btn);
             });
-
             document.getElementById('quizModal').classList.remove('hidden');
         }
 
+        function updateStageByProgress(pct) {
+            let idx = 0;
+            for (let i = STAGES.length - 1; i >= 0; i--) {
+                if (pct >= STAGES[i].startPct) { idx = i; break; }
+            }
+            if (idx !== currentStageIndex) {
+                currentStageIndex = idx;
+                const st = STAGES[idx];
+                document.getElementById('stageLabel').textContent = st.label;
+                document.getElementById('stageName').textContent = st.name;
+                applyStageAtmosphere(idx);
+
+                if (idx === 3) {
+                    showTelegramToast("27 Aralık 1919: Ankara göründü! Seymenler Dikmen Sırtları'nda karşılıyor!");
+                }
+                if (idx > 0 && idx <= QUIZ_QUESTIONS.length && !quizzesShown[idx - 1]) {
+                    quizzesShown[idx - 1] = true;
+                    openQuizModal(idx - 1);
+                }
+            }
+        }
+
+        function clearEntities() {
+            entities.forEach(e => scene.remove(e.mesh));
+            entities = [];
+        }
+
         function resetGame() {
+            clearEntities();
             elapsedSeconds = 0;
             saveTimer = 0;
             score = 0;
@@ -786,17 +1235,16 @@
             quizzesShown = [false, false, false];
             targetLane = 0;
             currentLaneX = 0;
-            entities = [];
-            spawnTimer = 0.5;
-
+            spawnTimer = 0.6;
+            shieldSphere.visible = false;
+            document.getElementById('shieldBadge').classList.add('hidden');
             document.getElementById('stageLabel').textContent = STAGES[0].label;
             document.getElementById('stageName').textContent = STAGES[0].name;
             document.getElementById('timeLeftText').textContent = formatSeconds(TOTAL_DURATION_SECONDS);
-            document.getElementById('shieldBadge').classList.add('hidden');
+            applyStageAtmosphere(0);
         }
 
         function startNewGame() {
-            if (!checkReleaseStatus()) return;
             clearSavedProgress();
             resetGame();
             gameState = 'PLAYING';
@@ -806,12 +1254,8 @@
         }
 
         function resumeSavedGame() {
-            if (!checkReleaseStatus()) return;
             const saved = loadSavedProgress();
-            if (!saved) {
-                startNewGame();
-                return;
-            }
+            if (!saved) { startNewGame(); return; }
             resetGame();
             elapsedSeconds = saved.elapsedSeconds;
             score = saved.score;
@@ -820,13 +1264,13 @@
             hasShield = saved.hasShield;
             currentStageIndex = saved.currentStageIndex || 0;
             quizzesShown = saved.quizzesShown || [false, false, false];
-
+            shieldSphere.visible = hasShield;
+            if (hasShield) document.getElementById('shieldBadge').classList.remove('hidden');
             const st = STAGES[currentStageIndex];
             document.getElementById('stageLabel').textContent = st.label;
             document.getElementById('stageName').textContent = st.name;
             document.getElementById('timeLeftText').textContent = formatSeconds(TOTAL_DURATION_SECONDS - elapsedSeconds);
-            if (hasShield) document.getElementById('shieldBadge').classList.remove('hidden');
-
+            applyStageAtmosphere(currentStageIndex);
             gameState = 'PLAYING';
             document.getElementById('startScreen').classList.add('hidden');
             document.getElementById('endScreen').classList.add('hidden');
@@ -839,7 +1283,6 @@
             document.getElementById('finalElapsed').textContent = formatSeconds(elapsedSeconds);
             document.getElementById('finalScore').textContent = Math.floor(score);
             document.getElementById('finalTelegrams').textContent = `${telegramCount} 📜`;
-
             if (isVictory) {
                 document.getElementById('endIcon').textContent = '🇹🇷';
                 document.getElementById('endTitle').textContent = "27 ARALIK 1919: ANKARA'YA VARIŞ!";
@@ -860,580 +1303,186 @@
             audioEngine.playSfx(340, 0.08, 'sine', 0.1);
         }
 
-        // --- Güncelleme ---
-        function update(dt) {
-            const st = getStage();
-
-            snowflakes.forEach(s => {
-                s.y += s.vy * (0.4 + st.snowIntensity) * dt;
-                s.x += s.vx * dt;
-                if (s.y > height) { s.y = -5; s.x = Math.random() * width; }
-                if (s.x < 0) s.x = width;
-                if (s.x > width) s.x = 0;
-            });
-
-            if (gameState !== 'PLAYING') return;
-
-            elapsedSeconds += dt;
-            saveTimer += dt;
-            if (saveTimer >= 5) {
-                saveTimer = 0;
-                saveProgress();
-            }
-
-            const speed = 285 + currentStageIndex * 24;
-            score += dt * 12;
-            fuel -= dt * 1.45;
-            roadScroll = (roadScroll + speed * dt) % 120;
-
-            currentLaneX += (targetLane - currentLaneX) * 12 * dt;
-
-            const pct = Math.min(100, (elapsedSeconds / TOTAL_DURATION_SECONDS) * 100);
-            const remaining = Math.max(0, TOTAL_DURATION_SECONDS - elapsedSeconds);
-
-            document.getElementById('progressBar').style.width = `${pct.toFixed(2)}%`;
-            document.getElementById('progressText').textContent = `%${pct.toFixed(1)}`;
-            document.getElementById('timeLeftText').textContent = formatSeconds(remaining);
-            document.getElementById('scoreDisplay').textContent = Math.floor(score);
-
-            const clampedFuel = Math.max(0, Math.ceil(fuel));
-            document.getElementById('fuelBar').style.width = `${clampedFuel}%`;
-            document.getElementById('fuelText').textContent = `%${clampedFuel}`;
-
-            updateStageByProgress(pct);
-
-            if (elapsedSeconds >= TOTAL_DURATION_SECONDS) {
-                finishGame(true);
-                return;
-            }
-            if (fuel <= 0) {
-                finishGame(false);
-                return;
-            }
-
-            spawnTimer -= dt;
-            if (spawnTimer <= 0 && pct < 99.2) {
-                spawnTimer = Math.max(0.82, 1.3 - currentStageIndex * 0.08);
-                const lanes = [-1, 0, 1];
-                const chosenLane = lanes[Math.floor(Math.random() * lanes.length)];
-                const roll = Math.random();
-                let type = 'rock';
-                if (roll < 0.24) type = 'telegram';
-                else if (roll < 0.50) type = 'fuel';
-                else if (roll < 0.58 && !hasShield) type = 'shield';
-                else if (roll < 0.79) type = 'rock';
-                else type = 'snowdrift';
-
-                entities.push({ lane: chosenLane, z: 0.02, type });
-            }
-
-            for (let i = entities.length - 1; i >= 0; i--) {
-                const ent = entities[i];
-                ent.z += (0.55 + currentStageIndex * 0.05) * dt;
-
-                if (ent.z >= 0.83 && ent.z <= 0.94 && Math.abs(ent.lane - currentLaneX) < 0.42) {
-                    if (ent.type === 'telegram') {
-                        score += 50;
-                        const note = TELEGRAM_NOTES[telegramCount % TELEGRAM_NOTES.length];
-                        telegramCount++;
-                        audioEngine.playSfx(660, 0.18, 'triangle', 0.18);
-                        showTelegramToast(note);
-                        entities.splice(i, 1);
-                        continue;
-                    } else if (ent.type === 'fuel') {
-                        fuel = Math.min(100, fuel + 26);
-                        score += 20;
-                        audioEngine.playSfx(520, 0.16, 'sine', 0.18);
-                        entities.splice(i, 1);
-                        continue;
-                    } else if (ent.type === 'shield') {
-                        hasShield = true;
-                        document.getElementById('shieldBadge').classList.remove('hidden');
-                        audioEngine.playSfx(740, 0.22, 'triangle', 0.18);
-                        entities.splice(i, 1);
-                        continue;
-                    } else {
-                        if (hasShield) {
-                            hasShield = false;
-                            document.getElementById('shieldBadge').classList.add('hidden');
-                            audioEngine.playSfx(280, 0.2, 'sawtooth', 0.18);
-                        } else {
-                            fuel = Math.max(0, fuel - 14);
-                            audioEngine.playSfx(140, 0.24, 'sawtooth', 0.22);
-                        }
-                        entities.splice(i, 1);
-                        continue;
-                    }
-                }
-
-                if (ent.z > 1.1) entities.splice(i, 1);
-            }
-        }
-
-        // --- Çizim ---
-        function draw() {
-            const st = getStage();
-            const horizonY = height * 0.42;
-
-            const skyGrad = ctx.createLinearGradient(0, 0, 0, horizonY);
-            skyGrad.addColorStop(0, st.skyTop);
-            skyGrad.addColorStop(1, st.skyBottom);
-            ctx.fillStyle = skyGrad;
-            ctx.fillRect(0, 0, width, horizonY);
-
-            drawHorizonScenery(st, horizonY);
-
-            ctx.fillStyle = st.terrainBase;
-            ctx.fillRect(0, horizonY, width, height - horizonY);
-
-            ctx.fillStyle = st.terrainPatch;
-            for (let i = 0; i < 6; i++) {
-                const py = horizonY + ((i * 95 + roadScroll * 0.6) % (height - horizonY));
-                ctx.fillRect(0, py, width, 18);
-            }
-
-            const topRoadHalf = Math.min(width * 0.11, 55);
-            const botRoadHalf = Math.min(width * 0.44, 240);
-            const cx = width / 2;
-
-            ctx.fillStyle = st.roadEdge;
-            ctx.beginPath();
-            ctx.moveTo(cx - topRoadHalf - 10, horizonY);
-            ctx.lineTo(cx + topRoadHalf + 10, horizonY);
-            ctx.lineTo(cx + botRoadHalf + 26, height);
-            ctx.lineTo(cx - botRoadHalf - 26, height);
-            ctx.closePath();
-            ctx.fill();
-
-            ctx.fillStyle = st.roadBase;
-            ctx.beginPath();
-            ctx.moveTo(cx - topRoadHalf, horizonY);
-            ctx.lineTo(cx + topRoadHalf, horizonY);
-            ctx.lineTo(cx + botRoadHalf, height);
-            ctx.lineTo(cx - botRoadHalf, height);
-            ctx.closePath();
-            ctx.fill();
-
-            ctx.strokeStyle = st.rutColor;
-            [-0.62, -0.22, 0.22, 0.62].forEach(offsetRatio => {
-                ctx.lineWidth = 3;
-                ctx.beginPath();
-                ctx.moveTo(cx + topRoadHalf * offsetRatio, horizonY);
-                ctx.lineTo(cx + botRoadHalf * offsetRatio, height);
-                ctx.stroke();
-            });
-
-            ctx.fillStyle = st.rutColor;
-            for (let step = 0; step < 14; step++) {
-                const t = ((step / 14) + (roadScroll / 120) * (1 / 14)) % 1;
-                const y = horizonY + Math.pow(t, 1.5) * (height - horizonY);
-                const halfW = topRoadHalf + (botRoadHalf - topRoadHalf) * Math.pow(t, 1.5);
-                const stoneW = 6 + t * 14;
-                ctx.fillRect(cx - halfW * 0.45, y, stoneW, 2 + t * 3);
-                ctx.fillRect(cx + halfW * 0.35, y + 4, stoneW * 0.8, 2 + t * 2);
-            }
-
-            drawRoadsideProps(st, horizonY, cx, topRoadHalf, botRoadHalf);
-
-            const sorted = [...entities].sort((a, b) => a.z - b.z);
-            sorted.forEach(ent => {
-                const p = Math.pow(ent.z, 1.45);
-                const y = horizonY + p * (height - horizonY);
-                const halfW = topRoadHalf + (botRoadHalf - topRoadHalf) * p;
-                const x = cx + ent.lane * (halfW * 0.64);
-                const scale = 0.25 + p * 0.95;
-
-                drawEntity(x, y, scale, ent.type);
-            });
-
-            const carY = height * 0.85;
-            const carX = cx + currentLaneX * (botRoadHalf * 0.64);
-            drawBenzCar(carX, carY);
-
-            if (st.snowIntensity > 0) {
-                ctx.fillStyle = 'rgba(255, 255, 255, 0.82)';
-                snowflakes.forEach((s, idx) => {
-                    if (idx / snowflakes.length > st.snowIntensity) return;
-                    ctx.beginPath();
-                    ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-                    ctx.fill();
-                });
-            }
-        }
-
-        function drawHorizonScenery(st, horizonY) {
-            ctx.fillStyle = st.id === 'dikmen' ? '#451a03' : '#475569';
-            ctx.beginPath();
-            ctx.moveTo(0, horizonY);
-            ctx.lineTo(width * 0.22, horizonY - 45);
-            ctx.lineTo(width * 0.5, horizonY - 22);
-            ctx.lineTo(width * 0.78, horizonY - 55);
-            ctx.lineTo(width, horizonY - 25);
-            ctx.lineTo(width, horizonY);
-            ctx.closePath();
-            ctx.fill();
-
-            if (st.id === 'dikmen') {
-                const kx = width * 0.5;
-                drawAnkaraHistoricBuilding(kx - 165, horizonY, 64, 42, '#78350f', '#fef3c7');
-                drawAnkaraHistoricBuilding(kx - 98, horizonY, 54, 36, '#92400e', '#fde68a');
-
-                ctx.fillStyle = '#57534e';
-                ctx.fillRect(kx - 42, horizonY - 52, 84, 52);
-                ctx.fillRect(kx - 50, horizonY - 62, 20, 62);
-                ctx.fillRect(kx + 30, horizonY - 62, 20, 62);
-                ctx.fillStyle = '#292524';
-                for (let m = -46; m <= 42; m += 12) {
-                    ctx.fillRect(kx + m, horizonY - 66, 6, 5);
-                }
-
-                drawAnkaraHistoricBuilding(kx + 56, horizonY, 62, 40, '#7c2d12', '#fef3c7');
-                drawAnkaraHistoricBuilding(kx + 122, horizonY, 68, 46, '#78350f', '#fde68a');
-
-                ctx.strokeStyle = '#fef3c7';
-                ctx.lineWidth = 2.5;
-                ctx.beginPath();
-                ctx.moveTo(kx, horizonY - 52);
-                ctx.lineTo(kx, horizonY - 92);
-                ctx.stroke();
-
-                const wave = Math.sin(performance.now() * 0.008) * 3;
-                ctx.fillStyle = '#dc2626';
-                ctx.beginPath();
-                ctx.moveTo(kx, horizonY - 92);
-                ctx.quadraticCurveTo(kx + 16, horizonY - 95 + wave, kx + 32, horizonY - 90);
-                ctx.lineTo(kx + 32, horizonY - 72);
-                ctx.quadraticCurveTo(kx + 16, horizonY - 77 + wave, kx, horizonY - 74);
-                ctx.closePath();
-                ctx.fill();
-
-                ctx.fillStyle = '#ffffff';
-                ctx.beginPath();
-                ctx.arc(kx + 11, horizonY - 82, 4.2, 0, Math.PI * 2);
-                ctx.fill();
-                ctx.fillStyle = '#dc2626';
-                ctx.beginPath();
-                ctx.arc(kx + 12.6, horizonY - 82, 3.3, 0, Math.PI * 2);
-                ctx.fill();
-            }
-        }
-
-        function drawAnkaraHistoricBuilding(x, groundY, w, h, wallColor, windowColor) {
-            ctx.save();
-            ctx.fillStyle = wallColor;
-            ctx.fillRect(x, groundY - h, w, h);
-
-            ctx.fillStyle = '#451a03';
-            ctx.fillRect(x - 3, groundY - h, w + 6, h * 0.48);
-
-            ctx.fillStyle = '#991b1b';
-            ctx.beginPath();
-            ctx.moveTo(x - 6, groundY - h);
-            ctx.lineTo(x + w / 2, groundY - h - 14);
-            ctx.lineTo(x + w + 6, groundY - h);
-            ctx.closePath();
-            ctx.fill();
-
-            ctx.fillStyle = windowColor;
-            const cols = 3;
-            const winW = 7;
-            const winH = 9;
-            for (let c = 0; c < cols; c++) {
-                const wx = x + 8 + c * ((w - 16) / (cols - 1 || 1)) - winW / 2;
-                ctx.fillRect(wx, groundY - h + 5, winW, winH);
-                ctx.fillRect(wx, groundY - h * 0.42, winW, winH);
-            }
-            ctx.restore();
-        }
-
-        function drawRoadsideProps(st, horizonY, cx, topRoadHalf, botRoadHalf) {
-            const animTime = performance.now() * 0.008;
-
-            for (let i = 0; i < 8; i++) {
-                const t = ((i / 8) + (roadScroll / 120) * (1 / 8)) % 1;
-                const p = Math.pow(t, 1.5);
-                const y = horizonY + p * (height - horizonY);
-                const halfW = topRoadHalf + (botRoadHalf - topRoadHalf) * p;
-                const s = 0.28 + p * 1.15;
-
-                [-1, 1].forEach(side => {
-                    const px = cx + side * (halfW + 30 * s);
-
-                    if (st.sceneryType === 'pine_snow') {
-                        ctx.fillStyle = '#14532d';
-                        ctx.beginPath();
-                        ctx.moveTo(px, y - 48 * s);
-                        ctx.lineTo(px - 18 * s, y);
-                        ctx.lineTo(px + 18 * s, y);
-                        ctx.closePath();
-                        ctx.fill();
-                        ctx.fillStyle = '#ffffff';
-                        ctx.beginPath();
-                        ctx.moveTo(px, y - 48 * s);
-                        ctx.lineTo(px - 9 * s, y - 24 * s);
-                        ctx.lineTo(px + 9 * s, y - 24 * s);
-                        ctx.closePath();
-                        ctx.fill();
-                    } else if (st.sceneryType === 'ankara_seymen_city') {
-                        if (i % 2 === 0) {
-                            const houseX = cx + side * (halfW + 92 * s);
-                            drawAnkaraHistoricBuilding(
-                                houseX - 28 * s,
-                                y,
-                                56 * s,
-                                44 * s,
-                                '#78350f',
-                                '#fef08a'
-                            );
-                        }
-                        drawSeymenFigure(px, y, s, side, animTime + i);
-                    } else {
-                        ctx.fillStyle = '#57534e';
-                        ctx.beginPath();
-                        ctx.arc(px, y - 8 * s, 12 * s, Math.PI, 0);
-                        ctx.fill();
-                    }
-                });
-            }
-        }
-
-        function drawSeymenFigure(x, y, s, side, phase) {
-            ctx.save();
-            ctx.translate(x, y);
-            ctx.scale(s, s);
-
-            const cheerBounce = Math.abs(Math.sin(phase)) * 4;
-            const armWave = Math.sin(phase * 1.4) * 0.45;
-
-            ctx.fillStyle = 'rgba(0,0,0,0.35)';
-            ctx.beginPath();
-            ctx.ellipse(0, 0, 11, 3.5, 0, 0, Math.PI * 2);
-            ctx.fill();
-
-            ctx.translate(0, -cheerBounce);
-
-            ctx.fillStyle = '#1e293b';
-            ctx.fillRect(-6, -16, 4.5, 16);
-            ctx.fillRect(1.5, -16, 4.5, 16);
-
-            ctx.fillStyle = '#dc2626';
-            ctx.fillRect(-7, -20, 14, 4.5);
-
-            ctx.fillStyle = '#1e3a8a';
-            ctx.beginPath();
-            ctx.roundRect(-8, -34, 16, 15, 3);
-            ctx.fill();
-
-            ctx.strokeStyle = '#fbbf24';
-            ctx.lineWidth = 1.6;
-            ctx.strokeRect(-6.5, -32.5, 13, 12);
-
-            ctx.save();
-            ctx.translate(-side * 7, -31);
-            ctx.rotate(side * (-0.9 + armWave));
-            ctx.fillStyle = '#1e3a8a';
-            ctx.fillRect(-2.5, -13, 5, 13);
-            ctx.fillStyle = '#fed7aa';
-            ctx.beginPath();
-            ctx.arc(0, -14, 2.5, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.fillStyle = '#dc2626';
-            ctx.fillRect(-1, -24, 11, 7);
-            ctx.restore();
-
-            ctx.save();
-            ctx.translate(side * 7, -31);
-            ctx.rotate(side * 0.35);
-            ctx.fillStyle = '#1e3a8a';
-            ctx.fillRect(-2.5, 0, 5, 12);
-            ctx.restore();
-
-            ctx.fillStyle = '#fed7aa';
-            ctx.beginPath();
-            ctx.arc(0, -40, 5.2, 0, Math.PI * 2);
-            ctx.fill();
-
-            ctx.fillStyle = '#b91c1c';
-            ctx.beginPath();
-            ctx.moveTo(-4.5, -43);
-            ctx.lineTo(-3.5, -50);
-            ctx.lineTo(3.5, -50);
-            ctx.lineTo(4.5, -43);
-            ctx.closePath();
-            ctx.fill();
-
-            ctx.strokeStyle = '#0f172a';
-            ctx.lineWidth = 1.4;
-            ctx.beginPath();
-            ctx.moveTo(0, -50);
-            ctx.lineTo(5, -44);
-            ctx.stroke();
-
-            ctx.restore();
-        }
-
-        function drawEntity(x, y, scale, type) {
-            ctx.save();
-            ctx.translate(x, y);
-            ctx.scale(scale, scale);
-
-            if (type === 'rock') {
-                ctx.fillStyle = '#44403c';
-                ctx.beginPath();
-                ctx.moveTo(-22, 6);
-                ctx.lineTo(-14, -18);
-                ctx.lineTo(6, -22);
-                ctx.lineTo(24, 6);
-                ctx.closePath();
-                ctx.fill();
-                ctx.fillStyle = '#e7e5e4';
-                ctx.beginPath();
-                ctx.moveTo(-14, -18);
-                ctx.lineTo(6, -22);
-                ctx.lineTo(10, -10);
-                ctx.lineTo(-10, -10);
-                ctx.closePath();
-                ctx.fill();
-            } else if (type === 'snowdrift') {
-                ctx.fillStyle = '#f8fafc';
-                ctx.beginPath();
-                ctx.ellipse(0, 0, 26, 12, 0, Math.PI, 0);
-                ctx.fill();
-            } else if (type === 'telegram') {
-                ctx.fillStyle = '#fef3c7';
-                ctx.strokeStyle = '#b45309';
-                ctx.lineWidth = 2.5;
-                ctx.fillRect(-18, -22, 36, 24);
-                ctx.strokeRect(-18, -22, 36, 24);
-                ctx.beginPath();
-                ctx.moveTo(-18, -22);
-                ctx.lineTo(0, -8);
-                ctx.lineTo(18, -22);
-                ctx.stroke();
-            } else if (type === 'fuel') {
-                ctx.fillStyle = '#b45309';
-                ctx.strokeStyle = '#fef3c7';
-                ctx.lineWidth = 2;
-                ctx.fillRect(-14, -24, 28, 28);
-                ctx.strokeRect(-14, -24, 28, 28);
-                ctx.fillStyle = '#fef3c7';
-                ctx.font = 'bold 12px sans-serif';
-                ctx.textAlign = 'center';
-                ctx.fillText('⛽', 0, -6);
-            } else if (type === 'shield') {
-                ctx.fillStyle = '#dc2626';
-                ctx.strokeStyle = '#ffffff';
-                ctx.lineWidth = 2.5;
-                ctx.beginPath();
-                ctx.arc(0, -12, 16, 0, Math.PI * 2);
-                ctx.fill();
-                ctx.stroke();
-                ctx.fillStyle = '#ffffff';
-                ctx.beginPath();
-                ctx.arc(-2, -12, 7, 0, Math.PI * 2);
-                ctx.fill();
-                ctx.fillStyle = '#dc2626';
-                ctx.beginPath();
-                ctx.arc(1, -12, 5.5, 0, Math.PI * 2);
-                ctx.fill();
-            }
-            ctx.restore();
-        }
-
-        function drawBenzCar(x, y) {
-            ctx.save();
-            ctx.translate(x, y);
-
-            if (hasShield) {
-                ctx.strokeStyle = 'rgba(248, 113, 113, 0.85)';
-                ctx.fillStyle = 'rgba(220, 38, 38, 0.18)';
-                ctx.lineWidth = 3;
-                ctx.beginPath();
-                ctx.arc(0, -12, 48, 0, Math.PI * 2);
-                ctx.fill();
-                ctx.stroke();
-            }
-
-            ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
-            ctx.beginPath();
-            ctx.ellipse(0, 14, 38, 10, 0, 0, Math.PI * 2);
-            ctx.fill();
-
-            ctx.fillStyle = '#1c1917';
-            ctx.fillRect(-34, -4, 9, 20);
-            ctx.fillRect(25, -4, 9, 20);
-
-            ctx.fillStyle = '#14532d';
-            ctx.strokeStyle = '#fef3c7';
-            ctx.lineWidth = 2;
-            ctx.beginPath();
-            ctx.roundRect(-28, -22, 56, 30, 6);
-            ctx.fill();
-            ctx.stroke();
-
-            ctx.fillStyle = '#292524';
-            ctx.beginPath();
-            ctx.roundRect(-24, -36, 48, 16, [8, 8, 0, 0]);
-            ctx.fill();
-
-            ctx.fillStyle = '#f59e0b';
-            ctx.beginPath();
-            ctx.arc(-20, -4, 4, 0, Math.PI * 2);
-            ctx.arc(20, -4, 4, 0, Math.PI * 2);
-            ctx.fill();
-
-            ctx.fillStyle = '#fef3c7';
-            ctx.fillRect(-12, -6, 24, 8);
-            ctx.fillStyle = '#1c1917';
-            ctx.font = 'bold 6px sans-serif';
-            ctx.textAlign = 'center';
-            ctx.fillText('1919', 0, 0);
-
-            ctx.restore();
-        }
-
-        // --- Ana Döngü ---
-        function loop(timestamp) {
+        function animate(timestamp) {
+            requestAnimationFrame(animate);
             if (!lastTime) lastTime = timestamp;
-            const dt = Math.min(0.1, (timestamp - lastTime) / 1000);
+            const dt = Math.min(0.08, (timestamp - lastTime) / 1000);
             lastTime = timestamp;
 
-            update(dt);
-            draw();
-            requestAnimationFrame(loop);
+            const st = STAGES[currentStageIndex];
+
+            // 3D Kar yağışı animasyonu
+            const posArr = snowGeo.attributes.position.array;
+            for (let i = 0; i < SNOW_COUNT; i++) {
+                posArr[i * 3 + 1] -= (3.2 + st.snowIntensity * 4.5) * dt;
+                posArr[i * 3] += Math.sin(timestamp * 0.001 + i) * 0.6 * dt;
+                if (posArr[i * 3 + 1] < 0) {
+                    posArr[i * 3 + 1] = 17;
+                    posArr[i * 3] = (Math.random() - 0.5) * 48;
+                }
+            }
+            snowGeo.attributes.position.needsUpdate = true;
+
+            // Türk bayrağı dalgalanması (Ankara etabı)
+            if (flagMesh && ankaraHorizonGroup.visible) {
+                const fv = flagMesh.geometry.attributes.position;
+                for (let i = 0; i < fv.count; i++) {
+                    const x = fv.getX(i);
+                    fv.setZ(i, Math.sin(x * 1.1 + timestamp * 0.007) * 0.32);
+                }
+                fv.needsUpdate = true;
+            }
+
+            if (gameState === 'PLAYING') {
+                elapsedSeconds += dt;
+                saveTimer += dt;
+                if (saveTimer >= 5) { saveTimer = 0; saveProgress(); }
+
+                const roadSpeed = 24 + currentStageIndex * 3.5;
+                score += dt * 12;
+                fuel -= dt * 1.45;
+
+                // Şerit geçişi ve araba yatma/süspansiyon efekti
+                const prevX = currentLaneX;
+                currentLaneX += (targetLane - currentLaneX) * Math.min(1, 10 * dt);
+                const velX = currentLaneX - prevX;
+                playerCar.position.x = currentLaneX * 3.2;
+                playerCar.position.y = Math.sin(timestamp * 0.015) * 0.04;
+                playerCar.rotation.z = -velX * 1.4;
+                playerCar.rotation.y = -velX * 1.1;
+
+                playerWheels.forEach(w => { w.rotation.x -= roadSpeed * 0.55 * dt; });
+
+                // Kamera yumuşak takibi
+                camera.position.x += (playerCar.position.x * 0.48 - camera.position.x) * 0.08;
+                camera.lookAt(playerCar.position.x * 0.25, 1.3, -12);
+
+                // Yol şeritleri akışı
+                roadRuts.forEach(r => {
+                    r.position.z += roadSpeed * dt;
+                    if (r.position.z > 18) r.position.z -= 126;
+                });
+
+                // Yol kenarı objeleri (Ağaç, kaya, Seymen, Ankara evi)
+                roadsideProps.forEach(p => {
+                    p.mesh.position.z += roadSpeed * dt;
+                    if (p.mesh.position.z > 16) p.mesh.position.z -= PROP_COUNT * 5.2;
+                    if (p.mesh.userData && p.mesh.userData.arm) {
+                        p.mesh.userData.arm.rotation.z = -0.5 + Math.sin(timestamp * 0.01 + p.phase) * 0.45;
+                    }
+                });
+
+                // HUD güncelleme
+                const pct = Math.min(100, (elapsedSeconds / TOTAL_DURATION_SECONDS) * 100);
+                const remaining = Math.max(0, TOTAL_DURATION_SECONDS - elapsedSeconds);
+                document.getElementById('progressBar').style.width = `${pct.toFixed(2)}%`;
+                document.getElementById('progressText').textContent = `%${pct.toFixed(1)}`;
+                document.getElementById('timeLeftText').textContent = formatSeconds(remaining);
+                document.getElementById('scoreDisplay').textContent = Math.floor(score);
+                const clampedFuel = Math.max(0, Math.ceil(fuel));
+                document.getElementById('fuelBar').style.width = `${clampedFuel}%`;
+                document.getElementById('fuelText').textContent = `%${clampedFuel}`;
+
+                updateStageByProgress(pct);
+
+                if (elapsedSeconds >= TOTAL_DURATION_SECONDS) { finishGame(true); }
+                else if (fuel <= 0) { finishGame(false); }
+
+                // 3D obje/engel üretimi
+                spawnTimer -= dt;
+                if (spawnTimer <= 0 && pct < 99.2) {
+                    spawnTimer = Math.max(0.82, 1.32 - currentStageIndex * 0.08);
+                    const lane = [-1, 0, 1][Math.floor(Math.random() * 3)];
+                    const roll = Math.random();
+                    let type = 'rock';
+                    if (roll < 0.24) type = 'telegram';
+                    else if (roll < 0.50) type = 'fuel';
+                    else if (roll < 0.58 && !hasShield) type = 'shield';
+                    else if (roll < 0.79) type = 'rock';
+                    else type = 'snowdrift';
+
+                    const mesh = createEntityMesh(type);
+                    mesh.position.set(LANE_X[lane + 1], 0, -90);
+                    scene.add(mesh);
+                    entities.push({ mesh, lane, type });
+                }
+
+                // Çarpışma kontrolü
+                for (let i = entities.length - 1; i >= 0; i--) {
+                    const ent = entities[i];
+                    ent.mesh.position.z += roadSpeed * dt;
+                    if (ent.type === 'telegram' || ent.type === 'shield' || ent.type === 'fuel') {
+                        ent.mesh.rotation.y += 2.2 * dt;
+                    }
+
+                    const dx = Math.abs(playerCar.position.x - ent.mesh.position.x);
+                    const dz = Math.abs(playerCar.position.z - ent.mesh.position.z);
+
+                    if (dx < 1.65 && dz < 2.25) {
+                        if (ent.type === 'telegram') {
+                            score += 50;
+                            showTelegramToast(TELEGRAM_NOTES[telegramCount % TELEGRAM_NOTES.length]);
+                            telegramCount++;
+                            audioEngine.playSfx(660, 0.18, 'triangle', 0.18);
+                        } else if (ent.type === 'fuel') {
+                            fuel = Math.min(100, fuel + 26);
+                            score += 20;
+                            audioEngine.playSfx(520, 0.16, 'sine', 0.18);
+                        } else if (ent.type === 'shield') {
+                            hasShield = true;
+                            shieldSphere.visible = true;
+                            document.getElementById('shieldBadge').classList.remove('hidden');
+                            audioEngine.playSfx(740, 0.22, 'triangle', 0.18);
+                        } else {
+                            if (hasShield) {
+                                hasShield = false;
+                                shieldSphere.visible = false;
+                                document.getElementById('shieldBadge').classList.add('hidden');
+                                audioEngine.playSfx(280, 0.2, 'sawtooth', 0.18);
+                            } else {
+                                fuel = Math.max(0, fuel - 14);
+                                audioEngine.playSfx(140, 0.24, 'sawtooth', 0.22);
+                            }
+                        }
+                        scene.remove(ent.mesh);
+                        entities.splice(i, 1);
+                        continue;
+                    }
+
+                    if (ent.mesh.position.z > 14) {
+                        scene.remove(ent.mesh);
+                        entities.splice(i, 1);
+                    }
+                }
+            } else if (gameState === 'START') {
+                // Başlangıçta sinematik kamera dönüşü
+                camera.position.x = Math.sin(timestamp * 0.0004) * 3.8;
+                camera.lookAt(0, 1.4, -10);
+            }
+
+            renderer.render(scene, camera);
         }
 
-        // --- Mobil Dokunma (Swipe + Tap) ve Klavye Kontrolleri ---
+        // ============================================================
+        // 5. KONTROLLER, MP3 UI & AYARLAR BAĞLANTILARI
+        // ============================================================
         let touchStartX = 0;
-        canvas.addEventListener('pointerdown', (e) => {
-            touchStartX = e.clientX;
-        });
-
+        canvas.addEventListener('pointerdown', (e) => { touchStartX = e.clientX; });
         canvas.addEventListener('pointerup', (e) => {
             if (gameState !== 'PLAYING') return;
             const diffX = e.clientX - touchStartX;
-            if (Math.abs(diffX) > 28) {
-                steer(diffX > 0 ? 1 : -1);
-            } else {
-                steer(e.clientX < width / 2 ? -1 : 1);
-            }
+            if (Math.abs(diffX) > 28) steer(diffX > 0 ? 1 : -1);
+            else steer(e.clientX < window.innerWidth / 2 ? -1 : 1);
         });
 
-        document.getElementById('btnLeft').addEventListener('pointerdown', (e) => {
-            e.stopPropagation();
-            steer(-1);
-        });
-        document.getElementById('btnRight').addEventListener('pointerdown', (e) => {
-            e.stopPropagation();
-            steer(1);
-        });
+        document.getElementById('btnLeft').addEventListener('pointerdown', (e) => { e.stopPropagation(); steer(-1); });
+        document.getElementById('btnRight').addEventListener('pointerdown', (e) => { e.stopPropagation(); steer(1); });
 
         window.addEventListener('keydown', (e) => {
             if (e.code === 'ArrowLeft' || e.code === 'KeyA') steer(-1);
             if (e.code === 'ArrowRight' || e.code === 'KeyD') steer(1);
         });
 
-        // --- MP3 Player Arayüz Bağlantıları ---
         function updateMp3UI() {
             const track = audioEngine.playlist[audioEngine.currentTrackIndex];
             if (!track) return;
@@ -1451,10 +1500,7 @@
                     active ? 'bg-amber-500/25 border border-amber-400 text-amber-200' : 'bg-stone-900/70 border border-white/10 text-stone-300'
                 }`;
                 row.innerHTML = `<span class="truncate pr-2">${active && audioEngine.isPlayingMusic ? '🔊' : '🎵'} ${item.title}</span><span class="text-[10px] opacity-70">${item.type === 'file' ? 'MP3' : 'Dahili'}</span>`;
-                row.onclick = () => {
-                    audioEngine.currentTrackIndex = idx;
-                    audioEngine.playCurrentTrack();
-                };
+                row.onclick = () => { audioEngine.currentTrackIndex = idx; audioEngine.playCurrentTrack(); };
                 listEl.appendChild(row);
             });
         }
@@ -1466,23 +1512,17 @@
         document.getElementById('mp3PlayPauseBtn').onclick = () => audioEngine.togglePlayPause();
         document.getElementById('mp3NextBtn').onclick = () => audioEngine.nextTrack();
         document.getElementById('mp3PrevBtn').onclick = () => audioEngine.prevTrack();
-
         document.getElementById('mp3VolumeSlider').addEventListener('input', (e) => {
             const val = parseInt(e.target.value, 10);
             audioEngine.setVolume(val / 100);
             document.getElementById('mp3VolumeLabel').textContent = `%${val}`;
         });
-
         document.getElementById('mp3FileInput').addEventListener('change', (e) => {
-            if (e.target.files && e.target.files.length > 0) {
-                audioEngine.addUserFiles(e.target.files);
-            }
+            if (e.target.files && e.target.files.length > 0) audioEngine.addUserFiles(e.target.files);
         });
 
-        // --- Ayarlar & Genel Butonlar ---
         const settingsModal = document.getElementById('settingsModal');
         let prevGameState = 'START';
-
         document.getElementById('openSettingsHudBtn').onclick = () => {
             prevGameState = gameState;
             if (gameState === 'PLAYING') gameState = 'PAUSED';
@@ -1500,7 +1540,6 @@
             settingsModal.classList.add('hidden');
             if (prevGameState === 'PLAYING') { gameState = 'PLAYING'; lastTime = performance.now(); }
         };
-
         document.getElementById('soundToggleBtn').onclick = () => {
             audioEngine.sfxEnabled = !audioEngine.sfxEnabled;
             document.getElementById('toggleSfx').checked = audioEngine.sfxEnabled;
@@ -1518,8 +1557,11 @@
             document.getElementById('resumeBtn').classList.remove('hidden');
         }
 
-        updateMp3UI();
-        requestAnimationFrame(loop);
+        window.onload = function () {
+            initThree();
+            updateMp3UI();
+            requestAnimationFrame(animate);
+        };
     </script>
 </body>
 </html>
