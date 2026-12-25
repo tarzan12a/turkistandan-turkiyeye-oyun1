@@ -41,7 +41,7 @@
             display: flex;
             flex-direction: column;
             justify-content: space-between;
-            padding: max(0.75rem, env(safe-area-inset-top)) max(0.75rem, env(safe-area-inset-right)) max(0.75rem, env(safe-area-inset-bottom)) max(0.75rem, env(safe-area-inset-left));
+            padding: max(0.7rem, env(safe-area-inset-top)) max(0.7rem, env(safe-area-inset-right)) max(0.7rem, env(safe-area-inset-bottom)) max(0.7rem, env(safe-area-inset-left));
             z-index: 10;
         }
         .interactive {
@@ -65,14 +65,40 @@
             box-shadow: 0 2px 0 #78350f, 0 4px 10px rgba(0,0,0,0.45);
         }
         .touch-steer-btn {
-            background: rgba(28, 25, 23, 0.72);
+            background: rgba(28, 25, 23, 0.74);
             border: 2px solid rgba(251, 191, 36, 0.6);
             backdrop-filter: blur(6px);
             transition: transform 0.08s ease, background-color 0.08s ease;
         }
-        .touch-steer-btn:active {
+        .touch-steer-btn:active, .touch-steer-btn.active-hold {
             transform: scale(0.92);
-            background: rgba(217, 119, 6, 0.85);
+            background: rgba(217, 119, 6, 0.88);
+            color: #fff;
+        }
+        /* Çarpışma kırmızı kenar efekti (vignette) */
+        #damageVignette {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 8;
+            box-shadow: inset 0 0 110px rgba(220, 38, 38, 0.9);
+            opacity: 0;
+            transition: opacity 0.12s ease-out;
+        }
+        /* Kombo / Puan bildirimi */
+        @keyframes popFloat {
+            0% { transform: translate(-50%, 0) scale(0.75); opacity: 0; }
+            20% { transform: translate(-50%, -18px) scale(1.15); opacity: 1; }
+            100% { transform: translate(-50%, -62px) scale(1); opacity: 0; }
+        }
+        .combo-pop {
+            position: fixed;
+            left: 50%;
+            top: 34%;
+            pointer-events: none;
+            z-index: 15;
+            animation: popFloat 0.95s ease-out forwards;
+            text-shadow: 0 3px 12px rgba(0,0,0,0.85);
         }
         input[type="range"] {
             -webkit-appearance: none;
@@ -96,34 +122,51 @@
 <body>
 
     <canvas id="gameCanvas"></canvas>
+    <div id="damageVignette"></div>
 
     <!-- Oyun İçi Üst & Alt Arayüz -->
     <div class="ui-layer">
         <!-- Üst HUD -->
-        <div class="w-full max-w-3xl mx-auto flex flex-col gap-2">
-            <div class="flex justify-between items-center gap-2">
-                <!-- Sol: Etap ve Skor -->
-                <div class="flex items-center gap-2">
-                    <div class="bg-stone-900/85 border border-amber-500/50 rounded-2xl px-3 py-1.5 text-white shadow-lg">
-                        <span id="stageLabel" class="text-[10px] uppercase tracking-wider text-amber-300 font-bold block">1. Etap</span>
+        <div class="w-full max-w-4xl mx-auto flex flex-col gap-2">
+            <div class="flex justify-between items-center gap-2 flex-wrap">
+                <!-- Sol: Etap, Skor ve Hız Göstergesi -->
+                <div class="flex items-center gap-1.5 sm:gap-2">
+                    <div class="bg-stone-900/85 border border-amber-500/50 rounded-2xl px-2.5 sm:px-3 py-1.5 text-white shadow-lg">
+                        <span id="stageLabel" class="text-[10px] uppercase tracking-wider text-amber-300 font-bold block leading-none">1. Etap</span>
                         <span id="stageName" class="text-xs sm:text-sm font-extrabold text-stone-100 leading-tight">Sivas – Kayseri Yolu</span>
                     </div>
-                    <div class="bg-stone-900/85 border border-white/20 rounded-2xl px-3 py-1.5 text-white shadow-lg">
-                        <span class="text-[10px] uppercase tracking-wider text-stone-400 font-bold block">Skor</span>
-                        <span id="scoreDisplay" class="text-base sm:text-xl font-extrabold text-amber-400 leading-tight">0</span>
+                    <div class="bg-stone-900/85 border border-white/20 rounded-2xl px-2.5 sm:px-3 py-1.5 text-white shadow-lg">
+                        <span class="text-[10px] uppercase tracking-wider text-stone-400 font-bold block leading-none">Skor</span>
+                        <div class="flex items-baseline gap-1.5">
+                            <span id="scoreDisplay" class="text-sm sm:text-lg font-extrabold text-amber-400 leading-tight">0</span>
+                            <span id="comboBadge" class="hidden text-[10px] font-black bg-amber-500 text-stone-950 px-1.5 py-0.5 rounded-md leading-none">x2</span>
+                        </div>
+                    </div>
+                    <!-- Hız Göstergesi (km/s) -->
+                    <div class="bg-stone-900/85 border border-sky-400/40 rounded-2xl px-2.5 sm:px-3 py-1.5 text-white shadow-lg">
+                        <span class="text-[10px] uppercase tracking-wider text-sky-300 font-bold block leading-none">Hız</span>
+                        <span id="speedDisplay" class="text-sm sm:text-lg font-extrabold text-sky-200 leading-tight">42 <span class="text-[10px] font-bold text-stone-400">km/s</span></span>
                     </div>
                 </div>
 
-                <!-- Sağ: MP3 Player, Ses ve Ayarlar -->
-                <div class="flex items-center gap-1.5 sm:gap-2">
-                    <button id="openMp3HudBtn" class="interactive bg-amber-900/85 hover:bg-amber-800 border border-amber-400/60 text-amber-100 rounded-xl px-2.5 py-2 text-xs sm:text-sm font-bold shadow-lg flex items-center gap-1 cursor-pointer">
+                <!-- Sağ: Korna, Far, MP3 Player, Ses ve Ayarlar -->
+                <div class="flex items-center gap-1 sm:gap-1.5">
+                    <button id="hornHudBtn" class="interactive bg-stone-900/85 hover:bg-amber-900 border border-amber-400/50 text-amber-200 rounded-xl px-2.5 py-2 text-xs font-bold shadow-lg flex items-center gap-1 cursor-pointer" title="Korna (Space)">
+                        <span>📯</span>
+                        <span class="hidden md:inline">Korna</span>
+                    </button>
+                    <button id="headlightHudBtn" class="interactive bg-amber-500/25 hover:bg-amber-500/40 border border-amber-300/70 text-amber-200 rounded-xl px-2.5 py-2 text-xs font-bold shadow-lg flex items-center gap-1 cursor-pointer" title="Farları Aç/Kapat (F)">
+                        <span id="headlightIcon">💡</span>
+                        <span class="hidden md:inline">Far</span>
+                    </button>
+                    <button id="openMp3HudBtn" class="interactive bg-amber-900/85 hover:bg-amber-800 border border-amber-400/60 text-amber-100 rounded-xl px-2.5 py-2 text-xs font-bold shadow-lg flex items-center gap-1 cursor-pointer">
                         <span>🎵</span>
                         <span class="hidden sm:inline">MP3</span>
                     </button>
-                    <button id="soundToggleBtn" class="interactive bg-stone-900/85 border border-white/25 text-white rounded-xl p-2 text-base shadow-lg cursor-pointer" title="Oyun Sesleri">
+                    <button id="soundToggleBtn" class="interactive bg-stone-900/85 border border-white/25 text-white rounded-xl p-2 text-sm shadow-lg cursor-pointer" title="Oyun Sesleri">
                         <span id="soundIcon">🔊</span>
                     </button>
-                    <button id="openSettingsHudBtn" class="interactive bg-stone-900/85 border border-white/25 text-white rounded-xl p-2 text-base shadow-lg cursor-pointer" title="Ayarlar">
+                    <button id="openSettingsHudBtn" class="interactive bg-stone-900/85 border border-white/25 text-white rounded-xl p-2 text-sm shadow-lg cursor-pointer" title="Ayarlar">
                         <span>⚙️</span>
                     </button>
                 </div>
@@ -151,36 +194,52 @@
                 </div>
             </div>
 
-            <!-- Aktif Kalkan / Telgraf Bildirimi -->
+            <!-- Aktif Telgraf Bildirimi -->
             <div id="telegramToast" class="hidden mx-auto max-w-md bg-amber-950/95 border-2 border-amber-400 text-amber-100 px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-medium shadow-xl text-center">
                 📜 <span id="telegramText"></span>
             </div>
         </div>
 
-        <!-- Alt Mobil Yön Butonları -->
-        <div id="mobileControls" class="w-full max-w-3xl mx-auto flex justify-between items-end pb-1">
-            <button id="btnLeft" class="interactive touch-steer-btn w-20 h-16 sm:w-24 sm:h-16 rounded-2xl flex flex-col items-center justify-center text-amber-300 shadow-xl cursor-pointer">
-                <span class="text-2xl leading-none">◀</span>
+        <!-- Alt Mobil Yön & Kontrol Butonları -->
+        <div id="mobileControls" class="w-full max-w-4xl mx-auto flex justify-between items-end pb-1 gap-2">
+            <!-- Sol -->
+            <button id="btnLeft" class="interactive touch-steer-btn w-16 h-14 sm:w-22 sm:h-16 rounded-2xl flex flex-col items-center justify-center text-amber-300 shadow-xl cursor-pointer">
+                <span class="text-xl sm:text-2xl leading-none">◀</span>
                 <span class="text-[10px] font-bold uppercase mt-0.5">Sol</span>
             </button>
 
-            <div id="shieldBadge" class="hidden bg-rose-700/90 border border-white text-white px-3 py-1 rounded-full text-xs font-bold shadow-lg mb-2">
-                🌙 Ay-Yıldız Koruması Aktif
+            <!-- Orta: Kalkan Rozeti + Korna / Gaz / Fren -->
+            <div class="flex flex-col items-center gap-1.5">
+                <div id="shieldBadge" class="hidden bg-rose-700/90 border border-white text-white px-3 py-1 rounded-full text-[11px] font-bold shadow-lg">
+                    🌙 Ay-Yıldız Koruması Aktif
+                </div>
+                <div class="flex items-center gap-1.5 sm:gap-2">
+                    <button id="btnBrake" class="interactive touch-steer-btn px-3 sm:px-4 h-11 sm:h-12 rounded-xl flex items-center justify-center gap-1 text-rose-300 border-rose-400/50 text-xs font-bold shadow-lg cursor-pointer">
+                        <span>▼</span><span class="hidden sm:inline">Fren</span>
+                    </button>
+                    <button id="btnHornMobile" class="interactive touch-steer-btn px-3 h-11 sm:h-12 rounded-xl flex items-center justify-center text-amber-200 text-base shadow-lg cursor-pointer" title="Korna">
+                        📯
+                    </button>
+                    <button id="btnGas" class="interactive touch-steer-btn px-3 sm:px-4 h-11 sm:h-12 rounded-xl flex items-center justify-center gap-1 text-emerald-300 border-emerald-400/50 text-xs font-bold shadow-lg cursor-pointer">
+                        <span>▲</span><span class="hidden sm:inline">Gaz</span>
+                    </button>
+                </div>
             </div>
 
-            <button id="btnRight" class="interactive touch-steer-btn w-20 h-16 sm:w-24 sm:h-16 rounded-2xl flex flex-col items-center justify-center text-amber-300 shadow-xl cursor-pointer">
-                <span class="text-2xl leading-none">▶</span>
+            <!-- Sağ -->
+            <button id="btnRight" class="interactive touch-steer-btn w-16 h-14 sm:w-22 sm:h-16 rounded-2xl flex flex-col items-center justify-center text-amber-300 shadow-xl cursor-pointer">
+                <span class="text-xl sm:text-2xl leading-none">▶</span>
                 <span class="text-[10px] font-bold uppercase mt-0.5">Sağ</span>
             </button>
         </div>
     </div>
 
     <!-- Başlangıç & Erken Erişim Ekranı -->
-    <div id="startScreen" class="fixed inset-0 z-20 flex items-center justify-center p-4 bg-stone-950/75 backdrop-blur-sm">
+    <div id="startScreen" class="fixed inset-0 z-20 flex items-center justify-center p-4 bg-stone-950/65 backdrop-blur-sm">
         <div class="panel-vintage rounded-3xl p-5 sm:p-7 max-w-md w-full text-center text-stone-100 relative max-h-[92dvh] overflow-y-auto">
             <div class="inline-flex items-center gap-2 bg-rose-900/80 border border-rose-400/50 text-rose-100 text-xs font-bold px-3.5 py-1 rounded-full mb-2">
                 <span>🇹🇷</span>
-                <span id="releaseBadgeText">ERKEN ERİŞİM • AÇIK BETA</span>
+                <span id="releaseBadgeText">ERKEN ERİŞİM • GELİŞMİŞ 3D</span>
             </div>
             <h1 class="font-historical text-2xl sm:text-3xl font-extrabold text-amber-400 tracking-wide mb-1">
                 27 ARALIK 1919
@@ -190,18 +249,21 @@
             </h2>
 
             <!-- Erken erişim bilgilendirmesi -->
-            <div id="releaseCountdownBox" class="bg-gradient-to-b from-emerald-950/90 to-stone-900/95 border-2 border-emerald-400/60 rounded-2xl p-3.5 mb-4 shadow-inner">
-                <p class="text-sm uppercase tracking-widest text-emerald-300 font-extrabold mb-1">
+            <div id="releaseCountdownBox" class="bg-gradient-to-b from-emerald-950/90 to-stone-900/95 border-2 border-emerald-400/60 rounded-2xl p-3 mb-3.5 shadow-inner">
+                <p class="text-xs uppercase tracking-widest text-emerald-300 font-extrabold mb-1">
                     ✓ ERKEN ERİŞİM AÇIK
                 </p>
-                <p class="text-xs text-stone-200 leading-relaxed">
-                    Oyun geliştirme sürecindedir. Bu erken erişim 3D sürümünü deneyebilir, karşılaştığınız hataları ve önerilerinizi bize iletebilirsiniz.
+                <p class="text-[11px] sm:text-xs text-stone-200 leading-relaxed">
+                    Geliştirilmiş 3D araç, kar & egzoz parçacıkları, gaz/fren kontrolü, klasik korna ve kombo sistemi eklendi!
                 </p>
             </div>
 
-            <p class="text-xs sm:text-sm text-stone-300 mb-4 leading-relaxed">
-                Sivas'tan Ankara'ya uzanan <strong>3 saatlik</strong> tarihi yolculukta karlı bozkır yollarını ve Elmadağ geçidini aşarak Dikmen Sırtları'ndaki Seymen karşılamasına ulaş!
-            </p>
+            <!-- Kontroller Özeti -->
+            <div class="grid grid-cols-3 gap-1.5 bg-stone-900/80 border border-white/10 rounded-xl p-2.5 mb-3.5 text-[10px] sm:text-xs text-stone-300">
+                <div><span class="text-amber-300 font-bold">◀ / ▶ (A-D)</span><br>Yön</div>
+                <div><span class="text-emerald-300 font-bold">▲ / ▼ (W-S)</span><br>Gaz / Fren</div>
+                <div><span class="text-sky-300 font-bold">Space / F</span><br>Korna / Far</div>
+            </div>
 
             <!-- Etap Özeti -->
             <div class="bg-stone-900/80 border border-white/10 rounded-2xl p-3 mb-4 text-left text-xs space-y-1.5">
@@ -228,9 +290,6 @@
                 <span>📻</span>
                 <span>Dönem Gramofonu / MP3 Çalar (<span id="miniTrackName">Ankara Marşı</span>)</span>
             </button>
-
-            <!-- Erken erişimde oyun doğrudan oynanabilir -->
-            <div id="lockedActionBox" class="hidden"></div>
 
             <!-- Aktif Oyun Butonları -->
             <div id="unlockedActionBox" class="space-y-2.5">
@@ -327,7 +386,7 @@
             </div>
             <div class="space-y-4 text-sm">
                 <label class="flex items-center justify-between bg-stone-900/80 p-3 rounded-xl border border-white/10 cursor-pointer">
-                    <span>📱 Alt Yön Butonlarını Göster</span>
+                    <span>📱 Alt Kontrol Butonlarını Göster</span>
                     <input id="toggleMobileBtns" type="checkbox" checked class="interactive w-5 h-5 accent-amber-500">
                 </label>
                 <label class="flex items-center justify-between bg-stone-900/80 p-3 rounded-xl border border-white/10 cursor-pointer">
@@ -389,6 +448,7 @@
                 terrainColor: 0xe2e8f0,
                 roadColor: 0x78716c,
                 edgeColor: 0xf8fafc,
+                mountainColor: 0x64748b,
                 snowIntensity: 0.72,
                 sceneryType: 'pine_snow'
             },
@@ -403,6 +463,7 @@
                 terrainColor: 0xa8a29e,
                 roadColor: 0x57534e,
                 edgeColor: 0xd6d3d1,
+                mountainColor: 0x78716c,
                 snowIntensity: 0.28,
                 sceneryType: 'steppe_stone'
             },
@@ -417,6 +478,7 @@
                 terrainColor: 0xf1f5f9,
                 roadColor: 0x64748b,
                 edgeColor: 0xffffff,
+                mountainColor: 0x334155,
                 snowIntensity: 1.0,
                 sceneryType: 'mountain_pass'
             },
@@ -431,6 +493,7 @@
                 terrainColor: 0xb45309,
                 roadColor: 0x78716c,
                 edgeColor: 0xd97706,
+                mountainColor: 0x7c2d12,
                 snowIntensity: 0.12,
                 sceneryType: 'ankara_seymen_city'
             }
@@ -464,7 +527,7 @@
         ];
 
         // ============================================================
-        // 2. MP3 PLAYER & SES MOTORU
+        // 2. MP3 PLAYER & SES MOTORU (KLASİK KORNA EKLENDİ)
         // ============================================================
         class AudioEngine {
             constructor() {
@@ -509,6 +572,34 @@
                 gain.connect(this.ctx.destination);
                 osc.start(now);
                 osc.stop(now + duration);
+            }
+
+            // Çift tonlu nostaljik 1919 otomobil kornası
+            playHorn() {
+                if (!this.sfxEnabled) return;
+                this.initCtx();
+                if (!this.ctx) return;
+                const now = this.ctx.currentTime;
+                const freqs = [310, 388];
+                [0, 0.22].forEach(offset => {
+                    freqs.forEach(f => {
+                        const osc = this.ctx.createOscillator();
+                        const gain = this.ctx.createGain();
+                        osc.type = 'sawtooth';
+                        osc.frequency.setValueAtTime(f, now + offset);
+                        const filter = this.ctx.createBiquadFilter();
+                        filter.type = 'lowpass';
+                        filter.frequency.setValueAtTime(1100, now + offset);
+                        gain.gain.setValueAtTime(0.001, now + offset);
+                        gain.gain.linearRampToValueAtTime(0.09, now + offset + 0.02);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.18);
+                        osc.connect(filter);
+                        filter.connect(gain);
+                        gain.connect(this.ctx.destination);
+                        osc.start(now + offset);
+                        osc.stop(now + offset + 0.19);
+                    });
+                });
             }
 
             playCurrentTrack() {
@@ -593,23 +684,29 @@
         const audioEngine = new AudioEngine();
 
         // ============================================================
-        // 3. THREE.JS 3D SAHNE KURULUMU
+        // 3. THREE.JS 3D SAHNE KURULUMU & GELİŞTİRİLMİŞ DETAYLAR
         // ============================================================
         const canvas = document.getElementById('gameCanvas');
         let scene, camera, renderer;
         let hemiLight, dirLight;
-        let terrainMat, roadMat, edgeMatL, edgeMatR;
+        let terrainMat, roadMat, edgeMatL, mountainMat;
         let roadRuts = [];
-        let playerCar, playerWheels = [], shieldSphere;
+        let playerCar, playerWheels = [], shieldSphere, carPennantFlag;
+        let headlightObjects = [];
+        let headlightsOn = true;
         let snowPoints, snowGeo, snowPositions;
         let ankaraHorizonGroup, flagMesh;
+        let mountainGroup;
+        let milestones = [];
         let roadsideProps = [];
         let entities = [];
+        let particles = []; // 3D parçacıklar (egzoz, kar tozu, kıvılcım)
+        let particleTimer = 0;
 
         const LANE_X = [-3.2, 0, 3.2];
         const ROAD_WIDTH = 10.6;
         const PROP_COUNT = 22;
-        const SNOW_COUNT = 900;
+        const SNOW_COUNT = 950;
 
         // Oyun durum değişkenleri
         let gameState = 'START';
@@ -625,6 +722,14 @@
         let targetLane = 0;
         let currentLaneX = 0;
         let spawnTimer = 0.6;
+
+        // Yeni mekanikler: Hız, Gaz/Fren, Kombo, Kamera Sarsıntısı
+        let speedOffset = 0; // -10 (fren) ile +16 (gaz) arası
+        let gasHeld = false;
+        let brakeHeld = false;
+        let comboCount = 0;
+        let comboTimer = 0;
+        let cameraShake = 0;
 
         function createPlateTexture(text) {
             const c = document.createElement('canvas');
@@ -673,13 +778,16 @@
             return new THREE.CanvasTexture(c);
         }
 
+        // Geliştirilmiş 1919 Tarihi Otomobil Modeli
         function buildPlayerCar() {
             const group = new THREE.Group();
-            const greenMat = new THREE.MeshStandardMaterial({ color: 0x14532d, roughness: 0.42, metalness: 0.35 });
+            const greenMat = new THREE.MeshStandardMaterial({ color: 0x14532d, roughness: 0.4, metalness: 0.35 });
+            const darkGreenMat = new THREE.MeshStandardMaterial({ color: 0x052e16, roughness: 0.5, metalness: 0.3 });
             const creamMat = new THREE.MeshStandardMaterial({ color: 0xfef3c7, roughness: 0.35 });
             const roofMat = new THREE.MeshStandardMaterial({ color: 0x292524, roughness: 0.85 });
             const wheelMat = new THREE.MeshStandardMaterial({ color: 0x1c1917, roughness: 0.9 });
-            const brassMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, metalness: 0.8, roughness: 0.2 });
+            const brassMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, metalness: 0.82, roughness: 0.2 });
+            const leatherMat = new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.78 });
 
             // Ana gövde
             const body = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.82, 4.1), greenMat);
@@ -693,6 +801,27 @@
             trim.position.y = 0.92;
             group.add(trim);
 
+            // Ön / arka çamurluklar
+            const fenderGeo = new THREE.BoxGeometry(0.36, 0.22, 1.38);
+            [[-1.12, 0.84, -1.25], [1.12, 0.84, -1.25], [-1.12, 0.84, 1.25], [1.12, 0.84, 1.25]].forEach(p => {
+                const f = new THREE.Mesh(fenderGeo, darkGreenMat);
+                f.position.set(p[0], p[1], p[2]);
+                f.castShadow = true;
+                group.add(f);
+            });
+
+            // Yan basamaklar
+            [-1.12, 1.12].forEach(x => {
+                const step = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.08, 1.45), roofMat);
+                step.position.set(x, 0.56, 0);
+                group.add(step);
+            });
+
+            // Ön tampon & pirinç radyatör ızgarası
+            const bumper = new THREE.Mesh(new THREE.BoxGeometry(2.38, 0.14, 0.18), brassMat);
+            bumper.position.set(0, 0.56, -2.22);
+            group.add(bumper);
+
             // Arka kabin
             const cabin = new THREE.Mesh(new THREE.BoxGeometry(1.85, 0.95, 2.05), greenMat);
             cabin.position.set(0, 1.72, 0.55);
@@ -704,6 +833,40 @@
             roof.position.set(0, 2.24, 0.55);
             roof.castShadow = true;
             group.add(roof);
+
+            // Tavanda deri bavul / seyahat sandığı
+            const luggage = new THREE.Mesh(new THREE.BoxGeometry(1.25, 0.36, 0.82), leatherMat);
+            luggage.position.set(0, 2.48, 0.58);
+            luggage.castShadow = true;
+            group.add(luggage);
+            const strap1 = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.39, 0.86), brassMat);
+            strap1.position.set(-0.36, 2.48, 0.58);
+            const strap2 = strap1.clone();
+            strap2.position.x = 0.36;
+            group.add(strap1, strap2);
+
+            // Ön tampon üzerinde küçük Türk Bayrağı flaması
+            const pennantPole = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.85, 6), brassMat);
+            pennantPole.position.set(-0.78, 1.02, -2.2);
+            group.add(pennantPole);
+            carPennantFlag = new THREE.Mesh(
+                new THREE.PlaneGeometry(0.55, 0.34, 6, 2),
+                new THREE.MeshBasicMaterial({ map: createTurkishFlagTexture(), side: THREE.DoubleSide })
+            );
+            carPennantFlag.position.set(-0.5, 1.32, -2.2);
+            group.add(carPennantFlag);
+
+            // Sağ yan tarafta yedek lastik
+            const spareTire = new THREE.Mesh(new THREE.TorusGeometry(0.36, 0.12, 8, 16), wheelMat);
+            spareTire.rotation.y = Math.PI / 2;
+            spareTire.position.set(1.18, 1.08, 0.15);
+            group.add(spareTire);
+
+            // Egzoz borusu
+            const exhaust = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.45, 8), roofMat);
+            exhaust.rotation.x = Math.PI / 2;
+            exhaust.position.set(-0.65, 0.46, 2.15);
+            group.add(exhaust);
 
             // Ön cam çerçevesi
             const glassMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.8, roughness: 0.15, transparent: true, opacity: 0.65 });
@@ -719,8 +882,23 @@
             plate.position.set(0, 0.72, 2.07);
             group.add(plate);
 
-            // Ön farlar + spot ışıklar
+            // Arka stop lambaları (kırmızı)
+            const tailMat = new THREE.MeshBasicMaterial({ color: 0xef4444 });
+            [-0.78, 0.78].forEach(x => {
+                const tail = new THREE.Mesh(new THREE.CircleGeometry(0.11, 10), tailMat);
+                tail.position.set(x, 0.78, 2.06);
+                group.add(tail);
+            });
+
+            // Ön farlar + spot ışıklar + yarı saydam ışık konileri (huzmeler)
             const lampMat = new THREE.MeshBasicMaterial({ color: 0xfef08a });
+            const beamMat = new THREE.MeshBasicMaterial({
+                color: 0xfef9c3,
+                transparent: true,
+                opacity: 0.11,
+                depthWrite: false,
+                side: THREE.DoubleSide
+            });
             [-0.72, 0.72].forEach(x => {
                 const housing = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.2, 0.28, 14), brassMat);
                 housing.rotation.x = Math.PI / 2;
@@ -732,11 +910,18 @@
                 lens.position.set(x, 1.0, -2.23);
                 group.add(lens);
 
-                const spot = new THREE.SpotLight(0xfffbeb, 1.6, 28, Math.PI / 5, 0.6);
+                const spot = new THREE.SpotLight(0xfffbeb, 1.7, 30, Math.PI / 5, 0.55);
                 spot.position.set(x, 1.0, -2.0);
-                spot.target.position.set(x, 0, -18);
+                spot.target.position.set(x, 0, -20);
                 group.add(spot);
                 group.add(spot.target);
+
+                const beam = new THREE.Mesh(new THREE.ConeGeometry(2.1, 10.5, 16, 1, true), beamMat);
+                beam.rotation.x = Math.PI / 2;
+                beam.position.set(x, 0.72, -7.4);
+                group.add(beam);
+
+                headlightObjects.push(spot, beam);
             });
 
             // 4 tekerlek
@@ -764,7 +949,7 @@
 
             // Ay-Yıldız koruma kalkanı küresi
             shieldSphere = new THREE.Mesh(
-                new THREE.SphereGeometry(2.85, 24, 24),
+                new THREE.SphereGeometry(2.95, 24, 24),
                 new THREE.MeshBasicMaterial({
                     color: 0xef4444,
                     transparent: true,
@@ -772,11 +957,45 @@
                     wireframe: false
                 })
             );
-            shieldSphere.position.y = 1.2;
+            shieldSphere.position.y = 1.25;
             shieldSphere.visible = false;
             group.add(shieldSphere);
 
             return group;
+        }
+
+        // Uzak dağ silsilesi
+        function buildMountains() {
+            mountainGroup = new THREE.Group();
+            mountainMat = new THREE.MeshStandardMaterial({ color: STAGES[0].mountainColor, roughness: 0.95 });
+            for (let i = -8; i <= 8; i++) {
+                const h = 16 + Math.abs(Math.sin(i * 1.4)) * 22;
+                const r = 14 + Math.abs(Math.cos(i * 0.9)) * 8;
+                const peak = new THREE.Mesh(new THREE.ConeGeometry(r, h, 5), mountainMat);
+                peak.position.set(i * 18, h / 2 - 2, -108 - Math.abs(i % 2) * 8);
+                peak.rotation.y = i * 0.5;
+                mountainGroup.add(peak);
+            }
+            scene.add(mountainGroup);
+        }
+
+        // Yol kenarı kilometre taşları
+        function buildMilestones() {
+            const stoneMat = new THREE.MeshStandardMaterial({ color: 0xe7e5e4, roughness: 0.85 });
+            const capMat = new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.65 });
+            for (let i = 0; i < 6; i++) {
+                const g = new THREE.Group();
+                const block = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.85, 0.28), stoneMat);
+                block.position.y = 0.42;
+                block.castShadow = true;
+                const cap = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.16, 0.32), capMat);
+                cap.position.y = 0.88;
+                g.add(block, cap);
+                const side = (i % 2 === 0) ? -1 : 1;
+                g.position.set(side * 6.0, 0, -90 + i * 20);
+                scene.add(g);
+                milestones.push(g);
+            }
         }
 
         function createPineTree() {
@@ -896,7 +1115,6 @@
             bRight.position.set(14, 0, 2);
             ankaraHorizonGroup.add(bRight);
 
-            // Bayrak direği & Türk Bayrağı
             const pole = new THREE.Mesh(
                 new THREE.CylinderGeometry(0.14, 0.18, 15, 8),
                 new THREE.MeshStandardMaterial({ color: 0xfef3c7, metalness: 0.5 })
@@ -915,7 +1133,6 @@
         }
 
         function populateRoadsideProps() {
-            // Eski objeleri temizle
             roadsideProps.forEach(p => scene.remove(p.mesh));
             roadsideProps = [];
             const st = STAGES[currentStageIndex];
@@ -939,12 +1156,53 @@
             }
         }
 
+        // 3D Parçacık Sistemi (egzoz, kar tozu, kıvılcım patlaması)
+        const sharedParticleGeo = new THREE.BoxGeometry(0.18, 0.18, 0.18);
+        function spawnParticle(x, y, z, color, vx, vy, vz, life = 0.55, scale = 1) {
+            const mat = new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.9 });
+            const m = new THREE.Mesh(sharedParticleGeo, mat);
+            m.position.set(x, y, z);
+            m.scale.setScalar(scale);
+            scene.add(m);
+            particles.push({ mesh: m, mat, vx, vy, vz, life, maxLife: life });
+        }
+
+        function spawnBurst(x, y, z, color, count = 12) {
+            for (let i = 0; i < count; i++) {
+                const a = Math.random() * Math.PI * 2;
+                const sp = 2.5 + Math.random() * 5;
+                spawnParticle(
+                    x, y, z, color,
+                    Math.cos(a) * sp,
+                    2 + Math.random() * 4.5,
+                    Math.sin(a) * sp,
+                    0.45 + Math.random() * 0.35,
+                    0.9 + Math.random() * 0.8
+                );
+            }
+        }
+
+        function showComboPop(text, colorClass = 'text-amber-300') {
+            const el = document.createElement('div');
+            el.className = `combo-pop font-black text-xl sm:text-2xl ${colorClass}`;
+            el.textContent = text;
+            document.body.appendChild(el);
+            setTimeout(() => el.remove(), 960);
+        }
+
+        function triggerDamageEffect() {
+            cameraShake = 0.65;
+            const vig = document.getElementById('damageVignette');
+            vig.style.opacity = '1';
+            setTimeout(() => { vig.style.opacity = '0'; }, 180);
+        }
+
         function initThree() {
             scene = new THREE.Scene();
             scene.background = new THREE.Color(STAGES[0].skyColor);
-            scene.fog = new THREE.Fog(STAGES[0].fogColor, 26, 98);
+            scene.fog = new THREE.Fog(STAGES[0].fogColor, 26, 108);
 
-            camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.1, 140);
+            camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.1, 160);
             camera.position.set(0, 5.2, 10.5);
             camera.lookAt(0, 1.3, -12);
 
@@ -970,33 +1228,28 @@
             dirLight.shadow.camera.bottom = -25;
             scene.add(dirLight);
 
-            // Zemin (Bozkır / Kar)
             terrainMat = new THREE.MeshStandardMaterial({ color: STAGES[0].terrainColor, roughness: 0.96 });
-            const terrain = new THREE.Mesh(new THREE.PlaneGeometry(180, 220), terrainMat);
+            const terrain = new THREE.Mesh(new THREE.PlaneGeometry(190, 230), terrainMat);
             terrain.rotation.x = -Math.PI / 2;
-            terrain.position.set(0, -0.04, -50);
+            terrain.position.set(0, -0.04, -55);
             terrain.receiveShadow = true;
             scene.add(terrain);
 
-            // Yol
             roadMat = new THREE.MeshStandardMaterial({ color: STAGES[0].roadColor, roughness: 0.9 });
-            const road = new THREE.Mesh(new THREE.PlaneGeometry(ROAD_WIDTH, 220), roadMat);
+            const road = new THREE.Mesh(new THREE.PlaneGeometry(ROAD_WIDTH, 230), roadMat);
             road.rotation.x = -Math.PI / 2;
-            road.position.set(0, 0, -50);
+            road.position.set(0, 0, -55);
             road.receiveShadow = true;
             scene.add(road);
 
-            // Yol kenar çizgileri
             edgeMatL = new THREE.MeshBasicMaterial({ color: STAGES[0].edgeColor });
-            edgeMatR = edgeMatL;
             [-ROAD_WIDTH / 2 + 0.28, ROAD_WIDTH / 2 - 0.28].forEach(x => {
-                const edge = new THREE.Mesh(new THREE.PlaneGeometry(0.35, 220), edgeMatL);
+                const edge = new THREE.Mesh(new THREE.PlaneGeometry(0.35, 230), edgeMatL);
                 edge.rotation.x = -Math.PI / 2;
-                edge.position.set(x, 0.015, -50);
+                edge.position.set(x, 0.015, -55);
                 scene.add(edge);
             });
 
-            // Akan yol şerit/iz çizgileri
             const rutMat = new THREE.MeshBasicMaterial({ color: 0x44403c });
             for (let z = -105; z <= 18; z += 6) {
                 [-1.6, 1.6].forEach(x => {
@@ -1008,7 +1261,6 @@
                 });
             }
 
-            // 3D Kar taneleri
             snowGeo = new THREE.BufferGeometry();
             snowPositions = new Float32Array(SNOW_COUNT * 3);
             for (let i = 0; i < SNOW_COUNT; i++) {
@@ -1027,6 +1279,8 @@
             playerCar.position.set(0, 0, 2.6);
             scene.add(playerCar);
 
+            buildMountains();
+            buildMilestones();
             buildAnkaraHorizon();
             populateRoadsideProps();
 
@@ -1046,6 +1300,7 @@
             terrainMat.color.setHex(st.terrainColor);
             roadMat.color.setHex(st.roadColor);
             edgeMatL.color.setHex(st.edgeColor);
+            if (mountainMat) mountainMat.color.setHex(st.mountainColor);
             ankaraHorizonGroup.visible = (st.id === 'dikmen');
             snowPoints.material.opacity = Math.max(0.1, st.snowIntensity);
             populateRoadsideProps();
@@ -1157,6 +1412,15 @@
             toast._timer = setTimeout(() => toast.classList.add('hidden'), 4400);
         }
 
+        function toggleHeadlights() {
+            headlightsOn = !headlightsOn;
+            headlightObjects.forEach(o => { o.visible = headlightsOn; });
+            const btn = document.getElementById('headlightHudBtn');
+            btn.style.opacity = headlightsOn ? '1' : '0.5';
+            document.getElementById('headlightIcon').textContent = headlightsOn ? '💡' : '🔅';
+            audioEngine.playSfx(headlightsOn ? 580 : 320, 0.08, 'sine', 0.1);
+        }
+
         function openQuizModal(qIndex) {
             gameState = 'QUIZ';
             const qObj = QUIZ_QUESTIONS[qIndex];
@@ -1235,9 +1499,14 @@
             quizzesShown = [false, false, false];
             targetLane = 0;
             currentLaneX = 0;
+            speedOffset = 0;
+            comboCount = 0;
+            comboTimer = 0;
+            cameraShake = 0;
             spawnTimer = 0.6;
             shieldSphere.visible = false;
             document.getElementById('shieldBadge').classList.add('hidden');
+            document.getElementById('comboBadge').classList.add('hidden');
             document.getElementById('stageLabel').textContent = STAGES[0].label;
             document.getElementById('stageName').textContent = STAGES[0].name;
             document.getElementById('timeLeftText').textContent = formatSeconds(TOTAL_DURATION_SECONDS);
@@ -1323,7 +1592,17 @@
             }
             snowGeo.attributes.position.needsUpdate = true;
 
-            // Türk bayrağı dalgalanması (Ankara etabı)
+            // Ön tampondaki Türk bayrağı flaması dalgalanması
+            if (carPennantFlag) {
+                const pv = carPennantFlag.geometry.attributes.position;
+                for (let i = 0; i < pv.count; i++) {
+                    const x = pv.getX(i);
+                    pv.setZ(i, Math.sin(x * 8 + timestamp * 0.015) * 0.045);
+                }
+                pv.needsUpdate = true;
+            }
+
+            // Ankara Kalesi Türk bayrağı dalgalanması
             if (flagMesh && ankaraHorizonGroup.visible) {
                 const fv = flagMesh.geometry.attributes.position;
                 for (let i = 0; i < fv.count; i++) {
@@ -1333,14 +1612,48 @@
                 fv.needsUpdate = true;
             }
 
+            // 3D Parçacıkları güncelle
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.life -= dt;
+                if (p.life <= 0) {
+                    scene.remove(p.mesh);
+                    p.mat.dispose();
+                    particles.splice(i, 1);
+                    continue;
+                }
+                p.mesh.position.x += p.vx * dt;
+                p.mesh.position.y += p.vy * dt;
+                p.mesh.position.z += p.vz * dt;
+                p.vy -= 4.2 * dt;
+                p.mat.opacity = p.life / p.maxLife;
+            }
+
             if (gameState === 'PLAYING') {
                 elapsedSeconds += dt;
                 saveTimer += dt;
                 if (saveTimer >= 5) { saveTimer = 0; saveProgress(); }
 
-                const roadSpeed = 24 + currentStageIndex * 3.5;
-                score += dt * 12;
-                fuel -= dt * 1.45;
+                // Gaz / Fren hız ayarı
+                const targetOffset = gasHeld ? 16 : (brakeHeld ? -10 : 0);
+                speedOffset += (targetOffset - speedOffset) * Math.min(1, 5.5 * dt);
+                const roadSpeed = Math.max(12, 24 + currentStageIndex * 3.5 + speedOffset);
+                const kmh = Math.round(roadSpeed * 1.75);
+                document.getElementById('speedDisplay').innerHTML = `${kmh} <span class="text-[10px] font-bold text-stone-400">km/s</span>`;
+
+                // Puan ve yakıt tüketimi (gazda daha fazla puan, biraz daha fazla yakıt)
+                const scoreMult = 1 + Math.max(0, speedOffset) * 0.035;
+                score += dt * 12 * scoreMult;
+                fuel -= dt * (1.42 + Math.max(0, speedOffset) * 0.045 - Math.max(0, -speedOffset) * 0.03);
+
+                // Kombo süresi
+                if (comboTimer > 0) {
+                    comboTimer -= dt;
+                    if (comboTimer <= 0) {
+                        comboCount = 0;
+                        document.getElementById('comboBadge').classList.add('hidden');
+                    }
+                }
 
                 // Şerit geçişi ve araba yatma/süspansiyon efekti
                 const prevX = currentLaneX;
@@ -1353,8 +1666,34 @@
 
                 playerWheels.forEach(w => { w.rotation.x -= roadSpeed * 0.55 * dt; });
 
-                // Kamera yumuşak takibi
-                camera.position.x += (playerCar.position.x * 0.48 - camera.position.x) * 0.08;
+                // Egzoz dumanı ve tekerlek kar tozu parçacıkları
+                particleTimer -= dt;
+                if (particleTimer <= 0) {
+                    particleTimer = gasHeld ? 0.05 : 0.09;
+                    spawnParticle(
+                        playerCar.position.x - 0.65, 0.45, playerCar.position.z + 2.35,
+                        gasHeld ? 0xd6d3d1 : 0xa8a29e,
+                        (Math.random() - 0.5) * 0.4, 0.8 + Math.random() * 0.5, 4.5,
+                        0.45, 0.75
+                    );
+                    if (st.snowIntensity > 0.25) {
+                        [-1.12, 1.12].forEach(sideX => {
+                            spawnParticle(
+                                playerCar.position.x + sideX, 0.14, playerCar.position.z + 1.45,
+                                0xf8fafc,
+                                (Math.random() - 0.5) * 1.2, 1.1 + Math.random() * 0.7, 5.2,
+                                0.35, 0.65
+                            );
+                        });
+                    }
+                }
+
+                // Kamera yumuşak takibi + çarpışma sarsıntısı
+                const shakeX = cameraShake > 0 ? (Math.random() - 0.5) * cameraShake : 0;
+                const shakeY = cameraShake > 0 ? (Math.random() - 0.5) * cameraShake : 0;
+                cameraShake = Math.max(0, cameraShake - dt * 2.4);
+                camera.position.x += (playerCar.position.x * 0.48 - camera.position.x) * 0.08 + shakeX;
+                camera.position.y = 5.2 + shakeY;
                 camera.lookAt(playerCar.position.x * 0.25, 1.3, -12);
 
                 // Yol şeritleri akışı
@@ -1363,7 +1702,13 @@
                     if (r.position.z > 18) r.position.z -= 126;
                 });
 
-                // Yol kenarı objeleri (Ağaç, kaya, Seymen, Ankara evi)
+                // Kilometre taşları akışı
+                milestones.forEach(ms => {
+                    ms.position.z += roadSpeed * dt;
+                    if (ms.position.z > 16) ms.position.z -= 120;
+                });
+
+                // Yol kenarı objeleri
                 roadsideProps.forEach(p => {
                     p.mesh.position.z += roadSpeed * dt;
                     if (p.mesh.position.z > 16) p.mesh.position.z -= PROP_COUNT * 5.2;
@@ -1391,14 +1736,14 @@
                 // 3D obje/engel üretimi
                 spawnTimer -= dt;
                 if (spawnTimer <= 0 && pct < 99.2) {
-                    spawnTimer = Math.max(0.82, 1.32 - currentStageIndex * 0.08);
+                    spawnTimer = Math.max(0.75, 1.32 - currentStageIndex * 0.08 - Math.max(0, speedOffset) * 0.015);
                     const lane = [-1, 0, 1][Math.floor(Math.random() * 3)];
                     const roll = Math.random();
                     let type = 'rock';
-                    if (roll < 0.24) type = 'telegram';
-                    else if (roll < 0.50) type = 'fuel';
-                    else if (roll < 0.58 && !hasShield) type = 'shield';
-                    else if (roll < 0.79) type = 'rock';
+                    if (roll < 0.25) type = 'telegram';
+                    else if (roll < 0.51) type = 'fuel';
+                    else if (roll < 0.59 && !hasShield) type = 'shield';
+                    else if (roll < 0.80) type = 'rock';
                     else type = 'snowdrift';
 
                     const mesh = createEntityMesh(type);
@@ -1419,28 +1764,53 @@
                     const dz = Math.abs(playerCar.position.z - ent.mesh.position.z);
 
                     if (dx < 1.65 && dz < 2.25) {
+                        const bx = ent.mesh.position.x;
+                        const bz = ent.mesh.position.z;
+
+                        if (ent.type === 'telegram' || ent.type === 'fuel' || ent.type === 'shield') {
+                            comboCount++;
+                            comboTimer = 5.5;
+                            const badge = document.getElementById('comboBadge');
+                            badge.textContent = `x${comboCount}`;
+                            badge.classList.toggle('hidden', comboCount < 2);
+                        }
+
                         if (ent.type === 'telegram') {
-                            score += 50;
+                            const pts = 50 * Math.max(1, comboCount);
+                            score += pts;
                             showTelegramToast(TELEGRAM_NOTES[telegramCount % TELEGRAM_NOTES.length]);
+                            showComboPop(`+${pts}${comboCount >= 2 ? ` x${comboCount}!` : ''}`, 'text-amber-300');
+                            spawnBurst(bx, 1.1, bz, 0xfbbf24, 14);
                             telegramCount++;
                             audioEngine.playSfx(660, 0.18, 'triangle', 0.18);
                         } else if (ent.type === 'fuel') {
                             fuel = Math.min(100, fuel + 26);
-                            score += 20;
+                            const pts = 20 * Math.max(1, comboCount);
+                            score += pts;
+                            showComboPop(`+%26 Yakıt`, 'text-emerald-300');
+                            spawnBurst(bx, 0.9, bz, 0x34d399, 12);
                             audioEngine.playSfx(520, 0.16, 'sine', 0.18);
                         } else if (ent.type === 'shield') {
                             hasShield = true;
                             shieldSphere.visible = true;
                             document.getElementById('shieldBadge').classList.remove('hidden');
+                            showComboPop(`Kalkan Aktif!`, 'text-rose-300');
+                            spawnBurst(bx, 1.2, bz, 0xef4444, 16);
                             audioEngine.playSfx(740, 0.22, 'triangle', 0.18);
                         } else {
+                            comboCount = 0;
+                            comboTimer = 0;
+                            document.getElementById('comboBadge').classList.add('hidden');
                             if (hasShield) {
                                 hasShield = false;
                                 shieldSphere.visible = false;
                                 document.getElementById('shieldBadge').classList.add('hidden');
+                                spawnBurst(bx, 0.9, bz, 0xfef3c7, 14);
                                 audioEngine.playSfx(280, 0.2, 'sawtooth', 0.18);
                             } else {
                                 fuel = Math.max(0, fuel - 14);
+                                triggerDamageEffect();
+                                spawnBurst(bx, 0.8, bz, ent.type === 'rock' ? 0x78716c : 0xffffff, 14);
                                 audioEngine.playSfx(140, 0.24, 'sawtooth', 0.22);
                             }
                         }
@@ -1455,9 +1825,11 @@
                     }
                 }
             } else if (gameState === 'START') {
-                // Başlangıçta sinematik kamera dönüşü
+                // Başlangıçta sinematik kamera dönüşü + dönen tekerlekler
                 camera.position.x = Math.sin(timestamp * 0.0004) * 3.8;
+                camera.position.y = 4.6 + Math.sin(timestamp * 0.0006) * 0.35;
                 camera.lookAt(0, 1.4, -10);
+                playerWheels.forEach(w => { w.rotation.x -= 6 * dt; });
             }
 
             renderer.render(scene, camera);
@@ -1478,9 +1850,33 @@
         document.getElementById('btnLeft').addEventListener('pointerdown', (e) => { e.stopPropagation(); steer(-1); });
         document.getElementById('btnRight').addEventListener('pointerdown', (e) => { e.stopPropagation(); steer(1); });
 
+        // Mobil Gaz / Fren / Korna butonları
+        const btnGas = document.getElementById('btnGas');
+        const btnBrake = document.getElementById('btnBrake');
+        const setGas = (val) => { gasHeld = val; btnGas.classList.toggle('active-hold', val); };
+        const setBrake = (val) => { brakeHeld = val; btnBrake.classList.toggle('active-hold', val); };
+        btnGas.addEventListener('pointerdown', (e) => { e.stopPropagation(); setGas(true); });
+        btnGas.addEventListener('pointerup', () => setGas(false));
+        btnGas.addEventListener('pointerleave', () => setGas(false));
+        btnBrake.addEventListener('pointerdown', (e) => { e.stopPropagation(); setBrake(true); });
+        btnBrake.addEventListener('pointerup', () => setBrake(false));
+        btnBrake.addEventListener('pointerleave', () => setBrake(false));
+
+        document.getElementById('btnHornMobile').addEventListener('pointerdown', (e) => { e.stopPropagation(); audioEngine.playHorn(); });
+        document.getElementById('hornHudBtn').onclick = () => audioEngine.playHorn();
+        document.getElementById('headlightHudBtn').onclick = toggleHeadlights;
+
         window.addEventListener('keydown', (e) => {
             if (e.code === 'ArrowLeft' || e.code === 'KeyA') steer(-1);
             if (e.code === 'ArrowRight' || e.code === 'KeyD') steer(1);
+            if (e.code === 'ArrowUp' || e.code === 'KeyW') setGas(true);
+            if (e.code === 'ArrowDown' || e.code === 'KeyS') setBrake(true);
+            if (e.code === 'Space') { e.preventDefault(); audioEngine.playHorn(); }
+            if (e.code === 'KeyF') toggleHeadlights();
+        });
+        window.addEventListener('keyup', (e) => {
+            if (e.code === 'ArrowUp' || e.code === 'KeyW') setGas(false);
+            if (e.code === 'ArrowDown' || e.code === 'KeyS') setBrake(false);
         });
 
         function updateMp3UI() {
