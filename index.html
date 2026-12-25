@@ -100,6 +100,38 @@
             animation: popFloat 0.95s ease-out forwards;
             text-shadow: 0 3px 12px rgba(0,0,0,0.85);
         }
+        /* Başarım / Rozet bildirimi animasyonu */
+        @keyframes badgeSlideDown {
+            0% { transform: translate(-50%, -120%); opacity: 0; }
+            15% { transform: translate(-50%, 0); opacity: 1; }
+            85% { transform: translate(-50%, 0); opacity: 1; }
+            100% { transform: translate(-50%, -120%); opacity: 0; }
+        }
+        .achievement-toast {
+            position: fixed;
+            top: max(1rem, env(safe-area-inset-top));
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 50;
+            pointer-events: none;
+            animation: badgeSlideDown 3.6s ease-in-out forwards;
+        }
+        /* Elmadağ hafif tipi / rüzgâr çizgileri */
+        #blizzardOverlay {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 7;
+            opacity: 0;
+            transition: opacity 0.8s ease;
+            background: repeating-linear-gradient(
+                105deg,
+                transparent 0px,
+                transparent 90px,
+                rgba(255, 255, 255, 0.08) 92px,
+                transparent 95px
+            );
+        }
         input[type="range"] {
             -webkit-appearance: none;
             appearance: none;
@@ -123,6 +155,10 @@
 
     <canvas id="gameCanvas"></canvas>
     <div id="damageVignette"></div>
+    <div id="blizzardOverlay"></div>
+
+    <!-- Başarım / Rozet Bildirimi Alanı -->
+    <div id="achievementContainer"></div>
 
     <!-- Oyun İçi Üst & Alt Arayüz -->
     <div class="ui-layer">
@@ -176,11 +212,20 @@
             <div class="grid grid-cols-12 gap-2 items-center bg-stone-950/80 border border-white/15 rounded-xl px-3 py-1.5">
                 <div class="col-span-7 flex flex-col gap-1">
                     <div class="flex justify-between text-[10px] font-bold text-stone-300">
-                        <span>⏱️ Kalan: <span id="timeLeftText" class="text-amber-300">03:00:00</span></span>
+                        <span>⏱️ Kalan: <span id="timeLeftText" class="text-amber-300">00:20:00</span></span>
+                        <span id="kmDisplay" class="text-sky-300">0.0 / 450.0 km</span>
                         <span id="progressText">%0.0</span>
                     </div>
                     <div class="w-full h-2 bg-stone-800 rounded-full overflow-hidden">
                         <div id="progressBar" class="h-full bg-gradient-to-r from-amber-500 to-rose-500 transition-all duration-150" style="width: 0%"></div>
+                    </div>
+                    <!-- Mini Yol Haritası Durak Noktaları -->
+                    <div class="flex justify-between items-center text-[8px] sm:text-[9px] font-bold text-stone-400 px-0.5 pt-0.5">
+                        <span id="stopSivas" class="text-amber-300">● Sivas</span>
+                        <span id="stopKayseri">● Kayseri</span>
+                        <span id="stopKirsehir">● Kırşehir</span>
+                        <span id="stopElmadag">● Elmadağ</span>
+                        <span id="stopAnkara">★ Ankara</span>
                     </div>
                 </div>
                 <div class="col-span-5 flex flex-col gap-1 border-l border-white/10 pl-2">
@@ -190,6 +235,10 @@
                     </div>
                     <div class="w-full h-2 bg-stone-800 rounded-full overflow-hidden">
                         <div id="fuelBar" class="h-full bg-emerald-500 transition-all duration-150" style="width: 100%"></div>
+                    </div>
+                    <div class="flex justify-between items-center text-[9px] font-bold text-stone-400 pt-0.5">
+                        <span id="teaBuffBadge" class="hidden text-amber-300">☕ Çay Bereketi!</span>
+                        <span id="weatherBadge" class="ml-auto text-sky-200">❄️ Karlı Bozkır</span>
                     </div>
                 </div>
             </div>
@@ -268,19 +317,19 @@
             <!-- Etap Özeti -->
             <div class="bg-stone-900/80 border border-white/10 rounded-2xl p-3 mb-4 text-left text-xs space-y-1.5">
                 <div class="flex items-center justify-between">
-                    <span class="text-amber-300 font-bold">1. Sivas – Kayseri (00:00 – 00:45)</span>
+                    <span class="text-amber-300 font-bold">1. Sivas – Kayseri (00:00 – 05:00)</span>
                     <span class="text-stone-400">Karlı Bozkır</span>
                 </div>
                 <div class="flex items-center justify-between">
-                    <span class="text-amber-300 font-bold">2. Kırşehir – Kaman (00:45 – 01:30)</span>
+                    <span class="text-amber-300 font-bold">2. Kırşehir – Kaman (05:00 – 10:00)</span>
                     <span class="text-stone-400">Step Yolu</span>
                 </div>
                 <div class="flex items-center justify-between">
-                    <span class="text-amber-300 font-bold">3. Elmadağ Geçidi (01:30 – 02:18)</span>
+                    <span class="text-amber-300 font-bold">3. Elmadağ Geçidi (10:00 – 15:12)</span>
                     <span class="text-stone-400">Buzlu Geçit</span>
                 </div>
                 <div class="flex items-center justify-between">
-                    <span class="text-rose-400 font-bold">4. Dikmen – Ankara (02:18 – 03:00)</span>
+                    <span class="text-rose-400 font-bold">4. Dikmen – Ankara (15:12 – 20:00)</span>
                     <span class="text-stone-400">Seymen Karşılaması</span>
                 </div>
             </div>
@@ -294,10 +343,10 @@
             <!-- Aktif Oyun Butonları -->
             <div id="unlockedActionBox" class="space-y-2.5">
                 <button id="resumeBtn" class="hidden interactive w-full py-3 px-6 rounded-2xl bg-emerald-600 hover:bg-emerald-500 border-2 border-white text-white font-extrabold text-base sm:text-lg tracking-wide uppercase cursor-pointer">
-                    Kaldığın Yerden Devam Et (<span id="savedTimeInfo">03:00:00</span>)
+                    Kaldığın Yerden Devam Et (<span id="savedTimeInfo">00:20:00</span>)
                 </button>
                 <button id="startBtn" class="interactive btn-gold w-full py-3.5 px-6 rounded-2xl text-stone-950 font-extrabold text-lg sm:text-xl tracking-wider uppercase cursor-pointer">
-                    Yeni Yolculuğa Başla (3 Saat)
+                    Yeni Yolculuğa Başla (20 Dk)
                 </button>
             </div>
         </div>
@@ -408,12 +457,12 @@
                 27 ARALIK 1919: ANKARA'YA VARIŞ!
             </h2>
             <p id="endDesc" class="text-xs sm:text-sm text-stone-300 mb-5 leading-relaxed">
-                3 saatlik zorlu kış yolculuğunun ardından Ankara'nın tarihi binaları önünde Seymenlerin ve binlerce Ankaralının coşkulu selamıyla karşılandınız!
+                Zorlu kış yolculuğunun ardından Ankara'nın tarihi binaları önünde Seymenlerin ve binlerce Ankaralının coşkulu selamıyla karşılandınız!
             </p>
             <div class="bg-stone-900/85 border border-white/15 rounded-2xl p-4 mb-5 space-y-2 text-sm">
                 <div class="flex justify-between">
                     <span class="text-stone-400">Geçen Süre</span>
-                    <span id="finalElapsed" class="font-bold text-amber-300">03:00:00</span>
+                    <span id="finalElapsed" class="font-bold text-amber-300">00:20:00</span>
                 </div>
                 <div class="flex justify-between">
                     <span class="text-stone-400">Toplam Skor</span>
@@ -434,7 +483,7 @@
         // ============================================================
         // 1. OYUN VERİLERİ, ETAPLAR, TELGRAFLAR VE SORULAR
         // ============================================================
-        const TOTAL_DURATION_SECONDS = 3 * 60 * 60; // 3 Saat (10.800 sn)
+        const TOTAL_DURATION_SECONDS = 20 * 60; // Ortalama 20 Dakika (1.200 sn)
 
         const STAGES = [
             {
@@ -698,6 +747,7 @@
         let ankaraHorizonGroup, flagMesh;
         let mountainGroup;
         let milestones = [];
+        let ankaraArches = [];
         let roadsideProps = [];
         let entities = [];
         let particles = []; // 3D parçacıklar (egzoz, kar tozu, kıvılcım)
@@ -707,6 +757,7 @@
         const ROAD_WIDTH = 10.6;
         const PROP_COUNT = 22;
         const SNOW_COUNT = 950;
+        const TOTAL_KM = 450.0;
 
         // Oyun durum değişkenleri
         let gameState = 'START';
@@ -723,13 +774,34 @@
         let currentLaneX = 0;
         let spawnTimer = 0.6;
 
-        // Yeni mekanikler: Hız, Gaz/Fren, Kombo, Kamera Sarsıntısı
+        // Yeni mekanikler: Hız, Gaz/Fren, Kombo, Çay Bonusu, Başarımlar
         let speedOffset = 0; // -10 (fren) ile +16 (gaz) arası
         let gasHeld = false;
         let brakeHeld = false;
         let comboCount = 0;
         let comboTimer = 0;
         let cameraShake = 0;
+        let teaBuffTimer = 0;
+        let unlockedAchievements = {};
+
+        function unlockAchievement(id, icon, title, desc) {
+            if (unlockedAchievements[id]) return;
+            unlockedAchievements[id] = true;
+            const container = document.getElementById('achievementContainer');
+            const toast = document.createElement('div');
+            toast.className = 'achievement-toast bg-gradient-to-r from-amber-950/95 via-stone-900/95 to-amber-950/95 border-2 border-amber-400 rounded-2xl px-4 py-2.5 shadow-2xl flex items-center gap-3 max-w-xs sm:max-w-sm';
+            toast.innerHTML = `
+                <div class="text-2xl sm:text-3xl">${icon}</div>
+                <div class="text-left">
+                    <div class="text-[10px] font-black uppercase tracking-widest text-amber-400">Başarım Kazanıldı!</div>
+                    <div class="text-xs sm:text-sm font-extrabold text-white leading-tight">${title}</div>
+                    <div class="text-[10px] text-stone-300 leading-tight">${desc}</div>
+                </div>
+            `;
+            container.appendChild(toast);
+            audioEngine.playSfx(880, 0.28, 'triangle', 0.2);
+            setTimeout(() => toast.remove(), 3700);
+        }
 
         function createPlateTexture(text) {
             const c = document.createElement('canvas');
@@ -995,6 +1067,57 @@
                 g.position.set(side * 6.0, 0, -90 + i * 20);
                 scene.add(g);
                 milestones.push(g);
+            }
+        }
+
+        // 4. Etap: "ANKARA'YA HOŞ GELDİNİZ" Karşılama Kemerleri & Meşaleler
+        function createBannerTexture(text) {
+            const c = document.createElement('canvas');
+            c.width = 512;
+            c.height = 96;
+            const g = c.getContext('2d');
+            g.fillStyle = '#991b1b';
+            g.fillRect(0, 0, 512, 96);
+            g.strokeStyle = '#fef3c7';
+            g.lineWidth = 6;
+            g.strokeRect(4, 4, 504, 88);
+            g.fillStyle = '#ffffff';
+            g.font = 'bold 34px Cinzel, serif';
+            g.textAlign = 'center';
+            g.textBaseline = 'middle';
+            g.fillText(text, 256, 50);
+            return new THREE.CanvasTexture(c);
+        }
+
+        function buildAnkaraArches() {
+            const bannerTex = createBannerTexture("ANKARA'YA HOŞ GELDİNİZ");
+            const poleMat = new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.85 });
+            const flameMat = new THREE.MeshBasicMaterial({ color: 0xfbbf24 });
+            const bannerMat = new THREE.MeshBasicMaterial({ map: bannerTex, side: THREE.DoubleSide });
+
+            for (let i = 0; i < 3; i++) {
+                const g = new THREE.Group();
+                const leftPole = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.22, 7.2, 8), poleMat);
+                leftPole.position.set(-5.8, 3.6, 0);
+                const rightPole = leftPole.clone();
+                rightPole.position.x = 5.8;
+                g.add(leftPole, rightPole);
+
+                const banner = new THREE.Mesh(new THREE.PlaneGeometry(11.4, 1.55), bannerMat);
+                banner.position.set(0, 6.2, 0);
+                g.add(banner);
+
+                // Meşale ışıkları
+                [-5.8, 5.8].forEach(x => {
+                    const torch = new THREE.Mesh(new THREE.SphereGeometry(0.28, 8, 8), flameMat);
+                    torch.position.set(x, 7.4, 0);
+                    g.add(torch);
+                });
+
+                g.position.set(0, 0, -90 + i * 38);
+                g.visible = false;
+                scene.add(g);
+                ankaraArches.push(g);
             }
         }
 
@@ -1281,6 +1404,7 @@
 
             buildMountains();
             buildMilestones();
+            buildAnkaraArches();
             buildAnkaraHorizon();
             populateRoadsideProps();
 
@@ -1302,8 +1426,48 @@
             edgeMatL.color.setHex(st.edgeColor);
             if (mountainMat) mountainMat.color.setHex(st.mountainColor);
             ankaraHorizonGroup.visible = (st.id === 'dikmen');
+            ankaraArches.forEach(a => { a.visible = (st.id === 'dikmen'); });
             snowPoints.material.opacity = Math.max(0.1, st.snowIntensity);
+
+            // Elmadağ tipi overlay ve hava rozeti
+            const bliz = document.getElementById('blizzardOverlay');
+            const wBadge = document.getElementById('weatherBadge');
+            if (st.id === 'elmadag') {
+                bliz.style.opacity = '1';
+                wBadge.textContent = '🌨️ Hafif Tipi';
+            } else if (st.id === 'dikmen') {
+                bliz.style.opacity = '0';
+                wBadge.textContent = '🌅 Gün Batımı';
+            } else if (st.id === 'kirsehir') {
+                bliz.style.opacity = '0';
+                wBadge.textContent = '💨 Soğuk Step';
+            } else {
+                bliz.style.opacity = '0';
+                wBadge.textContent = '❄️ Karlı Bozkır';
+            }
             populateRoadsideProps();
+        }
+
+        // Dinamik Alacakaranlık / Gün Batımı Işıklandırması
+        function updateDynamicLighting(pct) {
+            const t = Math.min(1, Math.max(0, pct / 100));
+            const sunAngle = t * Math.PI * 0.85;
+            dirLight.position.set(16 - t * 28, Math.max(9, 28 * Math.sin(0.35 + sunAngle * 0.7)), 14);
+            if (t >= 0.76) {
+                // Ankara gün batımı altın/kızıl ışık
+                dirLight.color.setHex(0xfb923c);
+                dirLight.intensity = 1.15;
+                hemiLight.intensity = 0.65;
+            } else if (t >= 0.50) {
+                // Elmadağ soğuk kış mavisi
+                dirLight.color.setHex(0xbae6fd);
+                dirLight.intensity = 0.82;
+                hemiLight.intensity = 0.68;
+            } else {
+                dirLight.color.setHex(0xfff5e6);
+                dirLight.intensity = 1.05;
+                hemiLight.intensity = 0.8;
+            }
         }
 
         function createEntityMesh(type) {
@@ -1365,6 +1529,33 @@
                 );
                 core.position.y = 1.15;
                 g.add(core);
+            } else if (type === 'tea') {
+                // Sıcak Çay / Mola objesi (buharı tüten ince belli bardak/termos)
+                const saucer = new THREE.Mesh(
+                    new THREE.CylinderGeometry(0.68, 0.52, 0.12, 16),
+                    new THREE.MeshStandardMaterial({ color: 0xfef3c7, roughness: 0.4 })
+                );
+                saucer.position.y = 0.55;
+                g.add(saucer);
+                const cup = new THREE.Mesh(
+                    new THREE.CylinderGeometry(0.38, 0.28, 0.82, 16),
+                    new THREE.MeshStandardMaterial({ color: 0xb45309, emissive: 0x9a3412, emissiveIntensity: 0.45, transparent: true, opacity: 0.92 })
+                );
+                cup.position.y = 1.0;
+                g.add(cup);
+                const rim = new THREE.Mesh(
+                    new THREE.TorusGeometry(0.38, 0.04, 8, 16),
+                    new THREE.MeshBasicMaterial({ color: 0xfef08a })
+                );
+                rim.rotation.x = Math.PI / 2;
+                rim.position.y = 1.4;
+                g.add(rim);
+                const steam = new THREE.Mesh(
+                    new THREE.SphereGeometry(0.2, 8, 8),
+                    new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.55 })
+                );
+                steam.position.y = 1.72;
+                g.add(steam);
             }
             return g;
         }
@@ -1474,6 +1665,7 @@
 
                 if (idx === 3) {
                     showTelegramToast("27 Aralık 1919: Ankara göründü! Seymenler Dikmen Sırtları'nda karşılıyor!");
+                    unlockAchievement('elmadag_pass', '🏔️', 'Elmadağ Fatihi', "Buzlu Elmadağ geçidini başarıyla aştın!");
                 }
                 if (idx > 0 && idx <= QUIZ_QUESTIONS.length && !quizzesShown[idx - 1]) {
                     quizzesShown[idx - 1] = true;
@@ -1503,13 +1695,17 @@
             comboCount = 0;
             comboTimer = 0;
             cameraShake = 0;
+            teaBuffTimer = 0;
+            unlockedAchievements = {};
             spawnTimer = 0.6;
             shieldSphere.visible = false;
             document.getElementById('shieldBadge').classList.add('hidden');
             document.getElementById('comboBadge').classList.add('hidden');
+            document.getElementById('teaBuffBadge').classList.add('hidden');
             document.getElementById('stageLabel').textContent = STAGES[0].label;
             document.getElementById('stageName').textContent = STAGES[0].name;
             document.getElementById('timeLeftText').textContent = formatSeconds(TOTAL_DURATION_SECONDS);
+            document.getElementById('kmDisplay').textContent = `0.0 / ${TOTAL_KM.toFixed(1)} km`;
             applyStageAtmosphere(0);
         }
 
@@ -1555,12 +1751,12 @@
             if (isVictory) {
                 document.getElementById('endIcon').textContent = '🇹🇷';
                 document.getElementById('endTitle').textContent = "27 ARALIK 1919: ANKARA'YA VARIŞ!";
-                document.getElementById('endDesc').textContent = "Tam 3 saatlik tarihi yolculuğun ardından Ankara'nın tarihi binaları önünde Seymenlerin ve binlerce Ankaralının coşkulu selamıyla karşılandınız! Hoş geldiniz Paşam!";
+                document.getElementById('endDesc').textContent = "20 dakikalık tarihi yolculuğun ardından Ankara'nın tarihi binaları önünde Seymenlerin ve binlerce Ankaralının coşkulu selamıyla karşılandınız! Hoş geldiniz Paşam!";
                 audioEngine.playSfx(880, 0.4, 'triangle', 0.22);
             } else {
                 document.getElementById('endIcon').textContent = '⛽';
                 document.getElementById('endTitle').textContent = "KONVOY YAKITI TÜKENDİ";
-                document.getElementById('endDesc').textContent = "Zorlu kış şartlarında yakıt tükendi. Yoldaki yakıt bidonlarını toplayarak 3 saatlik yolculuğu tamamlamayı tekrar dene!";
+                document.getElementById('endDesc').textContent = "Zorlu kış şartlarında yakıt tükendi. Yoldaki yakıt bidonlarını toplayarak 20 dakikalık yolculuğu tamamlamayı tekrar dene!";
                 audioEngine.playSfx(160, 0.35, 'sawtooth', 0.2);
             }
             document.getElementById('endScreen').classList.remove('hidden');
@@ -1580,11 +1776,13 @@
 
             const st = STAGES[currentStageIndex];
 
-            // 3D Kar yağışı animasyonu
+            // 3D Kar yağışı animasyonu (Elmadağ'da rüzgâr/tipi etkisi)
+            const windSpeed = (st.id === 'elmadag') ? 9.5 : 0.6;
             const posArr = snowGeo.attributes.position.array;
             for (let i = 0; i < SNOW_COUNT; i++) {
-                posArr[i * 3 + 1] -= (3.2 + st.snowIntensity * 4.5) * dt;
-                posArr[i * 3] += Math.sin(timestamp * 0.001 + i) * 0.6 * dt;
+                posArr[i * 3 + 1] -= (3.2 + st.snowIntensity * 5.2) * dt;
+                posArr[i * 3] += (st.id === 'elmadag' ? windSpeed : Math.sin(timestamp * 0.001 + i) * windSpeed) * dt;
+                if (posArr[i * 3] > 24) posArr[i * 3] = -24;
                 if (posArr[i * 3 + 1] < 0) {
                     posArr[i * 3 + 1] = 17;
                     posArr[i * 3] = (Math.random() - 0.5) * 48;
@@ -1634,10 +1832,15 @@
                 saveTimer += dt;
                 if (saveTimer >= 5) { saveTimer = 0; saveProgress(); }
 
-                // Gaz / Fren hız ayarı
+                // Gaz / Fren hız ayarı (+ Çay bereketi bonusu)
+                if (teaBuffTimer > 0) {
+                    teaBuffTimer -= dt;
+                    if (teaBuffTimer <= 0) document.getElementById('teaBuffBadge').classList.add('hidden');
+                }
                 const targetOffset = gasHeld ? 16 : (brakeHeld ? -10 : 0);
                 speedOffset += (targetOffset - speedOffset) * Math.min(1, 5.5 * dt);
-                const roadSpeed = Math.max(12, 24 + currentStageIndex * 3.5 + speedOffset);
+                const teaBonusSpeed = teaBuffTimer > 0 ? 5.5 : 0;
+                const roadSpeed = Math.max(12, 24 + currentStageIndex * 3.5 + speedOffset + teaBonusSpeed);
                 const kmh = Math.round(roadSpeed * 1.75);
                 document.getElementById('speedDisplay').innerHTML = `${kmh} <span class="text-[10px] font-bold text-stone-400">km/s</span>`;
 
@@ -1708,6 +1911,13 @@
                     if (ms.position.z > 16) ms.position.z -= 120;
                 });
 
+                // Ankara karşılama kemerleri akışı
+                ankaraArches.forEach(ar => {
+                    if (!ar.visible) return;
+                    ar.position.z += roadSpeed * dt;
+                    if (ar.position.z > 16) ar.position.z -= 114;
+                });
+
                 // Yol kenarı objeleri
                 roadsideProps.forEach(p => {
                     p.mesh.position.z += roadSpeed * dt;
@@ -1717,17 +1927,26 @@
                     }
                 });
 
-                // HUD güncelleme
+                // HUD güncelleme + Mini Yol Haritası & Kilometre Sayacı
                 const pct = Math.min(100, (elapsedSeconds / TOTAL_DURATION_SECONDS) * 100);
                 const remaining = Math.max(0, TOTAL_DURATION_SECONDS - elapsedSeconds);
+                const currentKm = (pct / 100) * TOTAL_KM;
                 document.getElementById('progressBar').style.width = `${pct.toFixed(2)}%`;
                 document.getElementById('progressText').textContent = `%${pct.toFixed(1)}`;
+                document.getElementById('kmDisplay').textContent = `${currentKm.toFixed(1)} / ${TOTAL_KM.toFixed(1)} km`;
                 document.getElementById('timeLeftText').textContent = formatSeconds(remaining);
                 document.getElementById('scoreDisplay').textContent = Math.floor(score);
                 const clampedFuel = Math.max(0, Math.ceil(fuel));
                 document.getElementById('fuelBar').style.width = `${clampedFuel}%`;
                 document.getElementById('fuelText').textContent = `%${clampedFuel}`;
 
+                // Mini harita durak renkleri
+                document.getElementById('stopKayseri').className = pct >= 12 ? 'text-amber-300' : '';
+                document.getElementById('stopKirsehir').className = pct >= 25 ? 'text-amber-300' : '';
+                document.getElementById('stopElmadag').className = pct >= 50 ? 'text-sky-300' : '';
+                document.getElementById('stopAnkara').className = pct >= 76 ? 'text-rose-400' : '';
+
+                updateDynamicLighting(pct);
                 updateStageByProgress(pct);
 
                 if (elapsedSeconds >= TOTAL_DURATION_SECONDS) { finishGame(true); }
@@ -1740,10 +1959,11 @@
                     const lane = [-1, 0, 1][Math.floor(Math.random() * 3)];
                     const roll = Math.random();
                     let type = 'rock';
-                    if (roll < 0.25) type = 'telegram';
-                    else if (roll < 0.51) type = 'fuel';
-                    else if (roll < 0.59 && !hasShield) type = 'shield';
-                    else if (roll < 0.80) type = 'rock';
+                    if (roll < 0.22) type = 'telegram';
+                    else if (roll < 0.44) type = 'fuel';
+                    else if (roll < 0.56) type = 'tea';
+                    else if (roll < 0.63 && !hasShield) type = 'shield';
+                    else if (roll < 0.82) type = 'rock';
                     else type = 'snowdrift';
 
                     const mesh = createEntityMesh(type);
@@ -1756,7 +1976,7 @@
                 for (let i = entities.length - 1; i >= 0; i--) {
                     const ent = entities[i];
                     ent.mesh.position.z += roadSpeed * dt;
-                    if (ent.type === 'telegram' || ent.type === 'shield' || ent.type === 'fuel') {
+                    if (ent.type === 'telegram' || ent.type === 'shield' || ent.type === 'fuel' || ent.type === 'tea') {
                         ent.mesh.rotation.y += 2.2 * dt;
                     }
 
@@ -1767,12 +1987,15 @@
                         const bx = ent.mesh.position.x;
                         const bz = ent.mesh.position.z;
 
-                        if (ent.type === 'telegram' || ent.type === 'fuel' || ent.type === 'shield') {
+                        if (ent.type === 'telegram' || ent.type === 'fuel' || ent.type === 'shield' || ent.type === 'tea') {
                             comboCount++;
                             comboTimer = 5.5;
                             const badge = document.getElementById('comboBadge');
                             badge.textContent = `x${comboCount}`;
                             badge.classList.toggle('hidden', comboCount < 2);
+                            if (comboCount === 5) {
+                                unlockAchievement('combo5', '🔥', 'Usta Şoför', "Üst üste 5 obje toplayarak x5 kombo yaptın!");
+                            }
                         }
 
                         if (ent.type === 'telegram') {
@@ -1782,7 +2005,18 @@
                             showComboPop(`+${pts}${comboCount >= 2 ? ` x${comboCount}!` : ''}`, 'text-amber-300');
                             spawnBurst(bx, 1.1, bz, 0xfbbf24, 14);
                             telegramCount++;
+                            if (telegramCount === 1) {
+                                unlockAchievement('first_telegram', '📜', 'Haberci', 'İlk tarihi telgrafı topladın!');
+                            }
                             audioEngine.playSfx(660, 0.18, 'triangle', 0.18);
+                        } else if (ent.type === 'tea') {
+                            fuel = Math.min(100, fuel + 15);
+                            score += 40 * Math.max(1, comboCount);
+                            teaBuffTimer = 4.0;
+                            document.getElementById('teaBuffBadge').classList.remove('hidden');
+                            showComboPop(`☕ +%15 Yakıt & Hız!`, 'text-amber-200');
+                            spawnBurst(bx, 1.0, bz, 0xfef08a, 14);
+                            audioEngine.playSfx(700, 0.2, 'sine', 0.18);
                         } else if (ent.type === 'fuel') {
                             fuel = Math.min(100, fuel + 26);
                             const pts = 20 * Math.max(1, comboCount);
