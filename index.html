@@ -179,14 +179,19 @@
                         </div>
                     </div>
                     <!-- Hız Göstergesi (km/s) -->
-                    <div class="bg-stone-900/85 border border-sky-400/40 rounded-2xl px-2.5 sm:px-3 py-1.5 text-white shadow-lg">
-                        <span class="text-[10px] uppercase tracking-wider text-sky-300 font-bold block leading-none">Hız</span>
-                        <span id="speedDisplay" class="text-sm sm:text-lg font-extrabold text-sky-200 leading-tight">42 <span class="text-[10px] font-bold text-stone-400">km/s</span></span>
+                    <div class="hidden sm:block bg-stone-900/85 border border-emerald-500/40 rounded-2xl px-2.5 py-1.5 text-white shadow-lg">
+                        <span class="text-[10px] uppercase tracking-wider text-emerald-300 font-bold block leading-none">Hız</span>
+                        <span id="speedDisplay" class="text-sm sm:text-base font-extrabold text-emerald-300 leading-tight">42 <span class="text-[10px] font-bold text-stone-400">km/s</span></span>
                     </div>
                 </div>
-
-                <!-- Sağ: Korna, Far, MP3 Player, Ses ve Ayarlar -->
+                <!-- Sağ: Korna, Far, Kamera, Duraklat, MP3 Player, Ses ve Ayarlar -->
                 <div class="flex items-center gap-1 sm:gap-1.5">
+                    <button id="cameraHudBtn" class="interactive bg-stone-900/85 hover:bg-sky-900 border border-sky-400/50 text-sky-200 rounded-xl px-2 py-2 text-xs font-bold shadow-lg flex items-center gap-1 cursor-pointer" title="Kamera Açısı (C)">
+                        <span>🎥</span>
+                    </button>
+                    <button id="pauseHudBtn" class="interactive bg-stone-900/85 hover:bg-stone-700 border border-white/25 text-white rounded-xl px-2 py-2 text-xs font-bold shadow-lg flex items-center gap-1 cursor-pointer" title="Duraklat (P)">
+                        <span id="pauseIcon">⏸</span>
+                    </button>
                     <button id="hornHudBtn" class="interactive bg-stone-900/85 hover:bg-amber-900 border border-amber-400/50 text-amber-200 rounded-xl px-2.5 py-2 text-xs font-bold shadow-lg flex items-center gap-1 cursor-pointer" title="Korna (Space)">
                         <span>📯</span>
                         <span class="hidden md:inline">Korna</span>
@@ -335,17 +340,21 @@
             </div>
 
             <!-- Hızlı MP3 Çalar Açma Butonu -->
-            <button id="openMp3StartBtn" class="interactive w-full mb-3 py-2.5 px-4 rounded-xl bg-stone-800 hover:bg-stone-700 border border-amber-500/40 text-amber-200 font-bold text-xs sm:text-sm flex items-center justify-center gap-2 cursor-pointer">
+            <button id="openMp3StartBtn" class="interactive w-full mb-2 py-2.5 px-4 rounded-xl bg-stone-800 hover:bg-stone-700 border border-amber-500/40 text-amber-200 font-bold text-xs sm:text-sm flex items-center justify-center gap-2 cursor-pointer">
                 <span>📻</span>
                 <span>Dönem Gramofonu / MP3 Çalar (<span id="miniTrackName">Ankara Marşı</span>)</span>
             </button>
+            <div class="bg-stone-900/75 border border-amber-500/25 rounded-xl py-1.5 px-3 mb-3 text-xs font-bold text-amber-300 flex justify-between">
+                <span>🏆 En Yüksek Skor</span>
+                <span id="startHighScore">0</span>
+            </div>
 
             <!-- Aktif Oyun Butonları -->
-            <div id="unlockedActionBox" class="space-y-2.5">
-                <button id="resumeBtn" class="hidden interactive w-full py-3 px-6 rounded-2xl bg-emerald-600 hover:bg-emerald-500 border-2 border-white text-white font-extrabold text-base sm:text-lg tracking-wide uppercase cursor-pointer">
-                    Kaldığın Yerden Devam Et (<span id="savedTimeInfo">00:20:00</span>)
+            <div class="space-y-2.5">
+                <button id="resumeBtn" class="hidden interactive w-full py-3 px-6 rounded-2xl bg-emerald-600 hover:bg-emerald-500 border-2 border-white text-white font-extrabold text-sm sm:text-base tracking-wide uppercase cursor-pointer">
+                    Kaldığın Yerden Devam Et (<span id="savedTimeInfo">Kalan 00:20:00</span>)
                 </button>
-                <button id="startBtn" class="interactive btn-gold w-full py-3.5 px-6 rounded-2xl text-stone-950 font-extrabold text-lg sm:text-xl tracking-wider uppercase cursor-pointer">
+                <button id="startBtn" class="interactive btn-gold w-full py-3.5 px-6 rounded-2xl text-stone-950 font-extrabold text-base sm:text-lg tracking-wider uppercase cursor-pointer">
                     Yeni Yolculuğa Başla (20 Dk)
                 </button>
             </div>
@@ -435,7 +444,7 @@
             </div>
             <div class="space-y-4 text-sm">
                 <label class="flex items-center justify-between bg-stone-900/80 p-3 rounded-xl border border-white/10 cursor-pointer">
-                    <span>📱 Alt Kontrol Butonlarını Göster</span>
+                    <span>📱 Alt Yön Butonlarını Göster</span>
                     <input id="toggleMobileBtns" type="checkbox" checked class="interactive w-5 h-5 accent-amber-500">
                 </label>
                 <label class="flex items-center justify-between bg-stone-900/80 p-3 rounded-xl border border-white/10 cursor-pointer">
@@ -471,6 +480,10 @@
                 <div class="flex justify-between">
                     <span class="text-stone-400">Toplanan Telgraf</span>
                     <span id="finalTelegrams" class="font-bold text-stone-100">0 📜</span>
+                </div>
+                <div class="flex justify-between border-t border-white/10 pt-2">
+                    <span class="text-amber-300 font-bold">🏆 Rekor Skor</span>
+                    <span id="finalHighScore" class="font-extrabold text-amber-300">0</span>
                 </div>
             </div>
             <button id="restartBtn" class="interactive btn-gold w-full py-3.5 rounded-2xl text-stone-950 font-extrabold text-lg uppercase cursor-pointer">
@@ -740,7 +753,13 @@
         let hemiLight, dirLight;
         let terrainMat, roadMat, edgeMatL, mountainMat;
         let roadRuts = [];
+        let roadPebbles = [];
+        let roadCurveOffset = 0;
+        let targetCurve = 0;
+        let curveTimer = 0;
         let playerCar, playerWheels = [], shieldSphere, carPennantFlag;
+        let convoyCar;
+        let cameraMode = 0; // 0: Normal, 1: Yakın Takip, 2: Yüksek Kuşbakışı
         let headlightObjects = [];
         let headlightsOn = true;
         let snowPoints, snowGeo, snowPositions;
@@ -783,6 +802,8 @@
         let cameraShake = 0;
         let teaBuffTimer = 0;
         let unlockedAchievements = {};
+        let highScore = 0;
+        try { highScore = parseInt(localStorage.getItem('ankaraYoluHighScore') || '0', 10) || 0; } catch (e) {}
 
         function unlockAchievement(id, icon, title, desc) {
             if (unlockedAchievements[id]) return;
@@ -1384,6 +1405,22 @@
                 });
             }
 
+            // 1919 dönemi engebeli/taşlı yol için çakıl ve taş dokusu
+            const pebbleGeo = new THREE.DodecahedronGeometry(0.16, 0);
+            const pebbleMat = new THREE.MeshStandardMaterial({ color: 0x57534e, roughness: 0.95 });
+            for (let i = 0; i < 65; i++) {
+                const p = new THREE.Mesh(pebbleGeo, pebbleMat);
+                p.position.set(
+                    (Math.random() - 0.5) * (ROAD_WIDTH - 1.2),
+                    0.04,
+                    -Math.random() * 115 + 15
+                );
+                p.scale.set(0.7 + Math.random() * 1.4, 0.35 + Math.random() * 0.4, 0.7 + Math.random() * 1.4);
+                p.rotation.set(Math.random() * 2, Math.random() * 2, Math.random() * 2);
+                scene.add(p);
+                roadPebbles.push(p);
+            }
+
             snowGeo = new THREE.BufferGeometry();
             snowPositions = new Float32Array(SNOW_COUNT * 3);
             for (let i = 0; i < SNOW_COUNT; i++) {
@@ -1401,6 +1438,29 @@
             playerCar = buildPlayerCar();
             playerCar.position.set(0, 0, 2.6);
             scene.add(playerCar);
+
+            // Arkadan takip eden küçük konvoy aracı silüeti
+            convoyCar = new THREE.Group();
+            const cBody = new THREE.Mesh(
+                new THREE.BoxGeometry(1.9, 0.78, 3.6),
+                new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.6, metalness: 0.3 })
+            );
+            cBody.position.y = 0.85;
+            const cCab = new THREE.Mesh(
+                new THREE.BoxGeometry(1.65, 0.82, 1.75),
+                new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.7 })
+            );
+            cCab.position.set(0, 1.6, 0.45);
+            const cLampMat = new THREE.MeshBasicMaterial({ color: 0xfef08a });
+            [-0.6, 0.6].forEach(lx => {
+                const lp = new THREE.Mesh(new THREE.CircleGeometry(0.16, 10), cLampMat);
+                lp.rotation.y = Math.PI;
+                lp.position.set(lx, 0.92, -1.82);
+                convoyCar.add(lp);
+            });
+            convoyCar.add(cBody, cCab);
+            convoyCar.position.set(3.2, 0, 9.2);
+            scene.add(convoyCar);
 
             buildMountains();
             buildMilestones();
@@ -1745,13 +1805,20 @@
         function finishGame(isVictory) {
             gameState = 'ENDED';
             clearSavedProgress();
+            if (Math.floor(score) > highScore) {
+                highScore = Math.floor(score);
+                try { localStorage.setItem('ankaraYoluHighScore', String(highScore)); } catch (e) {}
+                unlockAchievement('new_record', '🏆', 'Yeni Rekor!', `En yüksek skorunu ${highScore} puana çıkardın!`);
+            }
             document.getElementById('finalElapsed').textContent = formatSeconds(elapsedSeconds);
             document.getElementById('finalScore').textContent = Math.floor(score);
             document.getElementById('finalTelegrams').textContent = `${telegramCount} 📜`;
+            document.getElementById('finalHighScore').textContent = highScore;
+            document.getElementById('startHighScore').textContent = highScore;
             if (isVictory) {
                 document.getElementById('endIcon').textContent = '🇹🇷';
                 document.getElementById('endTitle').textContent = "27 ARALIK 1919: ANKARA'YA VARIŞ!";
-                document.getElementById('endDesc').textContent = "20 dakikalık tarihi yolculuğun ardından Ankara'nın tarihi binaları önünde Seymenlerin ve binlerce Ankaralının coşkulu selamıyla karşılandınız! Hoş geldiniz Paşam!";
+                document.getElementById('endDesc').textContent = "Tam 20 dakikalık tarihi yolculuğun ardından Ankara'nın tarihi binaları önünde Seymenlerin ve binlerce Ankaralının coşkulu selamıyla karşılandınız! Hoş geldiniz Paşam!";
                 audioEngine.playSfx(880, 0.4, 'triangle', 0.22);
             } else {
                 document.getElementById('endIcon').textContent = '⛽';
@@ -1776,13 +1843,12 @@
 
             const st = STAGES[currentStageIndex];
 
-            // 3D Kar yağışı animasyonu (Elmadağ'da rüzgâr/tipi etkisi)
-            const windSpeed = (st.id === 'elmadag') ? 9.5 : 0.6;
+            // 3D Kar yağışı animasyonu (Elmadağ'da rüzgârlı tipi)
             const posArr = snowGeo.attributes.position.array;
+            const windX = st.id === 'elmadag' ? -5.8 : -0.6;
             for (let i = 0; i < SNOW_COUNT; i++) {
-                posArr[i * 3 + 1] -= (3.2 + st.snowIntensity * 5.2) * dt;
-                posArr[i * 3] += (st.id === 'elmadag' ? windSpeed : Math.sin(timestamp * 0.001 + i) * windSpeed) * dt;
-                if (posArr[i * 3] > 24) posArr[i * 3] = -24;
+                posArr[i * 3 + 1] -= (3.2 + st.snowIntensity * 4.5) * dt;
+                posArr[i * 3] += (windX + Math.sin(timestamp * 0.001 + i) * 0.6) * dt;
                 if (posArr[i * 3 + 1] < 0) {
                     posArr[i * 3 + 1] = 17;
                     posArr[i * 3] = (Math.random() - 0.5) * 48;
@@ -1848,24 +1914,24 @@
                 const scoreMult = 1 + Math.max(0, speedOffset) * 0.035;
                 score += dt * 12 * scoreMult;
                 fuel -= dt * (1.42 + Math.max(0, speedOffset) * 0.045 - Math.max(0, -speedOffset) * 0.03);
-
-                // Kombo süresi
-                if (comboTimer > 0) {
-                    comboTimer -= dt;
-                    if (comboTimer <= 0) {
-                        comboCount = 0;
-                        document.getElementById('comboBadge').classList.add('hidden');
-                    }
+                // Şerit geçişi ve araba yatma/süspansiyon + 1919 engebeli yol sarsıntısı
+                curveTimer -= dt;
+                if (curveTimer <= 0) {
+                    curveTimer = 4.5 + Math.random() * 5.0;
+                    targetCurve = (Math.random() - 0.5) * (st.id === 'elmadag' ? 1.5 : 0.9);
                 }
+                roadCurveOffset += (targetCurve - roadCurveOffset) * Math.min(1, 0.7 * dt);
 
-                // Şerit geçişi ve araba yatma/süspansiyon efekti
                 const prevX = currentLaneX;
                 currentLaneX += (targetLane - currentLaneX) * Math.min(1, 10 * dt);
                 const velX = currentLaneX - prevX;
+                const bumpY = Math.sin(timestamp * 0.028) * 0.035 + Math.sin(timestamp * 0.061) * 0.018;
+                const bumpRoll = Math.sin(timestamp * 0.034) * 0.018;
+
                 playerCar.position.x = currentLaneX * 3.2;
-                playerCar.position.y = Math.sin(timestamp * 0.015) * 0.04;
-                playerCar.rotation.z = -velX * 1.4;
-                playerCar.rotation.y = -velX * 1.1;
+                playerCar.position.y = bumpY;
+                playerCar.rotation.z = -velX * 1.4 + bumpRoll - roadCurveOffset * 0.035;
+                playerCar.rotation.y = -velX * 1.1 + roadCurveOffset * 0.06;
 
                 playerWheels.forEach(w => { w.rotation.x -= roadSpeed * 0.55 * dt; });
 
@@ -1891,34 +1957,43 @@
                     }
                 }
 
-                // Kamera yumuşak takibi + çarpışma sarsıntısı
+                // Kamera yumuşak takibi + çarpışma sarsıntısı + viraj eğimi
                 const shakeX = cameraShake > 0 ? (Math.random() - 0.5) * cameraShake : 0;
                 const shakeY = cameraShake > 0 ? (Math.random() - 0.5) * cameraShake : 0;
                 cameraShake = Math.max(0, cameraShake - dt * 2.4);
-                camera.position.x += (playerCar.position.x * 0.48 - camera.position.x) * 0.08 + shakeX;
-                camera.position.y = 5.2 + shakeY;
-                camera.lookAt(playerCar.position.x * 0.25, 1.3, -12);
+                const targetCamY = cameraMode === 1 ? 3.8 : (cameraMode === 2 ? 9.8 : 5.2);
+                const targetCamZ = cameraMode === 1 ? 7.6 : (cameraMode === 2 ? 12.8 : 10.5);
+                camera.position.x += (playerCar.position.x * 0.48 + roadCurveOffset * 1.1 - camera.position.x) * 0.08 + shakeX;
+                camera.position.y += (targetCamY + bumpY * 0.6 - camera.position.y) * 0.08 + shakeY;
+                camera.position.z += (targetCamZ - camera.position.z) * 0.08;
+                camera.lookAt(playerCar.position.x * 0.25 + roadCurveOffset * 2.8, cameraMode === 1 ? 1.5 : 1.3, -12);
 
-                // Yol şeritleri akışı
+                // Yol şeritleri ve taş/çakıl dokusu akışı
                 roadRuts.forEach(r => {
                     r.position.z += roadSpeed * dt;
                     if (r.position.z > 18) r.position.z -= 126;
                 });
-
-                // Kilometre taşları akışı
-                milestones.forEach(ms => {
-                    ms.position.z += roadSpeed * dt;
-                    if (ms.position.z > 16) ms.position.z -= 120;
+                roadPebbles.forEach(p => {
+                    p.position.z += roadSpeed * dt;
+                    if (p.position.z > 16) {
+                        p.position.z -= 125;
+                        p.position.x = (Math.random() - 0.5) * (ROAD_WIDTH - 1.2);
+                    }
                 });
 
-                // Ankara karşılama kemerleri akışı
-                ankaraArches.forEach(ar => {
-                    if (!ar.visible) return;
-                    ar.position.z += roadSpeed * dt;
-                    if (ar.position.z > 16) ar.position.z -= 114;
+                // Kilometre taşları ve Ankara karşılama kemerleri akışı
+                milestones.forEach(m => {
+                    m.position.z += roadSpeed * dt;
+                    if (m.position.z > 16) m.position.z -= 120;
                 });
+                if (st.id === 'dikmen') {
+                    ankaraArches.forEach(a => {
+                        a.position.z += roadSpeed * dt;
+                        if (a.position.z > 16) a.position.z -= 114;
+                    });
+                }
 
-                // Yol kenarı objeleri
+                // Yol kenarı objeleri (Ağaç, kaya, Seymen, Ankara evi)
                 roadsideProps.forEach(p => {
                     p.mesh.position.z += roadSpeed * dt;
                     if (p.mesh.position.z > 16) p.mesh.position.z -= PROP_COUNT * 5.2;
@@ -1926,6 +2001,12 @@
                         p.mesh.userData.arm.rotation.z = -0.5 + Math.sin(timestamp * 0.01 + p.phase) * 0.45;
                     }
                 });
+
+                // Konvoy aracı yumuşak takip hareketi
+                if (convoyCar) {
+                    convoyCar.position.x += ((playerCar.position.x >= 0 ? -3.2 : 3.2) - convoyCar.position.x) * 0.02;
+                    convoyCar.position.y = Math.sin(timestamp * 0.02 + 1.2) * 0.04;
+                }
 
                 // HUD güncelleme + Mini Yol Haritası & Kilometre Sayacı
                 const pct = Math.min(100, (elapsedSeconds / TOTAL_DURATION_SECONDS) * 100);
@@ -2100,6 +2181,28 @@
         document.getElementById('hornHudBtn').onclick = () => audioEngine.playHorn();
         document.getElementById('headlightHudBtn').onclick = toggleHeadlights;
 
+        function cycleCamera() {
+            cameraMode = (cameraMode + 1) % 3;
+            const labels = ['Normal Kamera', 'Yakın Takip', 'Kuşbakışı'];
+            showComboPop(`🎥 ${labels[cameraMode]}`, 'text-sky-300');
+            audioEngine.playSfx(480, 0.08, 'sine', 0.1);
+        }
+
+        function togglePause() {
+            if (gameState === 'PLAYING') {
+                gameState = 'PAUSED';
+                document.getElementById('pauseIcon').textContent = '▶';
+                showComboPop('⏸ Duraklatıldı', 'text-amber-200');
+            } else if (gameState === 'PAUSED') {
+                gameState = 'PLAYING';
+                lastTime = performance.now();
+                document.getElementById('pauseIcon').textContent = '⏸';
+            }
+        }
+
+        document.getElementById('cameraHudBtn').onclick = cycleCamera;
+        document.getElementById('pauseHudBtn').onclick = togglePause;
+
         window.addEventListener('keydown', (e) => {
             if (e.code === 'ArrowLeft' || e.code === 'KeyA') steer(-1);
             if (e.code === 'ArrowRight' || e.code === 'KeyD') steer(1);
@@ -2107,6 +2210,8 @@
             if (e.code === 'ArrowDown' || e.code === 'KeyS') setBrake(true);
             if (e.code === 'Space') { e.preventDefault(); audioEngine.playHorn(); }
             if (e.code === 'KeyF') toggleHeadlights();
+            if (e.code === 'KeyC') cycleCamera();
+            if (e.code === 'KeyP' || e.code === 'Escape') togglePause();
         });
         window.addEventListener('keyup', (e) => {
             if (e.code === 'ArrowUp' || e.code === 'KeyW') setGas(false);
@@ -2179,6 +2284,7 @@
         document.getElementById('startBtn').onclick = startNewGame;
         document.getElementById('resumeBtn').onclick = resumeSavedGame;
         document.getElementById('restartBtn').onclick = startNewGame;
+        document.getElementById('startHighScore').textContent = highScore;
 
         const existingSave = loadSavedProgress();
         if (existingSave) {
