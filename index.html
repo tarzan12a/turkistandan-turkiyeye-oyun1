@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>27 Aralık 1919: Ankara Yolu | Erken Erişim (3D)</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+    <script type="text/javascript" src="https://gc.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=aCrgByNBNcSz_oaGCnXutV9SYqtmnzGIEAm5Xw3Qvy_-_zEadMpwEWADhnSrhiqyhBfPZiW7u_0u2wjgDkfTe57ldsdb5c4c1kuCGl7eriCdT2i3KFB4KlLXBFY6OSsgN9Dqnl0HNMYPmFJuOqezJe_i66uBKn_qhxfi3mA8uu1hA_hqZ6cCk4RlvMHAlhSrBqQ0xstyxpVOjd4YD8uR3GriBHp3JcdDYeL__tsLz4np4oThXOxb-S3tFYDNmD3BL24ZF3hQOVVgkw3vgCmp9wcga5N016qJGPsKhWF2bDdh_uZwqXxGe3TBsCQvQiT41AdDEDGSE4aEQwqdKBtiTA" charset="UTF-8"></script><script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
     <!-- Three.js r128 -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -339,6 +339,12 @@
                 </div>
             </div>
 
+            <!-- Tanıtım Videosu Açma Butonu -->
+            <button id="openPromoVideoStartBtn" class="interactive w-full mb-2 py-2.5 px-4 rounded-xl bg-rose-900/80 hover:bg-rose-800 border border-rose-400/50 text-rose-100 font-bold text-xs sm:text-sm flex items-center justify-center gap-2 cursor-pointer">
+                <span>🎬</span>
+                <span>Tanıtım Videosunu İzle</span>
+            </button>
+
             <!-- Hızlı MP3 Çalar Açma Butonu -->
             <button id="openMp3StartBtn" class="interactive w-full mb-2 py-2.5 px-4 rounded-xl bg-stone-800 hover:bg-stone-700 border border-amber-500/40 text-amber-200 font-bold text-xs sm:text-sm flex items-center justify-center gap-2 cursor-pointer">
                 <span>📻</span>
@@ -413,6 +419,29 @@
                 <span class="text-xs font-bold uppercase tracking-wider text-stone-400 block mb-2">Çalma Listesi</span>
                 <div id="playlistContainer" class="space-y-1.5 max-h-40 overflow-y-auto pr-1"></div>
             </div>
+        </div>
+    </div>
+
+    <!-- Tanıtım Videosu Modalı -->
+    <div id="promoVideoModal" class="hidden fixed inset-0 z-40 flex items-center justify-center p-4 bg-stone-950/85 backdrop-blur-md">
+        <div class="panel-vintage rounded-3xl p-4 sm:p-6 max-w-2xl w-full text-stone-100 max-h-[92dvh] overflow-y-auto">
+            <div class="flex justify-between items-center border-b border-white/15 pb-3 mb-3.5">
+                <h3 class="font-historical text-lg sm:text-xl font-bold text-amber-400 flex items-center gap-2">
+                    <span>🎬</span> Tanıtım Videosu
+                </h3>
+                <button id="closePromoVideoBtn" class="interactive bg-stone-800 hover:bg-stone-700 text-stone-200 rounded-xl px-3 py-1.5 text-xs font-bold border border-white/20 cursor-pointer">
+                    ✕ Kapat
+                </button>
+            </div>
+            <div class="relative rounded-2xl overflow-hidden border-2 border-amber-500/40 bg-black shadow-2xl">
+                <video id="promoVideoPlayer" class="interactive w-full max-h-[65dvh] block bg-black" controls playsinline preload="metadata">
+                    <source src="27_Aralık_1919__Ankara_Yolu.mp4" type="video/mp4">
+                    Tarayıcınız video etiketini desteklemiyor.
+                </video>
+            </div>
+            <p class="text-[11px] text-stone-400 mt-3 text-center">
+                27 Aralık 1919: Ankara Yolu • Tanıtım Videosu
+            </p>
         </div>
     </div>
 
@@ -2280,6 +2309,25 @@
             document.getElementById('toggleSfx').checked = audioEngine.sfxEnabled;
             document.getElementById('soundIcon').textContent = audioEngine.sfxEnabled ? '🔊' : '🔇';
         };
+
+        const promoVideoModal = document.getElementById('promoVideoModal');
+        const promoVideoPlayer = document.getElementById('promoVideoPlayer');
+        document.getElementById('openPromoVideoStartBtn').onclick = () => {
+            if (audioEngine.isPlayingMusic) audioEngine.stopAllMusic();
+            promoVideoModal.classList.remove('hidden');
+            promoVideoPlayer.currentTime = 0;
+            promoVideoPlayer.play().catch(() => {});
+        };
+        document.getElementById('closePromoVideoBtn').onclick = () => {
+            promoVideoPlayer.pause();
+            promoVideoModal.classList.add('hidden');
+        };
+        promoVideoModal.addEventListener('click', (e) => {
+            if (e.target === promoVideoModal) {
+                promoVideoPlayer.pause();
+                promoVideoModal.classList.add('hidden');
+            }
+        });
 
         document.getElementById('startBtn').onclick = startNewGame;
         document.getElementById('resumeBtn').onclick = resumeSavedGame;
