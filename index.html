@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>27 Aralık 1919: Ankara Yolu | Erken Erişim (3D)</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+    <title>27 Aralık 1919: Ankara Yolu | Yılbaşı Güncellemesi 2027 (3D)</title>
+    <script type="text/javascript" src="https://gc.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=69I89secfEx3jjfs9U5TCAxdzYnwcqvTVcTwzIfSSk-jno2rZI4XpLBwD84HAL2LQ50kxX_byQ1zS0n9zrjvk1WjqnHDzfQmwdL-dyV0HI6HphRSv8h-rdNxhC-eZwav6XPLRWy3waXmxm16jJ7a9uz7rD7ff75f6J9S01ZZQfWUiso3jjSKpsnuZ9YeKUZ2944MzxWKhaz0xrU4eKNr5YKF-p0BRycNoW0Uv3NoalDD4bezP3CR9y6LiYA-9L6dNyvLOZDmfQge9Fgc35O0fcs9mIFAat56J45_HLqdp5nIEYrq3YhMSvHRw1jbQD81" charset="UTF-8"></script><script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
     <!-- Three.js r128 -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -293,7 +293,7 @@
         <div class="panel-vintage rounded-3xl p-5 sm:p-7 max-w-md w-full text-center text-stone-100 relative max-h-[92dvh] overflow-y-auto">
             <div class="inline-flex items-center gap-2 bg-rose-900/80 border border-rose-400/50 text-rose-100 text-xs font-bold px-3.5 py-1 rounded-full mb-2">
                 <span>🇹🇷</span>
-                <span id="releaseBadgeText">ERKEN ERİŞİM • GELİŞMİŞ 3D</span>
+                <span id="releaseBadgeText">🎄 YILBAŞI GÜNCELLEMESİ • 2027 ÖZEL</span>
             </div>
             <h1 class="font-historical text-2xl sm:text-3xl font-extrabold text-amber-400 tracking-wide mb-1">
                 27 ARALIK 1919
@@ -304,11 +304,11 @@
 
             <!-- Erken erişim bilgilendirmesi -->
             <div id="releaseCountdownBox" class="bg-gradient-to-b from-emerald-950/90 to-stone-900/95 border-2 border-emerald-400/60 rounded-2xl p-3 mb-3.5 shadow-inner">
-                <p class="text-xs uppercase tracking-widest text-emerald-300 font-extrabold mb-1">
-                    ✓ ERKEN ERİŞİM AÇIK
+                <p class="text-xs uppercase tracking-widest text-amber-300 font-extrabold mb-1">
+                    🎆 MUTLU YILLAR 2027!
                 </p>
                 <p class="text-[11px] sm:text-xs text-stone-200 leading-relaxed">
-                    Geliştirilmiş 3D araç, kar & egzoz parçacıkları, gaz/fren kontrolü, klasik korna ve kombo sistemi eklendi!
+                    Yılbaşına özel: Işıklı çam ağaçları, yoldaki <strong>Hediye Paketleri 🎁</strong> (+100 puan & +%12 yakıt), gökyüzünde havai fişekler ve yeni yıl atmosferi!
                 </p>
             </div>
 
@@ -1202,6 +1202,26 @@
             const cap = new THREE.Mesh(new THREE.ConeGeometry(0.75, 1.1, 8), snowMat);
             cap.position.y = 4.2;
             g.add(cap);
+
+            // Yılbaşı süs ışıkları ve tepe yıldızı
+            const ornamentColors = [0xef4444, 0xfacc15, 0x38bdf8, 0xf43f5e];
+            for (let oi = 0; oi < 6; oi++) {
+                const ang = (oi / 6) * Math.PI * 2;
+                const rad = oi % 2 === 0 ? 1.18 : 0.85;
+                const oy = oi % 2 === 0 ? 2.0 : 3.1;
+                const orn = new THREE.Mesh(
+                    new THREE.SphereGeometry(0.11, 8, 8),
+                    new THREE.MeshBasicMaterial({ color: ornamentColors[oi % ornamentColors.length] })
+                );
+                orn.position.set(Math.cos(ang) * rad, oy, Math.sin(ang) * rad);
+                g.add(orn);
+            }
+            const star = new THREE.Mesh(
+                new THREE.OctahedronGeometry(0.22, 0),
+                new THREE.MeshBasicMaterial({ color: 0xfef08a })
+            );
+            star.position.y = 4.88;
+            g.add(star);
             return g;
         }
 
@@ -1650,6 +1670,23 @@
                 );
                 steam.position.y = 1.72;
                 g.add(steam);
+            } else if (type === 'gift') {
+                // Yılbaşı Hediye Paketi
+                const box = new THREE.Mesh(
+                    new THREE.BoxGeometry(1.05, 1.05, 1.05),
+                    new THREE.MeshStandardMaterial({ color: 0xdc2626, emissive: 0x991b1b, emissiveIntensity: 0.4, roughness: 0.4 })
+                );
+                box.position.y = 0.72;
+                box.castShadow = true;
+                g.add(box);
+                const ribMat = new THREE.MeshBasicMaterial({ color: 0xfacc15 });
+                const r1 = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.08, 0.22), ribMat);
+                r1.position.y = 0.72;
+                const r2 = new THREE.Mesh(new THREE.BoxGeometry(0.22, 1.08, 1.1), ribMat);
+                r2.position.y = 0.72;
+                const bow = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.06, 8, 16), ribMat);
+                bow.position.y = 1.32;
+                g.add(r1, r2, bow);
             }
             return g;
         }
@@ -1851,7 +1888,7 @@
             document.getElementById('startHighScore').textContent = highScore;
             if (isVictory) {
                 document.getElementById('endIcon').textContent = '🇹🇷';
-                document.getElementById('endTitle').textContent = "27 ARALIK 1919: ANKARA'YA VARIŞ!";
+                document.getElementById('endTitle').textContent = "ANKARA'YA VARIŞ • MUTLU YILLAR 2027!";
                 document.getElementById('endDesc').textContent = "Tam 20 dakikalık tarihi yolculuğun ardından Ankara'nın tarihi binaları önünde Seymenlerin ve binlerce Ankaralının coşkulu selamıyla karşılandınız! Hoş geldiniz Paşam!";
                 audioEngine.playSfx(880, 0.4, 'triangle', 0.22);
             } else {
@@ -2077,7 +2114,8 @@
                     if (roll < 0.22) type = 'telegram';
                     else if (roll < 0.44) type = 'fuel';
                     else if (roll < 0.56) type = 'tea';
-                    else if (roll < 0.63 && !hasShield) type = 'shield';
+                    else if (roll < 0.66) type = 'gift';
+                    else if (roll < 0.72 && !hasShield) type = 'shield';
                     else if (roll < 0.82) type = 'rock';
                     else type = 'snowdrift';
 
@@ -2091,7 +2129,7 @@
                 for (let i = entities.length - 1; i >= 0; i--) {
                     const ent = entities[i];
                     ent.mesh.position.z += roadSpeed * dt;
-                    if (ent.type === 'telegram' || ent.type === 'shield' || ent.type === 'fuel' || ent.type === 'tea') {
+                    if (ent.type === 'telegram' || ent.type === 'shield' || ent.type === 'fuel' || ent.type === 'tea' || ent.type === 'gift') {
                         ent.mesh.rotation.y += 2.2 * dt;
                     }
 
@@ -2124,6 +2162,14 @@
                                 unlockAchievement('first_telegram', '📜', 'Haberci', 'İlk tarihi telgrafı topladın!');
                             }
                             audioEngine.playSfx(660, 0.18, 'triangle', 0.18);
+                        } else if (ent.type === 'gift') {
+                            const pts = 100 * Math.max(1, comboCount);
+                            score += pts;
+                            fuel = Math.min(100, fuel + 12);
+                            showComboPop(`🎁 +${pts} Mutlu Yıllar!`, 'text-amber-300');
+                            spawnBurst(bx, 1.2, bz, 0xfacc15, 16);
+                            spawnBurst(bx, 1.5, bz, 0xef4444, 12);
+                            audioEngine.playSfx(880, 0.22, 'triangle', 0.2);
                         } else if (ent.type === 'tea') {
                             fuel = Math.min(100, fuel + 15);
                             score += 40 * Math.max(1, comboCount);
